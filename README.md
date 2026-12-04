@@ -16,7 +16,7 @@ cd site && python3 -m http.server 8765
 | Front screen | Hover any level of the tower: a soft gray glass band lights that level and the glass card on the right shows its number, plan and availability. The card opens on level 7. |
 | Click the **rooftop** (top level) | Clip 1 pushes in to the top of the tower, clip 2 swings to the corner view of the rooftop amenities. **Back** (or Esc) plays it in reverse. |
 | **Show top view** (on the corner view) | Clip 3 tips the view straight down onto the plan. The **Top floor** plan shows first, with a **Main floor / Top floor** switch (cross-fade). Hover an area to see its name. **Back to corner view** reverses it (from the main floor it settles on the top floor first). |
-| Hover the spot by the **fire pit** (rooftop corner view) | A glass label says "Click to explore". Clicking glides the camera down to the terrace and spiral staircase (clip 7). On that view, **scrolling** (wheel, touch drag or arrow keys) turns the camera to the infinity pool (clip 8). **Back** eases the scroll to the start, then reverses clip 7. |
+| Hover the spot by the **fire pit** (rooftop corner view) | A glass label says "Click to explore". Clicking glides the camera down to the terrace and spiral staircase (clip 7). On that view, **scrolling** (wheel, touch drag or arrow keys) walks on past the bar and loungers to the pool edge, then along the pool and round to face the sea (`stage14`, about 4,400 px of scrolling; `SCROLL_PX`). **Back** eases the scroll to the start, then reverses clip 7. |
 | Hover **level 30**, then click **unit 8** in the card's map | Clip 1 pushes in to the top of the tower, then one joined clip (`stage12`, 14.75 s, played at 6x, 3x and 3.5x for about 3.5 s) goes in on a window of the facade, passes through the glass into a living room and lifts out to the 110 m² plan on white. It stops on the plan. **Back** reverses it. |
 | **Scroll** on the plan | Walks through the apartment: 16 clips, plan > living > dining > balcony > kitchen > living > hallway > master bedroom > closet > ensuite > hallway > living > plan. The second bedroom and the shared bathroom are left out for now. Scroll back to go back. The **Back** button disappears as soon as scrolling starts and returns at the start, or when the walkthrough has finished on the plan (Back then reverses the flight; Esc follows the same rule). Wheel, touch drag and arrow keys work; Space / Page Down glides to the next clip. |
 
@@ -35,7 +35,7 @@ site/
   stage2.mp4          clip 2: top of the tower to the rooftop corner view (1080p, 3 s)
   stage3.mp4          clip 3: corner view to the straight-down top view   (1080p, 4 s)
   stage7.mp4          clip 7: rooftop corner view to the terrace / staircase (1080p, 5 s)
-  stage8.mp4          clip 8: terrace to the pool, scrubbed by scrolling   (720p enlarged, 5 s)
+  stage14.mp4         terrace > pool edge > turn to the sea, scrubbed by scrolling (1080p, 18 s: the old pool clip, the pool-edge clip and the sea turn joined)
   stage12.mp4         unit 8 flight: push-in on a window, through the glass, living room, lift to the plan on white (720p, 14.75 s)
   walk1.mp4 ..3       the apartment walkthrough, 720p (1280 x 720), 3 files so each stays small; see below
   walk1r.mp4 ..3r     the same three files played backwards (so scrolling back also plays natively)
@@ -86,6 +86,10 @@ The values in the file now are **random placeholders** (2 or 3 per level).
 - Floor plans, Available units and booking actions are not built yet (the side menu was removed).
 - Clip 8 is 720p enlarged to 1920x1080; upscale it to 1080p for full sharpness. The walkthrough is deliberately 720p.
 - The pool view (end of the scroll) is the last stop so far; more clips are to follow.
+
+## View availability
+
+On the front view, the eye button under the card (**View availability**) lays a faint gray / blueprint overlay over the unchanged photo and shades each floor's 3 units green (available) or red (not available). Nothing moves or zooms; click the button again to switch it off. The red units are **demo data**: one unit per floor, picked by `demoUnavailable()` in the script (always the same pick). Moving over a floor in this view fills the card with that level. Starting the rooftop or a unit flight switches the view off.
 
 ## The unit 8 flight
 

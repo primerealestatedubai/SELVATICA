@@ -1124,7 +1124,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   }
 
   // ---- Terrace view: scrolling (wheel, touch drag or arrow keys) scrubs the next clip, so the camera turns to the pool ----
-  var SCROLL_PX = 4400;                            // wheel distance for the whole clip (the terrace, the pool edge, then the turn to the sea: 18 s)
+  var SCROLL_PX = 6100;                            // wheel distance for the whole clip (the terrace, the pool edge, the turn to the sea, then back to the terrace: 25 s)
   var s8 = new Scrubber(v8), scrollT = 0, scrollC = 0, scrollLive = false, touchY = null;
   var scrollCue = document.getElementById("scrollCue");
   function scrollStart() { scrollLive = true; requestAnimationFrame(scrollTick); setTimeout(function () { if (mode === "spot" && scrollT < 0.01) scrollCue.classList.add("on"); }, 400); }

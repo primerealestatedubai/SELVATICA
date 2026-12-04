@@ -1100,10 +1100,13 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   function backSpot() {
     if (mode !== "spot") return;
     mode = "spotpl"; var my = ++token; backBtn.classList.remove("on"); v6.pause();
-    scrollT = 0; scrollCue.classList.remove("on");
+    scrollCue.classList.remove("on");
+    scrollT = scrollC > 0.5 ? 1 : 0;                // in the second half the picture is on its way back to the terrace view, so finish that way
     (function settle() {                            // if the visitor has scrolled on, ease back to the terrace view first
       if (my !== token) return;
-      if (scrollC > 0.004) { requestAnimationFrame(settle); return; }
+      if (scrollC > 0.5 && scrollC < 0.9985) { scrollT = 1; requestAnimationFrame(settle); return; }
+      if (scrollC >= 0.9985) { scrollC = scrollT = 0; }
+      if (scrollC > 0.004) { scrollT = 0; requestAnimationFrame(settle); return; }
       scrollC = 0; v8.style.opacity = 0; scrollLive = false; scrubbing = true; reverse();
     })();
     function reverse() {
@@ -1124,7 +1127,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   }
 
   // ---- Terrace view: scrolling (wheel, touch drag or arrow keys) scrubs the next clip, so the camera turns to the pool ----
-  var SCROLL_PX = 6100;                            // wheel distance for the whole clip (the terrace, the pool edge, the turn to the sea, then back to the terrace: 25 s)
+  var SCROLL_PX = 8800;                            // wheel distance for the whole scroll: the clip (terrace, pool edge, turn to the sea: 18 s) forwards, then the same clip backwards to the start (36 s of picture)
   var s8 = new Scrubber(v8), scrollT = 0, scrollC = 0, scrollLive = false, touchY = null;
   var scrollCue = document.getElementById("scrollCue");
   function scrollStart() { scrollLive = true; requestAnimationFrame(scrollTick); setTimeout(function () { if (mode === "spot" && scrollT < 0.01) scrollCue.classList.add("on"); }, 400); }
@@ -1133,7 +1136,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     scrollC += (scrollT - scrollC) * 0.14; if (Math.abs(scrollT - scrollC) < 0.0004) scrollC = scrollT;
     var d = v8.duration || 5;
     v8.style.opacity = scrollC > 0.002 ? 1 : 0;
-    if (scrollC > 0.002) { s8.seek(Math.min(scrollC * d, d - 0.04)); dirty = true; }
+    if (scrollC > 0.002) { var pos = scrollC * 2, tt = pos <= 1 ? pos * d : (2 - pos) * d; s8.seek(Math.max(0, Math.min(tt, d - 0.04))); dirty = true; }   // first half: forwards to the view of the sea; second half: the same footage backwards to the start
     if (mode === "spot") scrollCue.classList.toggle("on", scrollT < 0.01);
     requestAnimationFrame(scrollTick);
   }

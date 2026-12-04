@@ -108,11 +108,15 @@ C13  12 (corrected frame) -> 10
     defects: Return: the new C12 played backwards (checked: backs out of the bathroom and ends on the image 10 view).
 
 C14  10 -> 13
-    requested length: 9 s   attempts generated: 2   selected: a2
+    requested length: 8 s   attempts generated: 6   selected: c1+c2
     a1: job a2d53cbc-dcac-44d8-97d8-0189a49f5802   end match 0.881
     a2: job 73399b09-d3dd-4c87-a5f1-a7438344fc57   end match 0.991
+    b1: job 5cdfb2d1-4488-4477-a91a-29931e58655d   end match rejected: heavy blur, the exit door never clearly opens
+    b2: job d49e64a1-4dbb-4b3d-b154-75e7beecbbb9   end match rejected: the washroom doorway was entered
+    c1: job dc600b6f-faf8-434f-a183-a5955fbd2ebf   end match step 1 (to the right-hand door, 6 s) - used as the first half
+    c2: job e7071772-ef7a-491a-94f1-13117077d670   end match step 2 (through the door to the hallway, 7 s, from the real last frame of step 1, end match 0.988) - used as the second half
     resolution: 1280 x 720
-    defects: none
+    defects: none. Rebuilt at the client's request because the earlier exit went through the washroom doorway. Built in two steps joined end to end (step 1: from image 10 to the closed wooden door in the right-hand wall; step 2: that door opens and the camera goes into the hallway, ending on image 13), 13 s, then played 1.6x faster (8.2 s) for the website. The other step-1 attempt is job 2eb138d3-0b04-40e7-94ce-50e658eb186d and the other step-2 attempt is a77ef5c3-7ac8-4a67-9e33-bde9449cd4d3.
 
 C15  13 -> 14
     requested length: 9 s   attempts generated: 2   selected: a2

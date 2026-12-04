@@ -64,7 +64,7 @@ The values in the file now are **random placeholders** (2 or 3 per level).
 | `RATE` | Playback speed of the rooftop flight (3.2 = about 2 s). |
 | `RATE3` | Speed of the top-view clip. |
 | `FLY1`, `R_PUSH`, `R_GLASS`, `R_LIFT` | Speed of clip 1 on the unit 8 journey, and of the three parts of the joined clip (the push-in, the pass through the glass, the lift to the plan). `T1`, `T2`, `WHITE_AT` and `PLAIN_AT` say where those parts start inside `stage12.mp4`. |
-| `WALK_PX`, `W_RMAX` | Scroll distance per second of walkthrough footage (110; the whole walkthrough is about 96 s), and the fastest the footage plays while catching up with the scroll (4). |
+| `WALK_PX`, `W_RMAX` | Scroll distance per second of walkthrough footage (110; the whole walkthrough is about 95 s), and the fastest the footage plays while catching up with the scroll (4). |
 | `RATE6` | Speed of the terrace glide (4.2 = about 1.2 s). |
 | `SCROLL_PX` | Wheel distance for the whole pool clip (1500). |
 | `SPOT` | Centre and size of the fire pit hover spot, as fractions of the rooftop picture. |

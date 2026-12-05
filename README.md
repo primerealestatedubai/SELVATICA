@@ -19,7 +19,7 @@ cd site && python3 -m http.server 8765
 | Hover the spot by the **fire pit** (rooftop corner view) | A glass label says "Click to explore". Clicking glides the camera down to the terrace and spiral staircase (clip 7). On that view, **scrolling** (wheel, touch drag or arrow keys) walks on past the bar and loungers to the pool edge, then along the pool and round to face the sea (`stage14`). Scrolling on plays the same footage backwards, all the way to the starting view (about 8,800 px of scrolling in total; `SCROLL_PX`). **Back** eases the scroll to the start, then reverses clip 7. |
 | Hover **level 30**, then click **unit 8** in the card's map | Clip 1 pushes in to the top of the tower, then one joined clip (`stage12`, 14.75 s, played at 6x, 3x and 3.5x for about 3.5 s) goes in on a window of the facade, passes through the glass into a living room and lifts out to the 110 m² plan on white. It stops on the plan. **Back** reverses it. |
 | **Scroll** on the plan | Walks through the apartment: 16 clips, plan > living > dining > balcony > kitchen > living > hallway > master bedroom > closet > ensuite > hallway > living > plan. The second bedroom and the shared bathroom are left out for now. Scroll back to go back. The **Back** button disappears as soon as scrolling starts and returns at the start, or when the walkthrough has finished on the plan (Back then reverses the flight; Esc follows the same rule). Wheel, touch drag and arrow keys work; Space / Page Down glides to the next clip. |
-| Hover **level 20**, then click **unit 5** in the card's map | One joined clip (`stage20`, 17 s, 720p, played in about 5 s) pushes in from the whole tower to the middle of the facade, passes through the glass into the living room and lifts out to the unit 5 plan on white. **Scroll** on the plan plays one clip, plan > front door > the entrance hall (`walk20`). **Back** eases back to the plan, then reverses the flight. |
+| Hover **level 20**, then click **unit 5** in the card's map | One joined clip (`stage20`, 17 s, 720p, played in about 5 s) pushes in from the whole tower to the middle of the facade, passes through the glass into the living room and lifts out to the unit 5 plan on white. **Scroll** on the plan plays four clips in a row (`walk20_1`, 1080p, 30 s): plan > front door > entrance hall > living room > dining and hallway > kitchen. Scrolling back plays them in reverse. **Back** eases back to the plan, then reverses the flight. |
 
 ## Files
 
@@ -41,7 +41,7 @@ site/
   walk1.mp4 ..3       the apartment walkthrough, 720p (1280 x 720), 3 files so each stays small; see below
   walk1r.mp4 ..3r     the same three files played backwards (so scrolling back also plays natively)
   stage20.mp4         unit 5 on level 20 flight: push-in from the whole tower, through the glass, lift to the plan on white (720p, 17 s)
-  walk20.mp4, walk20r.mp4  level 20 unit 5 walkthrough so far: plan > entrance hall (720p, 7 s) and the same played backwards
+  walk20_1.mp4, walk20_1r.mp4  level 20 unit 5 walkthrough so far: plan > entrance > living room > dining > kitchen (1080p, 30 s; the entrance clip is 720p enlarged) and the same played backwards
 tools/                helper scripts used while making the clips (see below)
 .github/workflows/pages.yml   GitHub Pages deployment
 walkthrough_720p/     the walkthrough as delivered: selected clips, assembled master, generation report
@@ -86,7 +86,7 @@ The values in the file now are **random placeholders** (2 or 3 per level).
 - The three figures bottom left: 37 levels, 432 units, 47 amenities. The card counts to /33, because the render shows 33 levels including the roof. These need to agree.
 - `availability.json` values (random).
 - Top-view area names come from the labelled amenity plans; their outlines were drawn by eye and may need nudging.
-- Floor plan: level 30 unit 8 (full walkthrough) and level 20 unit 5 (flight and the first walkthrough clip, plan > entrance) open a plan; floors 1 to 5 show "Plan to follow".
+- Floor plan: level 30 unit 8 (full walkthrough) and level 20 unit 5 (flight and the first four walkthrough clips, plan > entrance > living > dining > kitchen) open a plan; floors 1 to 5 show "Plan to follow".
 - Floor plans, Available units and booking actions are not built yet (the side menu was removed).
 - Clip 8 is 720p enlarged to 1920x1080; upscale it to 1080p for full sharpness. The walkthrough is deliberately 720p.
 - The pool view (end of the scroll) is the last stop so far; more clips are to follow.
@@ -101,7 +101,7 @@ On the front view, the eye button under the card (**View availability**) lays a 
 
 ## The level 20 flight (unit 5)
 
-`stage20.mp4` joins four clips at 24 fps (720p): the approved close-up (whole tower to the middle of the facade, 6 s), the pass through the glass into the living room (from the close-up's last frame to the same living-room image as unit 8, 6 s), and the lift to the unit 5 plan on white (5 s). The page plays it with a per-frame speed table (`F20_R`). The four source clips are in `walkthrough_720p/Level20_unit5/` (the joined file is `site/stage20.mp4`). The first walkthrough clip (`walk20.mp4`, plan to the entrance hall, 7 s) is the same folder's `L20_4_...` clip with its idle first frames trimmed (`tools/build_walk20.py`). The walkthrough engine is shared with unit 8; each level has its own clip list and files.
+`stage20.mp4` joins four clips at 24 fps (720p): the approved close-up (whole tower to the middle of the facade, 6 s), the pass through the glass into the living room (from the close-up's last frame to the same living-room image as unit 8, 6 s), and the lift to the unit 5 plan on white (5 s). The page plays it with a per-frame speed table (`F20_R`). The four source clips are in `walkthrough_720p/Level20_unit5/` (the joined file is `site/stage20.mp4`). The walkthrough (`walk20_1.mp4`, 30 s) joins `L20_4_...` (plan to the entrance hall, 720p enlarged to 1080p, idle first frames trimmed) with the Topaz 1080p upscales of `L20_5_...` (entrance to living room), `L20_6_...` (living room to dining and hallway) and `L20_7_...` (dining to kitchen); the first frame of each later clip is dropped (`tools/build_walk20.py`). The folder holds the 720p originals of those three. The walkthrough engine is shared with unit 8; each level has its own clip list and files.
 
 ## The apartment walkthrough (720p)
 

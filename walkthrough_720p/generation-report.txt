@@ -171,3 +171,10 @@ frames of C01 and the idle closing frames of C20 are trimmed; no dissolves anywh
 
 Unresolved defects after the attempt limit: none that break a clip. Minor, listed above: C03 ends a little loose against image 04, C10 slightly close to image 11, C08 and C09 carry brief motion blur.
 Missing clips: none.
+
+Level 20, unit 5 (flight and first walkthrough clip; Higgsfield cinematic_studio_video_v2, std, sound off, linear, 720p; clips in Level20_unit5/):
+    L20_1  whole tower -> close-up of the middle facade (client's close-up frame)   6 s   job d4417d37-97da-4131-a757-7fdaa51bb0a9 (version 2 chosen; 1080p upscale job a83eb020-49d4-48db-ba02-b6788bebc4df not used, the joined file is 720p). Start match 0.995, end match 0.92. Version 1 (5 s, job 6f4b7dac-53cf-469e-aa71-e0992948fe80) not used.
+    L20_2  through the closed glass into the living room (last frame of L20_1 -> the level 30 living-room image)   6 s   job abd5f47c-597b-4c2b-977a-03eba830c5cb (chosen by the client); the 8 s version 730c83ac-67a3-4c28-ab7c-1b183acea63e not used. End match 0.98. Defect: the window reads as a dark-framed sliding door while the camera crosses; the glass does not open or break.
+    L20_3  living room -> lift to the unit 5 plan on white   5 s   job 845c240f-d1a0-47d1-978a-54f0d8140f9d. Start and end match 0.999.
+    L20_4  walkthrough clip 1: plan -> front door -> entrance hall (client's entrance frame)   7 s   job 16f38d69-4e9f-44e6-b95f-730b10acc4f9. Start match 1.0, end match 0.99. Defect: slow, nearly still first second; the door edge is close to the lens as the camera enters.
+    Joined at 24 fps (first frame of L20_2 and L20_3 dropped) into site/stage20.mp4, 17.04 s.

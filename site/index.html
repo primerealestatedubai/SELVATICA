@@ -330,6 +330,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   <video id="v8" class="vid" src="stage14.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <video id="v5" class="vid" src="stage12.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v7" class="vid" src="stage20.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <img id="planMain" class="plan" src="plan_main.webp" alt="Main floor of the rooftop amenities, seen from above" draggable="false">
   <img id="planTop" class="plan" src="plan_top.webp" alt="Top floor of the rooftop amenities, seen from above" draggable="false">
   <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
@@ -410,19 +411,23 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 
   var stage = document.getElementById("stage"), tower = document.getElementById("tower");
   var availSvg = document.getElementById("availSvg");
-  var v8 = document.getElementById("v8"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
+  var v8 = document.getElementById("v8"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
   var v1 = document.getElementById("v1"), v2 = document.getElementById("v2"), sideL = document.getElementById("sideL"), sideR = document.getElementById("sideR");
   var glass = document.getElementById("glass");
-  var WALK = {"segs":[{"file":"walk1.mp4","rfile":"walk1r.mp4","frames":719,"dur":29.9583},{"file":"walk2.mp4","rfile":"walk2r.mp4","frames":1035,"dur":43.125},{"file":"walk3.mp4","rfile":"walk3r.mp4","frames":297,"dur":12.375}],"items":[{"id":"C01","seg":0,"a":0.0,"b":6.9583},{"id":"C02","seg":0,"a":6.9583,"b":10.9583},{"id":"C03","seg":0,"a":10.9583,"b":17.9583},{"id":"C04","seg":0,"a":17.9583,"b":23.9583},{"id":"C05","seg":0,"a":23.9583,"b":29.9583},{"id":"C06","seg":1,"a":0.0,"b":6.0},{"id":"C07","seg":1,"a":6.0,"b":11.0},{"id":"C08","seg":1,"a":11.0,"b":20.0},{"id":"C09","seg":1,"a":20.0,"b":25.0},{"id":"C10","seg":1,"a":25.0,"b":30.0},{"id":"C11","seg":1,"a":25.0,"b":29.9583,"rev":true},{"id":"C12","seg":1,"a":30.0,"b":35.0},{"id":"C13","seg":1,"a":30.0,"b":34.9583,"rev":true},{"id":"C14","seg":1,"a":35.0,"b":43.125},{"id":"C19","seg":2,"a":0.0,"b":7.0},{"id":"C20","seg":2,"a":7.0,"b":12.375}]};                    // the apartment walkthrough: segments (video files) and the 20 clips as ranges inside them
-  var WV = [], WR = [];                           // per segment: the video file, and the same file played backwards
-  if (WALK) ["F", "R"].forEach(function (kind) {
-    WALK.segs.forEach(function (sg, i) {          // stacked just above the unit-8 clip; the files load only once someone opens the unit
-      var el = document.createElement("video"); el.className = "vid"; el.id = "w" + kind + i; el.muted = true; el.preload = "none"; el.setAttribute("playsinline", ""); el.setAttribute("aria-hidden", "true");
-      el.setAttribute("data-src", kind === "F" ? sg.file : sg.rfile); el.setAttribute("data-key", kind + i);
-      var list = kind === "F" ? WV : WR, after = list.length ? list[list.length - 1] : (kind === "F" ? v5 : WV[WV.length - 1]); after.parentNode.insertBefore(el, after.nextSibling); list.push(el);
+  var WALKS = { 30: {"segs":[{"file":"walk1.mp4","rfile":"walk1r.mp4","frames":719,"dur":29.9583},{"file":"walk2.mp4","rfile":"walk2r.mp4","frames":1035,"dur":43.125},{"file":"walk3.mp4","rfile":"walk3r.mp4","frames":297,"dur":12.375}],"items":[{"id":"C01","seg":0,"a":0.0,"b":6.9583},{"id":"C02","seg":0,"a":6.9583,"b":10.9583},{"id":"C03","seg":0,"a":10.9583,"b":17.9583},{"id":"C04","seg":0,"a":17.9583,"b":23.9583},{"id":"C05","seg":0,"a":23.9583,"b":29.9583},{"id":"C06","seg":1,"a":0.0,"b":6.0},{"id":"C07","seg":1,"a":6.0,"b":11.0},{"id":"C08","seg":1,"a":11.0,"b":20.0},{"id":"C09","seg":1,"a":20.0,"b":25.0},{"id":"C10","seg":1,"a":25.0,"b":30.0},{"id":"C11","seg":1,"a":25.0,"b":29.9583,"rev":true},{"id":"C12","seg":1,"a":30.0,"b":35.0},{"id":"C13","seg":1,"a":30.0,"b":34.9583,"rev":true},{"id":"C14","seg":1,"a":35.0,"b":43.125},{"id":"C19","seg":2,"a":0.0,"b":7.0},{"id":"C20","seg":2,"a":7.0,"b":12.375}]}, 20: {"segs":[{"file":"walk20.mp4","rfile":"walk20r.mp4","frames":167,"dur":6.9583}],"items":[{"id":"E01","seg":0,"a":0.0,"b":6.9583}]} }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
+  var WSETS = {};                                 // per level: the forward videos (V) and the same files played backwards (R)
+  [30, 20].forEach(function (lv) {
+    var set = WSETS[lv] = { V: [], R: [] }, wk = WALKS[lv]; if (!wk) return;
+    ["F", "R"].forEach(function (kind) {
+      wk.segs.forEach(function (sg, i) {          // stacked just above the flight clip of that unit; the files load only once someone opens the unit
+        var el = document.createElement("video"); el.className = "vid"; el.id = "w" + lv + kind + i; el.muted = true; el.preload = "none"; el.setAttribute("playsinline", ""); el.setAttribute("aria-hidden", "true");
+        el.setAttribute("data-src", kind === "F" ? sg.file : sg.rfile); el.setAttribute("data-key", kind + i);
+        var list = kind === "F" ? set.V : set.R, after = list.length ? list[list.length - 1] : (kind === "F" ? (lv === 20 ? v7 : v5) : set.V[set.V.length - 1]); after.parentNode.insertBefore(el, after.nextSibling); list.push(el);
+      });
     });
   });
-  var WA = WV.concat(WR);
+  var WV = WSETS[30].V, WR = WSETS[30].R;
+  var WA = WSETS[30].V.concat(WSETS[30].R, WSETS[20].V, WSETS[20].R);
   var S = 1, OX = 0, OY = 0, current = null, lastX = 0, lastY = 0, raf = 0, lastBuzz = 0;
 
   function layout() {
@@ -434,6 +439,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 
   // At rest the whole tower is in view (full height). As the scroll starts, the picture eases to fill the window width,
   // so a wide window never shows empty strips while the video plays.
+  var lastFade = "none";
   function setScale(p) {
     var w = stage.clientWidth, h = stage.clientHeight, fit = h / IMG_H, cover = Math.max(w / IMG_W, h / IMG_H);
     var k = Math.max(0, Math.min(1, p / 0.25)); k = k * k * (3 - 2 * k);
@@ -442,10 +448,10 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     OY = -(IMG_H * S - h) * 0.5 * k;
     var F = OX > 2 ? Math.min(90, OX * 0.9) : 0;     // the picture's edges fade softly into the blurred sky/sea beside it
     var fade = F ? "linear-gradient(to right, transparent 0, #000 " + F + "px, #000 calc(100% - " + F + "px), transparent 100%)" : "none";
-    [tower, v1, v2].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
+    lastFade = fade; [tower, v1, v2].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v8, planMain, planTop, areasSvg, availSvg].concat(WA).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v8, planMain, planTop, areasSvg, availSvg].concat(WA).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -495,7 +501,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   }
 
   // ---- The level card: shows whichever level was last under the pointer ----
-  var FLOOR_LEVEL = 30, FLOOR_UNIT = 8;            // the level and the unit (clicked on the map in the side card) that open the 3D plan
+  var FLOOR_LEVEL = 30, FLOOR_UNIT = 8, FLOOR2_LEVEL = 20, FLOOR2_UNIT = 5;            // the level and the unit (clicked on the map in the side card) that open the 3D plan
   var ROOF_LEVEL = 33, PLAN_FROM = 6, PLAN_TO = 32, UNIT_COUNT = 9;   // the plan below is shared by levels 6 to 32
   var TIERS = [                                    // placeholder copy and figures, to be refined
     { from: 6,  to: 14, name: "Canopy Residences",  text: "Homes level with the tree line, wrapped in planted terraces.",           interior: "64 – 118 m²", beds: "1 – 3" },
@@ -529,7 +535,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     function unitOf(e) { var g = e.target && e.target.closest ? e.target.closest(".u") : null; return g && !g.classList.contains("un") && !cMap.classList.contains("empty") ? g : null; }
     svg.addEventListener("pointerover", function (e) { var g = unitOf(e); popTo(g ? +g.getAttribute("data-u") : 0); });
     svg.addEventListener("pointerout", function (e) { if (!e.relatedTarget || !svg.contains(e.relatedTarget)) popTo(0); });
-    svg.addEventListener("click", function (e) { var g = unitOf(e); if (g && g.classList.contains("clk")) goFloor(); });   // only level 30, unit 8 opens its plan for now
+    svg.addEventListener("click", function (e) { var g = unitOf(e); if (g && g.classList.contains("clk")) { var lv = shownBand ? levelInfo(shownBand).n : 0; if (lv === FLOOR2_LEVEL) goFloor20(); else goFloor(); } });   // level 30 unit 8 and level 20 unit 5 open their plans
   }
 
   function levelInfo(b) {
@@ -539,7 +545,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     if (n < PLAN_FROM) return { n: n, label: "Podium level", title: "Podium Level", text: "Planted terraces and shared spaces at the base of the tower.",
       rows: [["Elevation", elev], ["Use", "Shared spaces"], ["Terraces", "Planted"], ["Access", "Residents"], ["Floor plan", "To follow"]], plan: false, foot: "Floor plan to follow" };
     var t = TIERS.filter(function (x) { return n >= x.from && n <= x.to; })[0] || TIERS[TIERS.length - 1];
-    return { n: n, label: "Residential level", title: t.name, text: t.text, plan: true, foot: n === FLOOR_LEVEL ? "Click unit " + FLOOR_UNIT + " to see its plan" : null,
+    return { n: n, label: "Residential level", title: t.name, text: t.text, plan: true, foot: n === FLOOR_LEVEL ? "Click unit " + FLOOR_UNIT + " to see its plan" : n === FLOOR2_LEVEL ? "Click unit " + FLOOR2_UNIT + " to see its plan" : null,
       rows: [["Elevation", elev], ["Residences", UNIT_COUNT + " per level"], ["Interior", t.interior], ["Bedrooms", t.beds], ["Price from", "AED " + (1.35 + 0.045 * n).toFixed(2) + "M"]] };
   }
 
@@ -552,14 +558,14 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     cMap.classList.toggle("empty", !info.plan); cMap.closest(".c-mapwrap").classList.toggle("noplan", !info.plan);
     if (planSvg) [].forEach.call(planSvg.querySelectorAll(".u"), function (g) {
       var id = +g.getAttribute("data-u"), un = info.plan && off.indexOf(id) >= 0;
-      g.classList.toggle("un", un); g.classList.toggle("clk", !!info.plan && info.n === FLOOR_LEVEL && id === FLOOR_UNIT && !un);
+      g.classList.toggle("un", un); g.classList.toggle("clk", !!info.plan && ((info.n === FLOOR_LEVEL && id === FLOOR_UNIT) || (info.n === FLOOR2_LEVEL && id === FLOOR2_UNIT)) && !un);
       g.querySelector("title").textContent = "Unit " + id + (info.plan ? (un ? " · Unavailable" : " · Available") : "");
     });
     var dot = cFoot.querySelector("i"), label = cFoot.querySelector("span");
-    if (info.plan) { dot.className = ""; label.textContent = free + " of " + UNIT_COUNT + " available" + (info.foot ? "  \u00B7  click unit " + FLOOR_UNIT : ""); }
+    if (info.plan) { dot.className = ""; label.textContent = free + " of " + UNIT_COUNT + " available" + (info.foot ? "  \u00B7  click unit " + (info.n === FLOOR2_LEVEL ? FLOOR2_UNIT : FLOOR_UNIT) : ""); }
     else { dot.className = "off"; label.textContent = info.foot; }
     cNum.classList.remove("tick"); void cNum.offsetWidth; cNum.classList.add("tick");
-    if (info.n === FLOOR_LEVEL && typeof wLoad === "function") wLoad();   // the visitor is looking at the level with the walkthrough: start fetching it now
+    if (typeof wLoad === "function") { if (info.n === FLOOR_LEVEL) wLoad(30); else if (info.n === FLOOR2_LEVEL) wLoad(20); }   // the visitor is looking at the level with the walkthrough: start fetching it now
   }
 
   function setBand(b) {
@@ -854,22 +860,25 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   var T1 = 175 / 24, T2 = 251 / 24;                 // where the pass through the glass starts, and where the lift to the plan starts (seconds in the file)
   var WHITE_AT = T2 + 1.3;                          // the background has gone white from here (the logo turns dark)
   var PLAIN_AT = T2 + 2.0;                          // and the picture's edges are plain white from here (the side strips just continue it)
-  var FLY1 = 4.2;                                   // speed of clip 1 on this journey (1 = natural)
-  var R_PUSH = 6.0, R_GLASS = 3.0, R_LIFT = 3.5;    // playback speed of the three parts (1 = natural)
+  // The flight plays clip 1 (the push-in to the tower top) and then stage12 one after the other. Each of those clips starts and ends slowly, and the camera nearly stops where they meet,
+  // so a fixed playback speed made the flight pause. FLIGHT_R holds a playback speed for every frame (measured from how fast the picture really moves, see tools/rate_table.py):
+  // slow stretches are played faster and fast ones slower, so the camera feels steady, with a soft start and landing. The flight takes about 3.9 s.
+  var FLIGHT_R = { r1: [9.17,8.14,7.17,6.29,5.5,4.79,4.28,3.95,3.75,3.65,3.6,3.59,3.6,3.63,3.68,3.77,3.88,4.02,4.21,4.43,4.72,5.06,5.45,5.89,6.36,6.83,7.35,7.91,8.48,9.04,9.57,10.08,10.55,10.98,11.36,11.65,11.85,11.96,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0], r5: [12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,11.93,11.68,11.27,10.73,10.09,9.39,8.66,8.0,7.35,6.63,6.04,5.56,5.17,4.86,4.6,4.39,4.23,4.1,4.08,4.08,4.04,4.02,4.03,4.05,4.08,4.08,4.1,4.2,4.31,4.46,4.63,4.82,5.04,5.3,5.59,5.93,6.35,6.86,7.53,8.23,8.95,9.66,10.36,11.01,11.61,11.87,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,11.95,11.95,11.93,11.9,11.63,11.34,11.01,10.66,10.28,9.91,9.49,9.19,8.89,8.73,8.44,8.15,7.87,7.61,7.36,7.12,6.8,6.58,6.37,6.27,6.07,5.88,5.7,5.53,5.36,5.2,4.98,4.82,4.68,4.62,4.49,4.37,4.25,4.14,4.03,3.92,3.77,3.69,3.6,3.57,3.49,3.42,3.35,3.28,3.21,3.15,3.04,2.98,2.91,2.89,2.83,2.77,2.71,2.66,2.61,2.56,2.48,2.44,2.41,2.43,2.4,2.38,2.36,2.33,2.32,2.33,2.33,2.41,2.52,2.69,2.93,3.19,3.47,3.76,4.02,4.25,4.44,4.57,4.68,4.63,4.58,4.53,4.48,4.43,4.37,4.23,4.13,4.02,3.96,3.83,3.71,3.59,3.48,3.37,3.27,3.15,3.08,3.02,2.99,2.92,2.85,2.8,2.73,2.67,2.6,2.52,2.48,2.46,2.48,2.48,2.49,2.5,2.52,2.53,2.53,2.48,2.45,2.41,2.36,2.27,2.19,2.12,2.08,2.06,2.07,2.1,2.22,2.39,2.61,2.65,2.65,2.62,2.53,2.43,2.29,2.08,2.01,2.01,2.23,2.67,3.3,4.12,5.16,6.45,8.02,9.41,10.67,11.71,12.0,12.0,12.0,12.0,12.0,12.0,12.0,11.98,11.84,11.59,11.25,10.82,10.32,9.75,9.24,8.68,8.11,7.47,6.9,6.38,5.88,5.42,4.98,4.53,4.17,3.83,3.57,3.27,3.0,2.76,2.56,2.38,2.23,2.08,1.99,1.93,1.92,1.91,1.91,1.93,1.96,2.01,2.06,2.09,2.16,2.23,2.33,2.4,2.48,2.56,2.63,2.7,2.76,2.77,2.82,2.85,2.93,2.96,3.0,3.03,3.06,3.1,3.14,3.13,3.17,3.22,3.31,3.37,3.44,3.51,3.6,3.69,3.8,3.85,3.98,4.13,4.34,4.53,4.74,4.96,5.21,5.47,5.76,5.97,6.31,6.68,7.15,7.6,8.05,8.48,8.88,9.25,9.57,9.67,9.71,9.7,9.71,9.71,9.71,9.71,9.7,9.7] };
   var s5 = new Scrubber(v5);
   function fdur() { return v5.duration || 14.75; }
-  function frate(t) {                              // speed follows the part of the clip we are in, with a short ease at each join
-    function sm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
-    var w = 0.5, k1 = sm((t - (T1 - w)) / (2 * w)), k2 = sm((t - (T2 - w)) / (2 * w));
-    return R_PUSH + (R_GLASS - R_PUSH) * k1 + (R_LIFT - R_GLASS) * k2;
-  }
+  function rateAt(arr, t) { var x = Math.max(0, Math.min(arr.length - 1, t * 24)), i = Math.floor(x), j = Math.min(arr.length - 1, i + 1); return arr[i] + (arr[j] - arr[i]) * (x - i); }
+  function wallOf(arr) { var w = [0], i; for (i = 0; i < arr.length; i++) w.push(w[i] + 1 / (24 * arr[i])); return w; }   // wall-clock seconds at the start of each frame
+  var FW1 = wallOf(FLIGHT_R.r1), FW5 = wallOf(FLIGHT_R.r5), FLIGHT_T = FW1[FW1.length - 1] + FW5[FW5.length - 1];
+  function posAt(w, wall) { var lo = 0, hi = w.length - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (w[m] <= wall) lo = m; else hi = m; } var f = (wall - w[lo]) / Math.max(1e-6, w[hi] - w[lo]); return (lo + Math.max(0, Math.min(1, f))) / 24; }   // the clip time reached after `wall` seconds
   function setWhite(on) { ui.classList.toggle("white", !!on); }
 
+  var flightLvl = 30;
   function goFloor() {
     if (mode !== "hub") return;
-    mode = "play"; atTop = false; var my = ++token; wLoad();
+    flightLvl = 30;
+    mode = "play"; atTop = false; var my = ++token; wUse(30); wLoad(30);
     setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
-    v1.pause(); v5.pause(); v1.playbackRate = FLY1; v5.playbackRate = R_PUSH;
+    v1.pause(); v5.pause(); v1.playbackRate = FLIGHT_R.r1[0]; v5.playbackRate = FLIGHT_R.r5[0];
     Promise.all([seekTo(v1, 0), seekTo(v5, 0)]).then(function () {
       if (my !== token) return;
       v1.style.opacity = 1; var pr = v1.play(); if (pr && pr.catch) pr.catch(function () {});
@@ -877,14 +886,14 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
       (function loop() {
         if (my !== token) return;
         if (!started) {
-          show(v1.currentTime / TOTAL);
+          show(v1.currentTime / TOTAL); v1.playbackRate = rateAt(FLIGHT_R.r1, v1.currentTime);
           if (v1.currentTime >= D1 - 0.1 || v1.ended) {          // start the joined clip a hair early: its first frame is clip 1's last, so the hand-off cannot show
             started = true; show(D1 / TOTAL); v2.style.opacity = 0;
             v5.style.opacity = 1; var p5 = v5.play(); if (p5 && p5.catch) p5.catch(function () {});
           }
           requestAnimationFrame(loop); return;
         }
-        dirty = true; var t = v5.currentTime; v5.playbackRate = frate(t); setWhite(t > WHITE_AT);
+        dirty = true; var t = v5.currentTime; v5.playbackRate = rateAt(FLIGHT_R.r5, t); setWhite(t > WHITE_AT);
         if (t < fdur() - 0.04 && !v5.ended) { requestAnimationFrame(loop); return; }
         v5.pause(); v1.pause(); mode = "floor"; backBtn.classList.add("on"); wStart();
       })();
@@ -892,7 +901,8 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   }
   function backFloor() {
     if (mode !== "floor") return;
-    if (wLive && wT > 0.996 && wTau / wTotal > 0.996) {   // finished: the last picture is the plan again, so go straight back
+    if (flightLvl === 20) { backFloor20(); return; }
+    if (wLive && wLoops && wT > 0.996 && wTau / wTotal > 0.996) {   // finished: the last picture is the plan again, so go straight back
       wT = wTau = 0; wHome();
     } else if (wLive && (wT > 0 || wTau > 0.05)) {  // somewhere in the walkthrough: ease back to the plan first, then reverse the flight
       mode = "wback"; wT = 0; wBack = true; backBtn.classList.remove("on"); wCue(false);
@@ -902,22 +912,71 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     wLive = false; wCue(false);
     mode = "play"; var my = ++token, uiBack = false; scrubbing = true; backBtn.classList.remove("on");
     v1.pause(); v5.pause();
-    var d5 = fdur(), BR = 4.5, w5 = d5 / BR, w1 = D1 / FLY1, t0 = performance.now();
+    var d5 = fdur(), w1 = FW1[FW1.length - 1], t0 = performance.now();
     s5.want = d5 - 0.03; s1.want = D1 - 0.03;                          // so the scrub helper never pulls a clip back to an old target
     (function loop(now) {
       if (my !== token) return;
-      var u = Math.max(0, w5 + w1 - (now - t0) / 1000);                // seconds of wall-clock left
+      var u = Math.max(0, FLIGHT_T - (now - t0) / 1000);               // wall-clock seconds left: the way back is the forward flight in reverse, with the same speed curve
       if (u > w1) {                                                    // first: the joined clip, backwards
-        var tt = Math.min((u - w1) * BR, d5 - 0.03);
+        var tt = Math.min(posAt(FW5, u - w1), d5 - 0.03);
         v5.style.opacity = 1; s5.seek(tt); v2.style.opacity = 0; dirty = true; setWhite(tt > WHITE_AT);
       } else {                                                         // then clip 1, backwards, down to the whole building
-        var t = u * FLY1; v5.style.opacity = 0; setWhite(false); show(t / TOTAL); s1.seek(Math.min(t, D1)); v2.style.opacity = 0;
+        var t = Math.min(posAt(FW1, u), D1); v5.style.opacity = 0; setWhite(false); show(t / TOTAL); s1.seek(t); v2.style.opacity = 0;
         if (t < D1 * 0.5 && !uiBack) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }
       }
       if (u > 0) { requestAnimationFrame(loop); return; }
       Promise.all([seekTo(v1, 0), seekTo(v5, 0)]).then(function () {
         if (my !== token) return;
         scrubbing = false; v1.style.opacity = 0; v2.style.opacity = 0; v5.style.opacity = 0; wHome(); v5.style.opacity = 0; setWhite(false); mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
+      });
+    })(t0);
+  }
+
+  // ---- Level 20, unit 5: ONE joined clip (stage20, 17 s, 720p): the push in from the whole tower to the middle facade, the pass through the glass into the living room, and the lift to the plan on white.
+  //      There is no apartment walkthrough for this unit yet, so the flight stops on the plan. F20_R is the playback speed of every frame (same method as FLIGHT_R, tools/rate_table.py).
+  var F20_R = [6.9, 6.91, 6.91, 6.91, 6.92, 6.93, 6.94, 6.95, 6.96, 6.97, 6.98, 7.0, 7.01, 7.03, 7.05, 7.07, 7.09, 7.11, 7.13, 7.14, 7.09, 7.03, 6.96, 6.86, 6.74, 6.61, 6.47, 6.35, 6.23, 6.15, 6.07, 6.0, 5.94, 5.88, 5.83, 5.79, 5.72, 5.66, 5.61, 5.56, 5.52, 5.48, 5.45, 5.42, 5.39, 5.37, 5.36, 5.35, 5.35, 5.34, 5.35, 5.36, 5.38, 5.39, 5.41, 5.43, 5.45, 5.47, 5.49, 5.5, 5.51, 5.53, 5.54, 5.55, 5.56, 5.57, 5.59, 5.62, 5.65, 5.7, 5.76, 5.84, 5.92, 6.01, 6.11, 6.21, 6.3, 6.38, 6.45, 6.51, 6.56, 6.59, 6.62, 6.65, 6.67, 6.69, 6.72, 6.75, 6.78, 6.8, 6.84, 6.87, 6.9, 6.93, 6.96, 6.98, 7.0, 7.01, 7.02, 7.03, 7.04, 7.05, 7.06, 7.09, 7.11, 7.14, 7.18, 7.23, 7.28, 7.33, 7.39, 7.45, 7.51, 7.56, 7.61, 7.65, 7.68, 7.71, 7.74, 7.76, 7.78, 7.8, 7.83, 7.86, 7.89, 7.92, 7.95, 7.99, 8.02, 8.06, 8.1, 8.15, 8.2, 8.27, 8.37, 8.48, 8.61, 8.75, 8.98, 9.28, 9.66, 10.04, 10.41, 10.76, 11.1, 11.41, 11.71, 11.91, 12.0, 12.0, 11.97, 11.9, 11.78, 11.61, 11.39, 11.13, 10.84, 10.51, 10.15, 9.79, 9.44, 9.11, 8.78, 8.48, 8.19, 7.91, 7.65, 7.41, 7.17, 6.95, 6.73, 6.53, 6.34, 6.14, 5.96, 5.78, 5.6, 5.43, 5.26, 5.09, 4.93, 4.77, 4.62, 4.48, 4.33, 4.2, 4.06, 3.93, 3.8, 3.67, 3.54, 3.42, 3.3, 3.18, 3.07, 2.96, 2.85, 2.75, 2.65, 2.55, 2.46, 2.37, 2.28, 2.2, 2.12, 2.05, 1.98, 1.92, 1.87, 1.82, 1.77, 1.73, 1.7, 1.67, 1.65, 1.63, 1.62, 1.61, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.63, 1.69, 1.83, 2.03, 2.3, 2.65, 3.08, 3.59, 4.2, 4.87, 5.54, 6.13, 6.62, 7.1, 7.55, 8.05, 8.64, 9.22, 9.8, 10.34, 10.84, 11.28, 11.63, 11.87, 12.0, 12.0, 12.0, 12.0, 12.0, 11.98, 11.75, 11.37, 10.87, 10.27, 9.61, 8.89, 8.14, 7.4, 6.68, 6.08, 5.56, 5.12, 4.74, 4.4, 4.1, 3.84, 3.6, 3.39, 3.19, 3.01, 2.84, 2.68, 2.54, 2.42, 2.31, 2.21, 2.11, 2.03, 1.95, 1.88, 1.82, 1.76, 1.72, 1.68, 1.65, 1.63, 1.61, 1.6, 1.6, 1.6, 1.61, 1.61, 1.61, 1.62, 1.63, 1.64, 1.65, 1.66, 1.68, 1.7, 1.72, 1.75, 1.78, 1.81, 1.84, 1.87, 1.9, 1.93, 1.94, 1.96, 1.97, 1.98, 1.99, 1.99, 2.0, 2.02, 2.03, 2.06, 2.09, 2.13, 2.17, 2.23, 2.29, 2.37, 2.45, 2.55, 2.66, 2.78, 2.91, 3.05, 3.2, 3.35, 3.51, 3.69, 3.87, 4.06, 4.24, 4.4, 4.55, 4.67, 4.76, 4.83, 4.87, 4.88, 4.87, 4.86, 4.85, 4.84, 4.83, 4.83, 4.82, 4.81, 4.8, 4.8, 4.79, 4.79, 4.78, 4.78, 4.78, 4.77, 4.77, 4.77, 4.77];
+  var F20_T2 = 288 / 24, F20_WHITE = F20_T2 + 1.4, F20_PLAIN = F20_T2 + 2.2, F20_MASK = 3.0;   // where the lift starts, where the background has gone white, where the picture's edges are plain
+  var F20_W = wallOf(F20_R), F20_T = F20_W[F20_W.length - 1], s7 = new Scrubber(v7);
+  function fx20(t) {                                // the picture's scale, the side fade and the logo colour for this moment of the clip
+    var p = Math.min(0.25, t / TOTAL); P = p; setScale(p);
+    var m = t < F20_MASK ? lastFade : "none"; v7.style.webkitMaskImage = m; v7.style.maskImage = m;
+    setWhite(t > F20_WHITE); dirty = true;
+  }
+  function goFloor20() {
+    if (mode !== "hub") return;
+    flightLvl = 20; wUse(20); wLoad(20); mode = "play"; atTop = false; var my = ++token;
+    setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
+    v7.pause(); v7.playbackRate = F20_R[0];
+    seekTo(v7, 0).then(function () {
+      if (my !== token) return;
+      fx20(0); v7.style.opacity = 1; var pr = v7.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var t = v7.currentTime; v7.playbackRate = rateAt(F20_R, t); fx20(t);
+        if (t < (v7.duration || 17.04) - 0.04 && !v7.ended) { requestAnimationFrame(loop); return; }
+        v7.pause(); mode = "floor"; backBtn.classList.add("on"); wStart();
+      })();
+    });
+  }
+  function backFloor20() {
+    if (mode !== "floor") return;
+    if (wLive && (wT > 0 || wTau > 0.05)) {         // somewhere in the walkthrough: ease back to the plan first, then reverse the flight
+      mode = "wback"; wT = 0; wBack = true; backBtn.classList.remove("on"); wCue(false);
+      (function settle() { if (wTau > 0.06) { requestAnimationFrame(settle); return; } wBack = false; wTau = 0; wHome(); mode = "floor"; backFloor20(); })();
+      return;
+    }
+    wLive = false; wCue(false);
+    mode = "play"; var my = ++token, uiBack = false; scrubbing = true; backBtn.classList.remove("on");
+    v7.pause(); var d = v7.duration || 17.04, t0 = performance.now(); s7.want = d - 0.03;
+    (function loop(now) {
+      if (my !== token) return;
+      var u = Math.max(0, F20_T - (now - t0) / 1000), t = Math.min(posAt(F20_W, u), d - 0.03);
+      v7.style.opacity = 1; s7.seek(t); fx20(t);
+      if (t < 2.5 && !uiBack) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }
+      if (u > 0) { requestAnimationFrame(loop); return; }
+      seekTo(v7, 0).then(function () {
+        if (my !== token) return;
+        scrubbing = false; v7.style.opacity = 0; setWhite(false); mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
       });
     })(t0);
   }
@@ -930,22 +989,26 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   var WALK_PX = 110;                                // scroll distance per second of footage
   var W_RMAX = 4;                                   // the fastest the footage ever plays while it catches up with the scroll
   var wItems = [], wTotal = 0, wT = 0, wTau = 0, wLive = false, wAct = null, wLoaded = false, wBack = false, wMoving = false, wTouchY = null, wReady = {};
-  if (WALK) WALK.items.forEach(function (it) { var d = it.b - it.a; wItems.push({ id: it.id, seg: it.seg, a: it.a, b: it.b, rev: !!it.rev, t0: wTotal, d: d }); wTotal += d; });
+  var WSTATE = {}, wLvl = 30, wLoops = true;        // per level: the clip list, its length, which files are loaded; wLoops: the walkthrough ends on the plan again (level 30), so the end of it is a place to leave from
+  [30, 20].forEach(function (lv) { if (!WALKS[lv]) return; var items = [], tot = 0; WALKS[lv].items.forEach(function (it) { var d = it.b - it.a; items.push({ id: it.id, seg: it.seg, a: it.a, b: it.b, rev: !!it.rev, t0: tot, d: d }); tot += d; }); WSTATE[lv] = { items: items, total: tot, loaded: false, ready: {} }; });
+  function wUse(lv) { var st = WSTATE[lv]; if (!st) return; WALK = WALKS[lv]; WV = WSETS[lv].V; WR = WSETS[lv].R; wItems = st.items; wTotal = st.total; wReady = st.ready; wLvl = lv; wLoops = lv === 30; }
+  wUse(30);
+  function wBase() { return wLvl === 20 ? v7 : v5; }       // the flight clip whose last picture is the plan
   function wDur(seg) { return WALK.segs[seg].frames / 24; }
   function wKey(el) { return el.getAttribute("data-key"); }
-  function wLoad() {                                // fetch the files one after another, in the order the visitor will need them, and keep them in memory so that no seek ever waits for the network
-    if (wLoaded || !WALK) return; wLoaded = true;
-    var order = [], seen = {};
+  function wLoad(lv) {                              // fetch the files one after another, in the order the visitor will need them, and keep them in memory so that no seek ever waits for the network
+    var st = WSTATE[lv], wk = WALKS[lv]; if (!st || st.loaded || !wk) return; st.loaded = true;
+    var order = [], seen = {}, items = st.items, V = WSETS[lv].V, R = WSETS[lv].R, ready = st.ready;
     function want(k, sg) { var key = k + sg; if (!seen[key]) { seen[key] = 1; order.push(key); } }
-    wItems.forEach(function (it) { want(it.rev ? "R" : "F", it.seg); });
-    WALK.segs.forEach(function (sg, i) { want("F", i); want("R", i); });
+    items.forEach(function (it) { want(it.rev ? "R" : "F", it.seg); });
+    wk.segs.forEach(function (sg, i) { want("F", i); want("R", i); });
     var chain = Promise.resolve();
     order.forEach(function (key) {
       chain = chain.then(function () {
-        var el = (key.charAt(0) === "F" ? WV : WR)[+key.slice(1)], url = el.getAttribute("data-src");
+        var el = (key.charAt(0) === "F" ? V : R)[+key.slice(1)], url = el.getAttribute("data-src");
         return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { el.src = URL.createObjectURL(bl); }, function () { el.src = url; }).then(function () {
           el.preload = "auto"; el.load();
-          return new Promise(function (res) { var done = function () { wReady[key] = true; res(); }; if (el.readyState >= 2) return done(); el.addEventListener("loadeddata", done, { once: true }); el.addEventListener("error", res, { once: true }); });
+          return new Promise(function (res) { var done = function () { ready[key] = true; res(); }; if (el.readyState >= 2) return done(); el.addEventListener("loadeddata", done, { once: true }); el.addEventListener("error", res, { once: true }); });
         });
       });
     });
@@ -965,10 +1028,10 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   function wAt(el, t) { return el.readyState >= 2 && !el.seeking && Math.abs(el.currentTime - t) < 0.1; }
   function wShow(el) {
     if (wAct === el) return;
-    WA.forEach(function (x) { if (x !== el) x.style.opacity = 0; }); el.style.opacity = 1; v5.style.opacity = 0;
+    WA.forEach(function (x) { if (x !== el) x.style.opacity = 0; }); el.style.opacity = 1; wBase().style.opacity = 0;
     if (wAct) wAct.pause(); wAct = el; dirty = true;
   }
-  function wHome() { WA.forEach(function (x) { x.pause(); x.style.opacity = 0; }); wAct = null; v5.style.opacity = 1; dirty = true; }
+  function wHome() { WA.forEach(function (x) { x.pause(); x.style.opacity = 0; }); wAct = null; wBase().style.opacity = 1; dirty = true; }
   function wPark(s) { if (s.el !== wAct && wReady[wKey(s.el)] && Math.abs(s.el.currentTime - s.t) > 0.04) { s.el.pause(); wSeek(s.el, s.t); } }
   function wIdle() {                                // stopped: hold the picture, and park the other-direction video on the same frame so a turn-around is instant
     if (wAct) wAct.pause();
@@ -1013,10 +1076,10 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     if (ad > (wMoving ? 0.03 : 0.07)) { wMoving = true; wMove(err > 0 ? 1 : -1, ad); } else { wMoving = false; wIdle(); }
     if (wMoving || wAct) dirty = true;
     if (mode === "floor") {
-      var q = wTau / wTotal, atStart = wT < 0.003 && q < 0.003, atEnd = wT > 0.997 && q > 0.997;   // the picture is the plan at both ends
+      var q = wTau / wTotal, atStart = wT < 0.003 && wTau < 0.1, atEnd = wT > 0.997 && wTotal - wTau < 0.1;   // the picture is the plan at both ends
       backBtn.classList.toggle("on", atStart || atEnd);
       if (wT > 0.01) scrollCue.classList.remove("on");
-      else if (scrollCue.classList.contains("dark")) { scrollCue.firstChild.textContent = wReady.F0 ? "Scroll to walk through" : "Loading"; if (q < 0.002) scrollCue.classList.add("on"); }
+      else if (scrollCue.classList.contains("dark")) { scrollCue.firstChild.textContent = wReady.F0 ? "Scroll to walk through" : "Loading"; if (wTau < 0.1) scrollCue.classList.add("on"); }
     }
     requestAnimationFrame(wTick);
   }
@@ -1198,8 +1261,8 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     var w = stage.clientWidth, h = stage.clientHeight, W = IMG_W * S;
     if (OX <= 0.5) { sideL.style.display = sideR.style.display = "none"; return; }
     sideL.style.display = sideR.style.display = "block";
-    var srcEl = atTop ? tower : (+v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
-    var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
+    var srcEl = atTop ? tower : (+v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
+    var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime > F20_PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
     var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(OX) + pad + FP + 3;   // strips reach past the window edge and under the picture's faded edge
     [[sideL, -pad, OX + pad, OX + pad], [sideR, OX + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
       var c = a[0], ctx = c.getContext("2d");
@@ -1221,7 +1284,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 
   function tick() {
     if (availOn && (mode !== "hub" || !atTop)) availSet(false);   // leaving the building view (the rooftop, a unit's plan) always leaves this view too
-    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v8].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
+    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
     if (dirty) { drawSides(); dirty = false; }
     requestAnimationFrame(tick);
   }
@@ -1238,7 +1301,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   backBtn.addEventListener("click", function () { if (mode === "floor") backFloor(); else if (mode === "spot") backSpot(); else back(); });
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "floor") { if (backBtn.classList.contains("on")) backFloor(); } else if (mode === "spot") backSpot(); else back(); } });
   window.addEventListener("touchstart", function prime() { // iOS only lets a video decode after a touch
-    [v1, v2, v3, v5, v6, v8].concat(WA).forEach(function (v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); });
+    [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); });
     window.removeEventListener("touchstart", prime);
   }, { passive: true, once: true });
   tower.addEventListener("load", function () { dirty = true; });

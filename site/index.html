@@ -1716,7 +1716,8 @@ button.rl:hover { filter: brightness(1.22); }
   function enterTour() {                             // the first clip (the plan zooms in to the front door) plays by itself, then the scroll takes over
     if (!planGate || mode !== "floor" || !wLive || !wItems.length) return;
     planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on");
-    wFast = false; wT = (wItems[0].t0 + wItems[0].d) / wTotal;
+    var ei = wLvl === 20 ? 1 : 0;                    // level 20: the first clip is the front door, the second carries on into the living room, which is where the tour stops (matching the picture in the box)
+    wFast = false; wT = (wItems[ei].t0 + wItems[ei].d) / wTotal;
   }
   function wE(id) { for (var i = 0; i < wItems.length; i++) if (wItems[i].id === id) return wItems[i].t0 + wItems[i].d; return 0; }
   function wTeleport(pos, dir, then) {               // a fade to another place in the walkthrough: a still of the picture stays up, the footage is moved, the still fades out

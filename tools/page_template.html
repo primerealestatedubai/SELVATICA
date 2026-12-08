@@ -100,9 +100,8 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   -webkit-backdrop-filter: blur(20px) saturate(.8) brightness(.96); backdrop-filter: blur(20px) saturate(.8) brightness(.96);
   transform: scale(calc(var(--ps) * var(--k, 1))); transition: opacity .45s ease, transform .6s ease; }
 #ui.hide .panel { opacity: 0; pointer-events: none; transform: scale(calc(var(--ps) * var(--k, 1))) translateY(12px); }
-#filters { --k: 1.157; left: var(--m); width: 365px; padding: 16px 22px 16px; transform-origin: 0 0; }
+#filters { --k: 1.157; left: var(--m); width: 365px; padding: 18px 22px 20px; transform-origin: 0 0; margin-top: var(--fy, 0px); }
 #card { right: var(--m); width: 560px; padding: 16px 22px 18px; transform-origin: 100% 0; }
-#logo { display: block; width: 236px; height: auto; margin: 2px auto 6px; }
 .f-g { margin-top: 12px; }
 .f-g h4 { margin: 0 0 7px; font: 500 14px/1.2 var(--font-body); letter-spacing: .01em; color: var(--cream); }
 .f-chips { display: flex; gap: 7px; }
@@ -235,7 +234,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
   #req { right: max(18px, env(safe-area-inset-right, 0px)); padding: 10px 14px; font-size: 12px; }
   .panel { transform: none; top: auto; }
   #ui.hide .panel { transform: translateY(12px); }
-  #filters { --k: 1; display: none; left: max(18px, env(safe-area-inset-left, 0px)); right: max(18px, env(safe-area-inset-right, 0px)); width: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 56px); bottom: auto; max-height: calc(100% - 130px); overflow: auto; }
+  #filters { --k: 1; margin-top: 0; display: none; left: max(18px, env(safe-area-inset-left, 0px)); right: max(18px, env(safe-area-inset-right, 0px)); width: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 56px); bottom: auto; max-height: calc(100% - 130px); overflow: auto; }
   #filters.open { display: block; }
   #card { left: max(18px, env(safe-area-inset-left, 0px)); right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(max(18px, env(safe-area-inset-bottom, 0px)) + 58px); width: auto; padding: 14px 16px 14px; transform-origin: 50% 100%; }
   #uTable, .c-side, #rRows li:nth-child(n+3) { display: none; }
@@ -621,7 +620,6 @@ button.rl:hover { filter: brightness(1.22); }
     <img id="brand" src="logo_prime_white.png" alt="Prime Proptech AI" draggable="false"><img id="brandD" src="logo_prime_black.png" alt="" aria-hidden="true" draggable="false">
     <button id="fToggle" type="button" aria-expanded="false">Filters</button>
     <aside id="filters" class="panel" aria-label="Filters">
-      <img id="logo" src="logo_selvatica.png" alt="Selvática Residences" draggable="false">
       <div class="f-g"><h4>Availability</h4><div class="f-chips" data-g="status">
         <button type="button" class="f-chip" data-v="available" aria-pressed="false">Available <i></i></button><button type="button" class="f-chip" data-v="reserved" aria-pressed="false">Reserved <i></i></button><button type="button" class="f-chip" data-v="sold" aria-pressed="false">Sold <i></i></button></div></div>
       <div class="f-g"><h4>Price From (USD)</h4><div class="f-chips" data-g="price">
@@ -1744,6 +1742,12 @@ button.rl:hover { filter: brightness(1.22); }
     if (innerWidth > 760) k = Math.min(1, (innerWidth - 32) / c.offsetWidth, (innerHeight - 32) / c.offsetHeight);
     modal.style.setProperty("--mk", k.toFixed(4));
   }
+  function centerFilters() {                       // the filter box is shorter than the level card: centre it on the card's middle line
+    var f = gid("filters"), c = gid("card"), ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, k = 1.157;
+    var off = (c.offsetHeight * ps - f.offsetHeight * ps * k) / 2; f.style.setProperty("--fy", Math.max(0, off).toFixed(1) + "px");
+  }
+  window.addEventListener("resize", centerFilters); centerFilters(); setTimeout(centerFilters, 400);
+  if (window.ResizeObserver) { new ResizeObserver(centerFilters).observe(gid("card")); new ResizeObserver(centerFilters).observe(gid("filters")); }
   window.addEventListener("resize", fitModal);
   gid("req").addEventListener("click", function () { fitModal(); modal.classList.add("on"); modal.setAttribute("aria-hidden", "false"); });
   [].forEach.call(gid("mOpts").children, function (b) { b.addEventListener("click", function () { [].forEach.call(gid("mOpts").children, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); }); });

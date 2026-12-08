@@ -3,7 +3,7 @@
 A single-page, no-build website (plain HTML, CSS and JavaScript) for **Selvática Residences** by **Privé Real Estate**.
 Nothing is rendered in 3D. The page only plays and scrubs short video clips and fades between still renders.
 
-Open `site/index.html` through any static web server (videos and `availability.json` do not load from `file://`).
+Open `site/index.html` through any static web server (videos and `units.json` do not load from `file://`).
 
 ```bash
 cd site && python3 -m http.server 8765
@@ -13,7 +13,10 @@ cd site && python3 -m http.server 8765
 
 | Step | What happens |
 | --- | --- |
-| Front screen | Hover any level of the tower: a soft gray glass band lights that level and the glass card on the right shows its number, plan and availability. The card opens on level 7. |
+| Front screen | Left glass box: the Selvática logo and the filters (availability, price, bedrooms, layout by total area, floor selector, orientation) with a **Matching Residences** button that shades the matching units on the building. Right glass box: the level card (plan, unit table, selected residence). Hover any level, or use the floor selector, to change the level. **Front / Left / Rear / Right** is a toggle only for now. **Request Information** (top right, on every screen) opens the contact form (it does not send anything yet). Unit data is placeholder data in `units.json`. |
+| **Explore Residence** (levels 30 and 20 only) | Flight into the unit, then the **plan screen**: the plan video moves left on white, title block (Residence number, Available pill, Level and View tags) and a details box on the right (price, price per m², bedrooms, area, rows, Enter Virtual Tour). Scrolling is locked here. **Back to Building** reverses the flight. |
+| **Enter Virtual Tour** | The plan zooms to the front door by itself, then scrolling walks through the apartment. A bar at the bottom shows the rooms (Living Room, Dining Room, Kitchen, Master Bedroom, Bedroom 2 on level 20); the current room is highlighted and a click glides to it. **Back to Residence ... Overview** (under the logo) stays visible and returns to the plan screen. |
+| Rooftop corner view | Pool and Terrace labels (with leader lines) open a photo pop-up; the Gym label is shown but not clickable (no image yet). **Explore Main Level** / **Explore Upper Level** open the top view on that level. **Back to Building** is bottom left. |
 | Click the **rooftop** (top level) | Clip 1 pushes in to the top of the tower, clip 2 swings to the corner view of the rooftop amenities. **Back** (or Esc) plays it in reverse. |
 | **Show top view** (on the corner view) | Clip 3 tips the view straight down onto the plan. The **Top floor** plan shows first, with a **Main floor / Top floor** switch (cross-fade). Hover an area to see its name. **Back to corner view** reverses it (from the main floor it settles on the top floor first). |
 | Hover the spot by the **fire pit** (rooftop corner view) | A glass label says "Click to explore". Clicking glides the camera down to the terrace and spiral staircase (clip 7). On that view, **scrolling** (wheel, touch drag or arrow keys) walks on past the bar and loungers to the pool edge, then along the pool and round to face the sea (`stage14`). Scrolling on plays the same footage backwards, all the way to the starting view (about 8,800 px of scrolling in total; `SCROLL_PX`). **Back** eases the scroll to the start, then reverses clip 7. |
@@ -26,7 +29,8 @@ cd site && python3 -m http.server 8765
 ```
 site/
   index.html          the whole page (HTML + CSS + JS in one file)
-  availability.json   which units are NOT available, per level (edit this by hand)
+  units.json          placeholder unit data: types (beds, areas, view), prices, reserved / sold units per level, and per-unit overrides (edit by hand)
+  residence.webp, res30.webp, tb*.webp, area_*.webp, modal_bld.webp   images of the plan screen, the tour bar, the rooftop pop-ups and the request form
   building.webp       the front elevation of the tower (hover layer and hub picture)
   logo_prive.png      Privé Real Estate logo (top left)
   logo_selvatica.png  Selvática Residences logo (headline block)
@@ -53,14 +57,7 @@ Clips are encoded for scrubbing: H.264, no audio, keyframe every 6 frames, `-mov
 
 ## Editing without touching images
 
-**Unit availability.** Open `site/availability.json`. Each level lists the unit numbers (1 to 9) that are *not* available:
-
-```json
-"21": [1, 5]
-```
-
-Any unit that is not listed is available. Levels 6 to 32 share the same plan (the plan outlines were traced from the supplied floor plan image and live inside `index.html` as `PLAN`).
-The values in the file now are **random placeholders** (2 or 3 per level).
+**Unit data.** Open `site/units.json`: `types` (bedrooms, interior and exterior m², view, bay) for units 1 to 9, `price` (base USD per m² and the step per level), `reserved` and `sold` (unit numbers per level) and `override` (replaces the type of one unit on one level: level 30 unit 8 is 110 m², level 20 unit 5 is 80 m², both 2 bedrooms). Any unit not listed as reserved or sold is available. All values are **placeholders**.
 
 **Settings at the top of the script in `index.html`:**
 
@@ -86,7 +83,8 @@ The values in the file now are **random placeholders** (2 or 3 per level).
 
 - Headline copy under the Selvática logo, the card copy (`TIERS`), elevation, sizes, bedrooms and prices.
 - The three figures bottom left: 37 levels, 432 units, 47 amenities. The card counts to /33, because the render shows 33 levels including the roof. These need to agree.
-- `availability.json` values (random).
+- `units.json` values (prices, areas, statuses, rental yield, layout type letters).
+- Gym and Wellness Center have no photo yet (the Gym label is not clickable; the Wellness Center label was removed).
 - Top-view area names come from the labelled amenity plans; their outlines were drawn by eye and may need nudging.
 - Floor plan: level 30 unit 8 (full walkthrough) and level 20 unit 5 (flight and the first four walkthrough clips, plan > entrance > living > dining > kitchen) open a plan; floors 1 to 5 show "Plan to follow".
 - Floor plans, Available units and booking actions are not built yet (the side menu was removed).
@@ -95,7 +93,7 @@ The values in the file now are **random placeholders** (2 or 3 per level).
 
 ## View availability
 
-On the front view, the eye button under the card (**View availability**) lays a faint gray / blueprint overlay over the unchanged photo and shades each floor's 3 units green (available) or red (not available). Nothing moves or zooms; click the button again to switch it off. The red units are **demo data**: one unit per floor, picked by `demoUnavailable()` in the script (always the same pick). Moving over a floor in this view fills the card with that level. Starting the rooftop or a unit flight switches the view off.
+On the front view, the **Matching Residences** button in the filter box lays a faint gray / blueprint overlay over the unchanged photo and shades only the building bays that contain a unit matching the current filters (3 bays per floor, set by `bay` in `units.json`). Nothing moves or zooms; click the button again to switch it off. Moving over a floor in this view fills the card with that level. Starting the rooftop or a unit flight switches the view off.
 
 ## The unit 8 flight
 

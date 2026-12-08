@@ -90,83 +90,132 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     linear-gradient(0deg, rgba(var(--shade), .72) 0%, rgba(var(--shade), 0) 24%); }   /* a soft shade behind the bottom menu */
 }
 
-/* Brand, headline block and numbers (all placeholders for copy except the logos) */
-#ui { position: absolute; inset: 0; pointer-events: none; z-index: 3; }   /* above the plan renders (z-index 1 and 2), so the logo is never covered */
-#brand { position: absolute; left: clamp(28px, 5.5vw, 96px); top: max(24px, env(safe-area-inset-top, 0px)); width: clamp(84px, 8.5vw, 128px); height: auto; display: block; }
-#intro, #stats { transition: opacity .45s ease, transform .6s ease; }
+/* Brand (the headline text and the numbers are gone: the Selvatica logo now sits in the filter panel) */
+#ui { position: absolute; inset: 0; pointer-events: none; z-index: 3; --ps: 1; --m: clamp(24px, 3.2vw, 72px); }   /* --m: the one side margin shared by the logo, both panels and the Request Information button */   /* above the plan renders (z-index 1 and 2), so the logo is never covered; --ps scales the two panels (set from script) */
+#brand { position: absolute; left: var(--m); top: max(24px, env(safe-area-inset-top, 0px)); width: clamp(84px, 8.5vw, 128px); height: auto; display: block; }
 #brand { transition: filter .8s ease; }
 #ui.white #brand { filter: brightness(0.16) contrast(1.1); }   /* the cream logo would vanish on the white plan */
-#ui.hide #intro { opacity: 0; transform: translateY(calc(-58% + 10px)); }
-#ui.hide #stats { opacity: 0; transform: translateY(10px); }
-#intro { position: absolute; left: clamp(28px, 5.5vw, 96px); top: 50%; transform: translateY(-58%); width: clamp(240px, 26vw, 400px); }
-#logo { width: 100%; height: auto; display: block; }
-#lede { margin: clamp(16px, 2.6vh, 28px) 0 0; max-width: 34ch; font: 400 clamp(13px, 1.05vw, 16px)/1.7 var(--font-body); letter-spacing: .01em; color: var(--cream-dim); text-shadow: 0 1px 14px rgba(var(--shade), .55); }
-#stats { position: absolute; left: clamp(28px, 5.5vw, 96px); bottom: max(28px, env(safe-area-inset-bottom, 0px)); margin: 0; padding: 0; list-style: none; display: flex; gap: 0; }
-#stats li { display: flex; flex-direction: column; gap: 9px; padding: 2px clamp(22px, 2.6vw, 44px); border-left: 1px solid var(--cream-line); }
-#stats li:first-child { padding-left: 0; border-left: 0; }
-#stats b { font: 500 clamp(28px, 2.5vw, 40px)/1 var(--font-display); color: var(--cream); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 14px rgba(var(--shade), .5); }
-#stats span { font: 500 10px/1 var(--font-body); letter-spacing: .22em; text-transform: uppercase; color: var(--cream-dim); }
-@media (max-aspect-ratio: 1/1) {                /* portrait: the tower fills the width, so the headline block stays out of its way */
-  #intro { display: none; }
-  #brand { width: 68px; left: max(18px, env(safe-area-inset-left, 0px)); }
-  #stats { left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(max(18px, env(safe-area-inset-bottom, 0px)) + 238px); }
-  #stats li { padding: 2px 16px; }
-  #stats b { font-size: 26px; }
-}
+@media (max-aspect-ratio: 1/1) { #brand { width: 68px; left: max(18px, env(safe-area-inset-left, 0px)); } }
 
-/* Level card: right side, vertically centred. Frosted gray glass; the content follows the floor under the pointer. */
-#card {
-  position: absolute; right: clamp(28px, 5.5vw, 96px); top: 50%; transform: translateY(-50%); width: clamp(290px, 23vw, 380px);
-  padding: 22px 22px 16px; border-radius: 16px; color: var(--cream); pointer-events: none;
-  background: linear-gradient(180deg, rgba(92, 100, 112, .44), rgba(54, 60, 71, .38));
-  border: 1px solid rgba(255, 255, 255, .20);
+/* The two glass panels: laid out on a 1600 x 900 canvas like the design, then scaled with --ps so they fit any window. Grey tones for now; the status colours are variables so they can be set later. */
+:root { --st-available: #eef0f3; --st-reserved: #aab1bc; --st-sold: #4f5661; }
+.panel { box-sizing: border-box; position: absolute; top: max(96px, calc(50% - 346px * var(--ps))); pointer-events: auto; color: var(--cream); font-family: var(--font-body); border-radius: 16px;
+  background: linear-gradient(180deg, rgba(92, 100, 112, .46), rgba(54, 60, 71, .40)); border: 1px solid rgba(255, 255, 255, .22);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 26px 60px rgba(var(--shade), .38);
   -webkit-backdrop-filter: blur(20px) saturate(.8) brightness(.96); backdrop-filter: blur(20px) saturate(.8) brightness(.96);
-  transition: opacity .45s ease, transform .6s ease;
-}
-#ui.hide #card { opacity: 0; transform: translateY(calc(-50% + 10px)); }
-.c-eyebrow { margin: 0; font: 500 10px/1 var(--font-body); letter-spacing: .24em; text-transform: uppercase; color: var(--cream-dim); }
-.c-head { display: flex; align-items: center; margin-top: 16px; }
-.c-level { display: flex; align-items: baseline; gap: 6px; flex: none; padding-right: 18px; }
-#cNum { display: block; font: 500 clamp(58px, 5.2vw, 80px)/.86 var(--font-display); letter-spacing: -.01em; font-variant-numeric: lining-nums tabular-nums; }
-#cNum.tick { animation: roll .16s cubic-bezier(.2, .9, .3, 1); }
-.c-level small { font: 500 12px/1 var(--font-body); letter-spacing: .08em; color: var(--cream-dim); }
-.c-mapwrap { margin-top: 18px; }
-.c-mapgrid { display: grid; grid-template-columns: 58px minmax(0, 1fr) 42px; align-items: stretch; }
+  transform: scale(calc(var(--ps) * var(--k, 1))); transition: opacity .45s ease, transform .6s ease; }
+#ui.hide .panel { opacity: 0; pointer-events: none; transform: scale(calc(var(--ps) * var(--k, 1))) translateY(12px); }
+#filters { --k: 1.157; left: var(--m); width: 365px; padding: 16px 22px 16px; transform-origin: 0 0; }
+#card { right: var(--m); width: 560px; padding: 16px 22px 18px; transform-origin: 100% 0; }
+#logo { display: block; width: 236px; height: auto; margin: 2px auto 6px; }
+.f-g { margin-top: 12px; }
+.f-g h4 { margin: 0 0 7px; font: 500 14px/1.2 var(--font-body); letter-spacing: .01em; color: var(--cream); }
+.f-chips { display: flex; gap: 7px; }
+.f-chip { flex: 1 1 0; min-width: 0; padding: 8px 3px; border-radius: 9px; font: 500 12px/1 var(--font-body); color: var(--cream); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .30); cursor: pointer; white-space: nowrap; transition: background .2s ease, border-color .2s ease, opacity .2s ease; }
+.f-chip:hover:not(:disabled) { background: rgba(255, 255, 255, .17); }
+.f-chip[aria-pressed="true"] { background: rgba(255, 255, 255, .34); border-color: rgba(255, 255, 255, .8); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.f-chip:disabled { opacity: .3; cursor: default; }
+.f-chip i { font-style: normal; opacity: .72; }
+.f-chip.ic { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 3px; }
+.f-chip svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.f-floor { display: flex; gap: 7px; align-items: stretch; }
+.f-arrow { flex: none; width: 34px; border-radius: 9px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .30); color: var(--cream); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
+.f-arrow:hover { background: rgba(255, 255, 255, .17); }
+.f-arrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.f-sel { position: relative; flex: 1; }
+.f-sel select { appearance: none; -webkit-appearance: none; width: 100%; box-sizing: border-box; padding: 9px 30px 9px 12px; border-radius: 9px; font: 500 12.5px/1.2 var(--font-body); color: var(--cream); text-align: center; text-align-last: center; background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .36); cursor: pointer; }
+.f-sel select option { color: #222; }
+.f-sel svg { position: absolute; right: 11px; top: 50%; width: 12px; height: 12px; margin-top: -6px; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--cream); }
+#matchBtn { margin-top: 16px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 10px; border-radius: 999px; cursor: pointer; font: 500 14.5px/1 var(--font-body); color: #fff; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(196, 204, 214, .46), rgba(128, 138, 152, .40)); border: 1px solid rgba(255, 255, 255, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 10px 24px rgba(var(--shade), .26); transition: background .25s ease, border-color .25s ease; }
+#matchBtn:hover { background: linear-gradient(180deg, rgba(214, 222, 232, .56), rgba(146, 156, 170, .48)); }
+#matchBtn.on { background: linear-gradient(180deg, rgba(238, 243, 250, .66), rgba(172, 182, 196, .56)); border-color: #fff; }
+#matchBtn svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#matchBtn .slash { opacity: 0; stroke-dasharray: 26; stroke-dashoffset: 26; transition: opacity .2s ease, stroke-dashoffset .35s ease; }
+#matchBtn.on .slash { opacity: 1; stroke-dashoffset: 0; }
+#resetBtn { display: flex; align-items: center; gap: 8px; margin: 11px auto 0; padding: 4px 8px; background: none; border: 0; cursor: pointer; font: 500 13px/1 var(--font-body); color: var(--cream-dim); }
+#resetBtn:hover { color: #fff; }
+#resetBtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#matchBtn:focus-visible, .f-chip:focus-visible, .f-arrow:focus-visible, .f-sel select:focus-visible, #resetBtn:focus-visible, #exBtn:focus-visible, #req:focus-visible, #viewsw button:focus-visible, #fToggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.c-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.c-top h2 { margin: 0; font: 500 31px/1.1 var(--font-display); letter-spacing: .005em; padding: 0 22px 5px 0; border-bottom: 1px solid rgba(255, 255, 255, .55); }
+#cNum { font-variant-numeric: lining-nums tabular-nums; }
+#cNum.tick { animation: roll .16s cubic-bezier(.2, .9, .3, 1); display: inline-block; }
+#cAvail { font: 500 14px/1 var(--font-body); color: #fff; padding-bottom: 7px; white-space: nowrap; }
+#cNote { margin: 14px 0 4px; font: 400 13px/1.6 var(--font-body); color: var(--cream-dim); max-width: 36ch; }
+#cNote b { display: block; margin-top: 10px; font: 500 10px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--cream-dim); }
+#cBody[hidden], #cNote[hidden] { display: none; }
+.c-mapwrap { margin: 12px auto 0; width: 410px; }
+.c-mapgrid { display: grid; grid-template-columns: 74px minmax(0, 1fr) 74px; align-items: stretch; }
 .c-side { position: relative; transition: opacity .3s ease; }
-.c-side .in { position: absolute; left: 50%; top: calc(50% - 29px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 9px; white-space: nowrap; }   /* label and icon share one centre line, centred in the side space; both labels sit at the same height */
-.c-side span { font: 500 9px/1 var(--font-body); letter-spacing: .05em; color: var(--cream-dim); }
-.c-side svg { display: block; overflow: visible; fill: none; stroke: rgba(244, 234, 214, .86); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.c-side.r svg { stroke-width: 1.86; }          /* the waves are drawn 30% smaller; the line stays as thick as the city icon's */
+.c-side .in { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; white-space: nowrap; }
+.c-side span { font: 500 11px/1 var(--font-body); letter-spacing: .02em; color: var(--cream); }
+.c-side svg { display: block; overflow: visible; fill: none; stroke: rgba(244, 234, 214, .9); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.c-side.r svg { stroke-width: 1.86; }
+.c-side .n { position: absolute; right: 8px; top: 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 500 11px/1 var(--font-body); color: var(--cream); }
 .c-mapwrap.noplan .c-side { opacity: 0; }
 .c-map { position: relative; aspect-ratio: 1020 / 741; }
 .c-map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 5px rgba(244, 234, 214, .30)); transition: opacity .3s ease; }
-.c-map .none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px dashed var(--cream-line); border-radius: 8px; font: 500 9px/1.4 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--cream-dim); opacity: 0; transition: opacity .3s ease; }
 .c-map.empty svg { opacity: .10; }
-.c-map:not(.empty) .u:not(.un) { pointer-events: all; }                 /* the card ignores the pointer, but available units on the map react to it */
-.u.clk { cursor: pointer; }
+.c-map:not(.empty) .u { pointer-events: all; cursor: pointer; }
 #ui.hide .u { pointer-events: none !important; }
 #popUse { pointer-events: none; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(1);
   transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .22s ease, filter .3s ease; }
 #popUse.on { opacity: 1; transform: translateY(-5px) scale(1.075); filter: brightness(1.2) drop-shadow(0 7px 8px rgba(6, 11, 19, .5)); }
-.c-map.empty .none { opacity: 1; }
-.u path { fill: rgba(244, 234, 214, .22); stroke: rgba(244, 234, 214, .94); stroke-width: 8; stroke-linejoin: round; }
-.u text { fill: var(--cream); font: 600 66px var(--font-display); text-anchor: middle; dominant-baseline: central; }
-.u.un path { fill: url(#hatch); stroke: rgba(244, 234, 214, .36); }
-.u.un text { fill: rgba(244, 234, 214, .42); }
-.c-legend { display: flex; flex-direction: row; align-items: center; gap: 18px; margin-top: 11px; font: 500 9px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--cream-dim); }
-.c-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; border: 1px solid rgba(244, 234, 214, .9); background: rgba(244, 234, 214, .30); }
-.sw.un { border-color: rgba(244, 234, 214, .4); background: repeating-linear-gradient(135deg, rgba(244, 234, 214, .45) 0 1px, transparent 1px 3px); }
-#cTitle { margin: 14px 0 0; font: 500 clamp(20px, 1.7vw, 25px)/1.15 var(--font-display); letter-spacing: .005em; }
-#cText { margin: 6px 0 0; font: 400 12.5px/1.55 var(--font-body); color: var(--cream-dim); }
-#cRows { flex: 1; min-width: 0; margin: 0; padding: 3px 0 3px 18px; border-left: 1px solid rgba(255, 255, 255, .24); display: flex; flex-direction: column; gap: 7px; }
-#cRows div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-#cRows dt { font: 500 10px/1.2 var(--font-body); letter-spacing: .05em; color: var(--cream-dim); white-space: nowrap; }
-#cRows dd { margin: 0; font: 500 11.5px/1.2 var(--font-body); color: var(--cream); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.c-foot { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .13); font: 500 10px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--cream-dim); min-height: 14px; }
-.c-foot i { width: 6px; height: 6px; border-radius: 50%; background: #cfe9c9; box-shadow: 0 0 8px rgba(207, 233, 201, .8); flex: none; }
-.c-foot i.off { display: none; }
+.u { transition: opacity .3s ease; }
+.u path { fill: rgba(244, 234, 214, .24); stroke: rgba(244, 234, 214, .94); stroke-width: 8; stroke-linejoin: round; transition: fill .25s ease, stroke .25s ease; }
+.u text { fill: var(--cream); font: 500 44px var(--font-body); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.u.sold path { fill: url(#hatch); stroke: rgba(244, 234, 214, .4); }
+.u.sold text { fill: rgba(244, 234, 214, .5); }
+.u.reserved path { fill: rgba(244, 234, 214, .10); stroke-dasharray: 26 16; stroke: rgba(244, 234, 214, .8); }
+.u.reserved text { fill: rgba(244, 234, 214, .78); }
+.u.dim { opacity: .28; }
+.u.sel path { fill: rgba(255, 255, 255, .56); stroke: #fff; }
+.u.sel text { fill: #1d242c; }
+.c-legend { display: flex; justify-content: center; gap: 18px; margin-top: 8px; font: 500 10px/1 var(--font-body); letter-spacing: .06em; color: var(--cream-dim); }
+.c-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(244, 234, 214, .9); background: rgba(244, 234, 214, .30); }
+.sw.rs { border-style: dashed; background: rgba(244, 234, 214, .10); }
+.sw.sd { border-color: rgba(244, 234, 214, .4); background: repeating-linear-gradient(135deg, rgba(244, 234, 214, .45) 0 1px, transparent 1px 3px); }
+#uTable { margin-top: 10px; width: 100%; border-collapse: collapse; table-layout: fixed; font: 500 11px/1 var(--font-body); }
+#uTable th { text-align: left; font-weight: 500; color: var(--cream-dim); padding: 0 4px 7px; border-bottom: 1px solid rgba(255, 255, 255, .20); white-space: nowrap; }
+#uTable td { padding: 0 4px; height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#uTable tbody tr { cursor: pointer; transition: background .15s ease, opacity .25s ease; }
+#uTable tbody tr:hover { background: rgba(255, 255, 255, .09); }
+#uTable tbody tr.sel { background: rgba(255, 255, 255, .19); }
+#uTable tbody tr.dim { opacity: .3; }
+.st { display: inline-flex; align-items: center; gap: 6px; }
+.st::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--st-c); box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); }
+tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-reserved); } tr.sold { --st-c: var(--st-sold); }
+#res { display: grid; grid-template-columns: minmax(0, 1fr) 262px; gap: 18px; margin-top: 11px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .20); }
+#rName { margin: 0; font: 500 20px/1.1 var(--font-display); }
+#rPrice { margin: 7px 0 0; font: 500 27px/1 var(--font-display); font-variant-numeric: lining-nums; }
+#rPpm { margin: 5px 0 0; font: 400 11px/1 var(--font-body); color: var(--cream-dim); }
+#rRows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
+#rRows li { display: flex; align-items: center; gap: 10px; font: 400 11.5px/1.1 var(--font-body); }
+#rRows svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--cream); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+#exBtn { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; border: 1px solid rgba(255, 255, 255, .34); background: #2a2f36; color: #fff; align-self: end; }
+#exBtn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+#exBtn:hover img { transform: scale(1.03); }
+#exBtn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(8, 12, 18, .62)); pointer-events: none; }
+#exBtn .lbl { position: absolute; left: 12px; right: 10px; bottom: 10px; z-index: 1; display: flex; align-items: center; gap: 9px; font: 500 13px/1 var(--font-body); text-align: left; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+#exBtn .play { width: 26px; height: 26px; flex: none; }
+#exBtn .play circle { fill: rgba(255, 255, 255, .22); stroke: #fff; stroke-width: 1.5; }
+#exBtn .play path { fill: #fff; }
+#exBtn.na { cursor: default; }
+#exBtn.na:hover img { transform: none; }
+#req { position: absolute; z-index: 4; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); padding: 12px 22px; border-radius: 999px; cursor: pointer; pointer-events: auto; font: 500 13.5px/1 var(--font-body); letter-spacing: .01em; color: #fff; white-space: nowrap;
+  background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity .45s ease, background .2s ease; }
+#req:hover { background: rgba(255, 255, 255, .24); }
+#ui.hide #viewsw, #ui.hide #fToggle { opacity: 0; pointer-events: none; }
+#viewsw { position: absolute; z-index: 4; left: 50%; bottom: max(26px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 1px; padding: 3.25px; border-radius: 999px; pointer-events: auto; transition: opacity .45s ease;
+  background: linear-gradient(180deg, rgba(40, 48, 58, .62), rgba(24, 30, 38, .56)); border: 1px solid rgba(255, 255, 255, .30); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6.5px 19.5px rgba(var(--shade), .34);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+#viewsw button { min-width: 61px; padding: 7.8px 13px; background: none; border: 0; border-radius: 999px; cursor: pointer; font: 500 10.4px/1 var(--font-body); color: var(--cream-dim); transition: background .25s ease, color .25s ease; }
+#viewsw button:hover { color: #fff; }
+#viewsw button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .16)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
+#fToggle { display: none; }
 
 /* Back button: a glass pill in the top right once you are on the roof */
 #back {
@@ -185,20 +234,26 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 @media (max-width: 560px) {
   #back { right: max(18px, env(safe-area-inset-right, 0px)); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); padding: 10px 13px; font-size: 10px; letter-spacing: .14em; }
 }
-@media (max-height: 720px) and (min-aspect-ratio: 1/1) { .c-mapgrid { grid-template-columns: 50px minmax(0, 1fr) 38px; } .c-side span { font-size: 8.5px; } #cText { display: none; } #card { padding: 16px 18px 12px; } .c-head { margin-top: 12px; } #cTitle { margin-top: 10px; } .c-mapwrap { margin-top: 12px; } .c-legend { margin-top: 8px; } .c-foot { margin-top: 10px; padding-top: 10px; } #cRows { gap: 5px; } }
-@media (max-aspect-ratio: 1/1) {                /* portrait: the tower fills the width, so the card becomes a compact strip along the bottom */
-  #card { top: auto; bottom: max(18px, env(safe-area-inset-bottom, 0px)); left: max(18px, env(safe-area-inset-left, 0px)); right: max(18px, env(safe-area-inset-right, 0px)); width: auto; transform: none; padding: 14px 16px 12px; border-radius: 14px; display: grid; grid-template-columns: 1fr auto; column-gap: 14px; }
-  #ui.hide #card { transform: translateY(10px); }
-  #cText, #cRows { display: none; }
-  .c-eyebrow, .c-head, #cTitle { grid-column: 1; }
-  .c-head { margin-top: 10px; }
-  #cNum { font-size: 52px; }
-  .c-mapwrap { grid-column: 2; grid-row: 1 / span 3; width: 132px; margin-top: 0; align-self: center; }
-  .c-mapgrid { display: block; }
-  .c-side { display: none; }                    /* the strip is too small for the view labels */
-  .c-legend { gap: 10px; font-size: 8px; letter-spacing: .1em; margin-top: 7px; flex-wrap: wrap; }
-  #cTitle { margin-top: 12px; font-size: 19px; }
-  .c-foot { grid-column: 1 / -1; margin-top: 10px; padding-top: 10px; }
+@media (max-aspect-ratio: 1/1) {                /* portrait: no scaled panels; the filters open from a button, the card is a compact strip along the bottom */
+  #fToggle { display: block; position: absolute; z-index: 4; left: calc(max(18px, env(safe-area-inset-left, 0px)) + 86px); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); padding: 10px 16px; border-radius: 999px; cursor: pointer; pointer-events: auto; font: 500 12px/1 var(--font-body); color: #fff;
+    background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity .45s ease; }
+  #req { right: max(18px, env(safe-area-inset-right, 0px)); padding: 10px 14px; font-size: 12px; }
+  .panel { transform: none; top: auto; }
+  #ui.hide .panel { transform: translateY(12px); }
+  #filters { --k: 1; display: none; left: max(18px, env(safe-area-inset-left, 0px)); right: max(18px, env(safe-area-inset-right, 0px)); width: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 56px); bottom: auto; max-height: calc(100% - 130px); overflow: auto; }
+  #filters.open { display: block; }
+  #card { left: max(18px, env(safe-area-inset-left, 0px)); right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(max(18px, env(safe-area-inset-bottom, 0px)) + 58px); width: auto; padding: 14px 16px 14px; transform-origin: 50% 100%; }
+  #uTable, .c-side, #rRows li:nth-child(n+3) { display: none; }
+  .c-top h2 { font-size: 26px; }
+  .c-mapwrap { width: 150px; margin: 0; }
+  #cBody { display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: 14px; row-gap: 10px; align-items: center; margin-top: 12px; }
+  #cBody[hidden] { display: none; }
+  .c-legend { display: none; }
+  #res { display: contents; }
+  #res > div { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  #rName { font-size: 17px; } #rPrice { margin: 0; font-size: 20px; } #rPpm, #rRows { display: none; }
+  #exBtn { grid-column: 2; grid-row: 1; } #exBtn .lbl { font-size: 11px; gap: 6px; } #exBtn .lbl > svg:last-child { display: none; }
+  #viewsw { bottom: max(14px, env(safe-area-inset-bottom, 0px)); } #viewsw button { min-width: 0; padding: 6.5px 10.4px; font-size: 10.4px; }
 }
 
 /* Top view: the plan renders, hover areas, the area label, the CTA and the Main floor / Top floor switch */
@@ -279,32 +334,10 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 #availSvg rect.un { opacity: 0; stroke-width: .5; transition: opacity .5s ease, fill-opacity .2s ease; transition-delay: calc(var(--i) * 14ms + 180ms), 0s; }
 #stage.xr #availSvg rect.un { opacity: 1; }
 #stage:not(.xr) #availSvg rect.un { transition-delay: 0s, 0s; }
-#availSvg rect.ok { fill: rgb(70, 214, 120); fill-opacity: .15; stroke: rgba(190, 255, 215, .38); }
-#availSvg rect.no { fill: rgb(238, 66, 66); fill-opacity: .18; stroke: rgba(255, 190, 190, .4); }
-#availSvg .row:hover rect.ok { fill-opacity: .32; }
-#availSvg .row:hover rect.no { fill-opacity: .36; }
+#availSvg rect.ok { fill: rgb(236, 241, 248); fill-opacity: .34; stroke: rgba(255, 255, 255, .85); stroke-width: .7; }
+#availSvg .row:hover rect.ok { fill-opacity: .5; }
+#availSvg rect.off { display: none; }
 #availSvg .hit { fill: transparent; pointer-events: all; }
-#availWrap { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: auto; transition: opacity .45s ease, transform .6s ease; }
-#ui.hide #availWrap { opacity: 0; pointer-events: none; transform: translateY(10px); }
-#availBtn { display: inline-flex; align-items: center; gap: 12px; padding: 13px 24px 13px 20px; border-radius: 999px; cursor: pointer; color: var(--cream);
-  font: 500 11px/1 var(--font-body); letter-spacing: .22em; text-transform: uppercase; white-space: nowrap;
-  background: linear-gradient(180deg, rgba(92, 100, 112, .44), rgba(54, 60, 71, .38)); border: 1px solid rgba(255, 255, 255, .26);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 12px 30px rgba(var(--shade), .30);
-  -webkit-backdrop-filter: blur(16px) saturate(.9); backdrop-filter: blur(16px) saturate(.9);
-  transition: background .25s ease, border-color .25s ease, transform .25s ease; }
-#availBtn:hover { background: linear-gradient(180deg, rgba(120, 130, 144, .52), rgba(70, 78, 92, .46)); border-color: rgba(255, 255, 255, .42); }
-#availBtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-#availBtn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-#availBtn .slash { opacity: 0; stroke-dasharray: 26; stroke-dashoffset: 26; transition: opacity .2s ease, stroke-dashoffset .35s ease; }
-#availBtn.on { background: linear-gradient(180deg, rgba(170, 196, 232, .42), rgba(96, 122, 160, .36)); border-color: rgba(214, 232, 255, .6); }
-#availBtn.on .slash { opacity: 1; stroke-dashoffset: 0; }
-.av-legend { display: flex; gap: 20px; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .5s ease .3s, transform .5s ease .3s;
-  font: 500 10px/1 var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--cream-dim); text-shadow: 0 1px 10px rgba(var(--shade), .6); }
-.av-legend span { display: inline-flex; align-items: center; gap: 8px; }
-.av-legend i { width: 12px; height: 12px; border-radius: 3px; display: block; }
-.av-legend i.g { background: rgba(70, 214, 120, .6); border: 1px solid rgba(190, 255, 215, .9); }
-.av-legend i.r { background: rgba(238, 66, 66, .65); border: 1px solid rgba(255, 190, 190, .9); }
-#availWrap.on .av-legend { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { #tower, #availSvg, #xray, #availSvg rect.un { transition-duration: .01s; transition-delay: 0s; } }
 
 /* ?grid shows every floor band, to check alignment */
@@ -315,6 +348,167 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   #glass.tick::after, #cNum.tick { animation: none; }
   #scrollCue i { animation: none; opacity: .8; transform: none; }
 }
+
+/* ---- Screens added on top: the plan screen, the virtual tour bar, the rooftop labels, the request form ---- */
+#stage { --m: clamp(24px, 3.2vw, 72px); --ps: 1; --pt: max(88px, calc(50% - 345px * var(--ps))); --olive: #46541f; --olive-hi: #5a6b2a; --ink: #2b2118; }
+.vid { transform-origin: 0 0; transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+#v6, #v8 { transition: opacity .25s linear, transform .9s cubic-bezier(.4, 0, .2, 1); }
+#stage.ps .vid { transform: translate(var(--pdx, 0px), var(--pdy, 0px)) scale(var(--psc, 1)); }
+#stage.wbg { background: var(--wbg, #fff); }
+#stage.wbg #shade { opacity: 0; }
+#stage.wbg #tower, #stage.wbg #xray, #stage.wbg #availSvg { visibility: hidden; }
+#stage.wbg .side { display: none !important; }
+#stage.wbg #req { color: var(--ink); background: rgba(255, 255, 255, .6); border-color: rgba(43, 33, 24, .55); }
+#stage.wbg #req:hover { background: rgba(255, 255, 255, .9); }
+#req { z-index: 6; }
+
+/* the back button: under the logo by default; the green pill on the plan screen, the tour and the rooftop */
+#back { left: var(--m); right: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); }
+#stage[data-scr="plan"] #back, #stage[data-scr="tour"] #back, #stage[data-scr="roof"] #back {
+  background: linear-gradient(180deg, var(--olive-hi), var(--olive)); border: 1px solid rgba(255, 255, 255, .28); color: #f6efe0; text-transform: none; letter-spacing: .01em;
+  font: 500 calc(17px * var(--ps)) / 1 var(--font-body); padding: calc(13px * var(--ps)) calc(26px * var(--ps)); box-shadow: 0 8px 22px rgba(30, 40, 10, .28); -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 5; }
+#stage[data-scr="plan"] #back:hover, #stage[data-scr="tour"] #back:hover, #stage[data-scr="roof"] #back:hover { background: linear-gradient(180deg, #6a7c33, #52622a); border-color: rgba(255, 255, 255, .5); }
+#stage[data-scr="plan"] #back { left: auto; right: calc(var(--m) + (540px + 24px) * var(--ps)); top: var(--pt); }
+#stage[data-scr="roof"] #back { top: auto; bottom: max(30px, env(safe-area-inset-bottom, 0px)); }
+#stage[data-scr="roof"] #cta { display: none; }
+
+/* plan screen */
+#pscr { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .55s ease; color: var(--ink); font-family: var(--font-body); }
+#pscr.on { opacity: 1; }
+#pscr:not(.on) * { pointer-events: none !important; }
+#pTitle { position: absolute; left: var(--m); top: var(--pt); transform: scale(var(--ps)); transform-origin: 0 0; }
+.p-eye { font: 500 14px/1 var(--font-body); letter-spacing: .36em; text-transform: uppercase; }
+.p-row { display: flex; align-items: center; gap: 22px; margin-top: 16px; }
+#pName { margin: 0; font: 500 56px/1 var(--font-display); letter-spacing: .005em; white-space: nowrap; }
+.p-pill { display: inline-flex; align-items: center; gap: 9px; padding: 9px 17px; border-radius: 999px; border: 1px solid rgba(43, 33, 24, .32); font: 500 15px/1 var(--font-body); background: rgba(255, 255, 255, .72); white-space: nowrap; }
+.p-pill i { width: 10px; height: 10px; border-radius: 50%; background: #5f7d25; }
+.p-pill.na i { background: #a3a3a3; }
+.p-tags { display: flex; gap: 14px; margin-top: 20px; }
+.p-tag { display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px 12px 18px; border-radius: 999px; border: 1px solid rgba(43, 33, 24, .4); font: 500 17px/1 var(--font-body); background: rgba(255, 255, 255, .72); pointer-events: none; cursor: default; white-space: nowrap; }
+.p-tag svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#pbox { position: absolute; right: var(--m); top: var(--pt); width: 540px; box-sizing: border-box; padding: 20px 30px 22px; transform: scale(var(--ps)); transform-origin: 100% 0; pointer-events: auto; border-radius: 22px;
+  background: rgba(255, 253, 249, .95); border: 1px solid rgba(43, 33, 24, .12); box-shadow: 0 24px 60px rgba(60, 40, 20, .16); }
+#pbName { margin: 0; font: 500 26px/1.1 var(--font-display); }
+#pbPrice { margin: 6px 0 0; font: 500 46px/1 var(--font-display); font-variant-numeric: lining-nums; }
+#pbPpm { margin: 8px 0 0; font: 400 17px/1 var(--font-body); }
+.pb-stats { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; padding: 12px 0; border-top: 1px solid rgba(43, 33, 24, .14); border-bottom: 1px solid rgba(43, 33, 24, .14); }
+.pb-stats > div { display: flex; flex-direction: column; align-items: center; gap: 8px; font: 400 17px/1 var(--font-body); }
+.pb-stats > div + div { border-left: 1px solid rgba(43, 33, 24, .14); }
+.pb-stats svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.pb-stats b { font: 500 31px/1 var(--font-display); }
+#pbRows { list-style: none; margin: 0; padding: 0; }
+#pbRows li { display: flex; align-items: center; gap: 14px; height: 33px; border-bottom: 1px solid rgba(43, 33, 24, .12); font: 400 15.5px/1 var(--font-body); }
+#pbRows li svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#pbRows li span { flex: 1; }
+#pbRows li b { font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+#pbRows li b i { width: 10px; height: 10px; border-radius: 50%; background: #5f7d25; }
+#pbRows li b i.na { background: #a3a3a3; }
+#pbTour { position: relative; display: block; width: 100%; aspect-ratio: 16 / 5.3; margin-top: 14px; padding: 0; border-radius: 14px; overflow: hidden; border: 0; cursor: pointer; background: #3a2d22; color: #fff; }
+#pbTour img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+#pbTour:hover img { transform: scale(1.04); }
+#pbTour::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(40, 24, 10, .72)); pointer-events: none; }
+#pbTour .lbl { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 14px; font: 500 24px/1 var(--font-display); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+#pbTour .lbl svg.pl { width: 38px; height: 38px; }
+#pbTour .pl circle { fill: rgba(255, 255, 255, .18); stroke: #fff; stroke-width: 1.5; }
+#pbTour .pl path { fill: #fff; }
+#pbTour:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+
+/* virtual tour bar */
+#tbar { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom, 0px)); z-index: 4; display: flex; align-items: center; gap: 14px; padding: 13px 28px 13px 22px; border-radius: 26px; width: max-content;
+  transform: translateX(-50%) translateY(18px) scale(var(--ps)); transform-origin: 50% 100%; opacity: 0; pointer-events: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
+  background: linear-gradient(180deg, rgba(168, 134, 108, .62), rgba(116, 88, 66, .68)); border: 1px solid rgba(255, 255, 255, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 14px 40px rgba(40, 24, 10, .34);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); color: #fff6e8; font-family: var(--font-body); }
+#tbar.on { opacity: 1; transform: translateX(-50%) scale(var(--ps)); pointer-events: auto; }
+.tb { flex: none; width: 176px; padding: 0; background: none; border: 0; cursor: pointer; color: inherit; text-align: center; }
+.tb .im { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255, 255, 255, .25); transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+.tb .im img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tb:hover .im { border-color: rgba(255, 255, 255, .7); }
+.tb.on .im { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .42); }
+.tb span { display: block; margin-top: 7px; font: 500 15px/1 var(--font-body); opacity: .92; }
+.tb.on span { opacity: 1; }
+.tb:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 14px; }
+.tb-sep { align-self: stretch; width: 1px; margin: 4px 8px; background: rgba(255, 255, 255, .42); }
+.tb-info { flex: none; width: 128px; text-align: center; display: flex; flex-direction: column; gap: 8px; }
+.tb-info em { font: 400 18px/1 var(--font-body); font-style: normal; }
+.tb-info b { font: 500 38px/1 var(--font-display); font-variant-numeric: lining-nums; }
+
+/* rooftop corner view: heading, labels with leader lines, the two buttons */
+#rscr { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .55s ease; font-family: var(--font-body); }
+#rscr.on { opacity: 1; }
+#rscr:not(.on) * { pointer-events: none !important; }
+#rsvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#rsvg line { stroke: #fff; stroke-width: 1.6; opacity: .95; }
+#rsvg circle { fill: #fff; stroke: rgba(20, 40, 20, .45); stroke-width: 1; }
+.rl { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 12px; padding: 12px 26px 12px 18px; border-radius: 999px; font: 500 20px/1 var(--font-body); color: #f6efe0; white-space: nowrap; border: 1px solid rgba(255, 255, 255, .35);
+  background: linear-gradient(180deg, rgba(90, 107, 42, .96), rgba(62, 76, 26, .96)); box-shadow: 0 8px 24px rgba(10, 30, 20, .32); transform-origin: 50% 50%; cursor: default; pointer-events: none; transition: filter .2s ease; }
+button.rl { cursor: pointer; pointer-events: auto; font-family: var(--font-body); }
+button.rl:hover { filter: brightness(1.22); }
+.rl svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#rbtns { position: absolute; left: 50%; bottom: max(30px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) scale(var(--ps)); transform-origin: 50% 100%; display: flex; align-items: center; gap: 24px; white-space: nowrap; }
+.rb { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: 14px; padding: 18px 38px 18px 30px; border-radius: 999px; font: 500 20px/1 var(--font-body); color: #f6efe0; border: 1px solid rgba(255, 255, 255, .3);
+  background: linear-gradient(180deg, rgba(90, 107, 42, .97), rgba(62, 76, 26, .97)); box-shadow: 0 10px 28px rgba(10, 30, 20, .34); transition: filter .2s ease; }
+.rb:hover { filter: brightness(1.2); }
+.rb svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.rb-sep { width: 1px; height: 46px; background: rgba(255, 255, 255, .6); }
+.rb:focus-visible, button.rl:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* pop-ups: an area of the rooftop, and the request form */
+.ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; background: rgba(14, 18, 12, .5); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.ov.on { opacity: 1; pointer-events: auto; }
+.ov .card { position: relative; flex: none; transform: translateY(16px) scale(calc(.985 * var(--mk, 1))); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.ov.on .card { transform: scale(var(--mk, 1)); }
+.ov .x { position: absolute; top: 16px; right: 16px; z-index: 2; width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255, 255, 255, .88); color: #2b2418; display: flex; align-items: center; justify-content: center; }
+.ov .x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.ov .x:hover { background: #fff; }
+#apop .card { width: min(980px, 92vw); border-radius: 20px; overflow: hidden; background: #f6f0e4; box-shadow: 0 30px 80px rgba(0, 0, 0, .4); }
+#apop img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+#apop h3 { margin: 0; padding: 18px 28px 22px; font: 500 32px/1 var(--font-display); color: #2b2418; }
+#modal .card { display: grid; grid-template-columns: 37% minmax(0, 1fr); width: 1100px; border-radius: 22px; overflow: hidden; background: #f8f2e6; color: #2b2418; box-shadow: 0 30px 90px rgba(0, 0, 0, .4); font-family: var(--font-body); }
+.m-img { position: relative; min-height: 520px; background: #6b86a8; }
+.m-img img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
+.m-img img.lg { position: absolute; left: 50%; top: 11%; width: 64%; transform: translateX(-50%); filter: drop-shadow(0 2px 12px rgba(0, 20, 50, .35)); }
+.m-body { padding: 34px 46px 26px 42px; }
+.m-eye { font: 500 14px/1 var(--font-body); letter-spacing: .36em; text-transform: uppercase; }
+.m-body h2 { margin: 12px 0 6px; font: 500 58px/1 var(--font-display); }
+.m-sub { margin: 0 0 20px; font: 400 25px/1.2 var(--font-display); }
+.m-opts { display: grid; gap: 10px; }
+.m-opt { display: flex; align-items: center; gap: 22px; width: 100%; padding: 14px 24px; border-radius: 12px; cursor: pointer; text-align: left; color: inherit; background: rgba(255, 255, 255, .45); border: 1px solid rgba(43, 36, 24, .22); transition: background .2s ease, border-color .2s ease; font-family: var(--font-body); }
+.m-opt:hover { background: rgba(255, 255, 255, .8); }
+.m-opt[aria-pressed="true"] { background: #e9e5cb; border-color: rgba(70, 84, 31, .55); }
+.m-opt svg.ic { width: 46px; height: 46px; flex: none; fill: none; stroke: #46541f; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.m-opt div { flex: 1; } .m-opt b { display: block; font: 500 24px/1.1 var(--font-display); } .m-opt small { display: block; margin-top: 4px; font: 400 15px/1.2 var(--font-body); }
+.m-opt .ck { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 1.5px solid rgba(43, 36, 24, .55); display: flex; align-items: center; justify-content: center; }
+.m-opt .ck svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.m-opt[aria-pressed="true"] .ck { background: #46541f; border-color: #46541f; }
+.m-opt[aria-pressed="true"] .ck svg { opacity: 1; }
+.m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-top: 20px; }
+.m-grid label, .m-lbl { display: block; font: 500 17px/1 var(--font-body); }
+.m-grid .full { grid-column: 1 / -1; }
+.m-grid input { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 14px 18px; border-radius: 10px; border: 1px solid rgba(43, 36, 24, .28); background: rgba(255, 255, 255, .55); font: 400 17px/1.2 var(--font-body); color: #2b2418; }
+.m-grid input::placeholder { color: rgba(43, 36, 24, .5); }
+.m-grid input:focus { outline: 2px solid rgba(70, 84, 31, .6); outline-offset: 1px; background: #fff; }
+.m-radios { display: flex; gap: 30px; margin-top: 12px; }
+.m-radios label { display: inline-flex; align-items: center; gap: 10px; font: 400 18px/1 var(--font-body); cursor: pointer; }
+.m-radios input { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 0; border-radius: 50%; border: 1.5px solid rgba(43, 36, 24, .6); background: transparent; cursor: pointer; display: grid; place-content: center; }
+.m-radios input::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #46541f; transform: scale(0); transition: transform .15s ease; }
+.m-radios input:checked::before { transform: scale(1); }
+.m-radios input:checked { border-color: #46541f; }
+.m-submit { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; margin-top: 20px; padding: 16px 20px; border-radius: 12px; border: 0; cursor: pointer; font: 500 26px/1 var(--font-display); color: #f6efe0; background: linear-gradient(180deg, #55672a, #46541f); transition: filter .2s ease; }
+.m-submit:hover { filter: brightness(1.15); }
+.m-submit svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m-foot { margin: 12px 0 0; text-align: center; font: 400 14px/1.2 var(--font-body); }
+@media (max-width: 760px) { #modal .card { grid-template-columns: 1fr; width: min(1100px, 96vw); max-height: 94vh; overflow: auto; transform-origin: 50% 50%; } .m-img { display: none; } .m-body { padding: 24px 20px 20px; } .m-body h2 { font-size: 42px; } .m-grid { grid-template-columns: 1fr; } .m-radios { gap: 18px; flex-wrap: wrap; } }
+
+#pName, #pbName, #pbPrice, .pb-stats b, .tb-info b { font-variant-numeric: lining-nums; }
+@media (max-aspect-ratio: 1/1) {
+  #stage { --pt: 150px; }
+  #pTitle { transform: scale(.62); }
+  #pbox { left: 14px; right: 14px; top: auto; bottom: 14px; width: auto; transform: none; padding: 16px 18px; }
+  #pbRows { display: none; } #pbPrice { font-size: 36px; } .pb-stats { margin-top: 12px; padding: 10px 0; } #pbTour { aspect-ratio: 16 / 5; }
+  #stage[data-scr="plan"] #back { right: auto; left: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); }
+  #tbar { left: 10px; right: 10px; width: auto; max-width: none; overflow-x: auto; transform: translateY(18px); transform-origin: 50% 100%; }
+  #tbar.on { transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -337,35 +531,67 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   <div id="shade" aria-hidden="true"></div>
   <div id="ui">
     <img id="brand" src="logo_prive.png" alt="Privé Real Estate" draggable="false">
-    <div id="availWrap"><button id="availBtn" type="button" aria-pressed="false" title="View availability"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3.5 3.5l17 17"/></svg><span>View availability</span></button>
-      <div class="av-legend" aria-hidden="true"><span><i class="g"></i>Available</span><span><i class="r"></i>Unavailable</span></div></div>
-    <aside id="card" aria-live="polite">
-      <p class="c-eyebrow" id="cLabel">Residential level</p>
-      <div class="c-head">
-        <div class="c-level"><b id="cNum">&ndash;&ndash;</b><small>/33</small></div>
-        <dl id="cRows"></dl>
-      </div>
-      <h3 id="cTitle">Select a level</h3>
-      <p id="cText">Move over the tower to see each level, its floor plan and which homes are available.</p>
-      <div class="c-mapwrap">
-        <div class="c-mapgrid">
-          <div class="c-side l"><div class="in"><span>City View</span><svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/><path d="M21.5 18h1.5"/></svg></div></div>
-          <div class="c-map empty" id="cMap"><div class="none">Plan to follow</div></div>
-          <div class="c-side r"><div class="in"><span>Sea View</span><svg width="12.6" height="39.2" viewBox="0 0 18 56" aria-hidden="true"><path d="M5 2q-4 5 0 10t0 10t0 10t0 10t0 10"/><path d="M13 2q-4 5 0 10t0 10t0 10t0 10t0 10"/></svg></div></div>
-        </div>
-        <div class="c-legend"><span><i class="sw"></i>Available</span><span><i class="sw un"></i>Unavailable</span></div>
-      </div>
-      <p class="c-foot" id="cFoot"><i class="off"></i><span></span></p>
-    </aside>
-    <section id="intro">
+    <button id="fToggle" type="button" aria-expanded="false">Filters</button>
+    <aside id="filters" class="panel" aria-label="Filters">
       <img id="logo" src="logo_selvatica.png" alt="Selvática Residences" draggable="false">
-      <p id="lede">Thirty-seven levels rising above the coast, every residence turned toward the sea. At the very top, the roof opens to pools, gardens and lounges above the canopy.</p>
-    </section>
-    <ul id="stats" aria-label="The tower in numbers">
-      <li><b>37</b><span>Levels</span></li>
-      <li><b>432</b><span>Units</span></li>
-      <li><b>47</b><span>Amenities</span></li>
-    </ul>
+      <div class="f-g"><h4>Availability</h4><div class="f-chips" data-g="status">
+        <button type="button" class="f-chip" data-v="available" aria-pressed="false">Available <i></i></button><button type="button" class="f-chip" data-v="reserved" aria-pressed="false">Reserved <i></i></button><button type="button" class="f-chip" data-v="sold" aria-pressed="false">Sold <i></i></button></div></div>
+      <div class="f-g"><h4>Price From (USD)</h4><div class="f-chips" data-g="price">
+        <button type="button" class="f-chip" data-v="350" aria-pressed="false">$350,000</button><button type="button" class="f-chip" data-v="500" aria-pressed="false">$500,000</button><button type="button" class="f-chip" data-v="750" aria-pressed="false">$750,000+</button></div></div>
+      <div class="f-g"><h4>Bedrooms</h4><div class="f-chips" data-g="beds">
+        <button type="button" class="f-chip" data-v="1" aria-pressed="false">1</button><button type="button" class="f-chip" data-v="2" aria-pressed="false">2</button><button type="button" class="f-chip" data-v="3" aria-pressed="false">3</button><button type="button" class="f-chip" data-v="4" aria-pressed="false">4</button></div></div>
+      <div class="f-g"><h4>Apartment Layout (Total Area)</h4><div class="f-chips" data-g="area">
+        <button type="button" class="f-chip" data-v="80" aria-pressed="false">80 m&sup2;</button><button type="button" class="f-chip" data-v="100" aria-pressed="false">100 m&sup2;</button><button type="button" class="f-chip" data-v="120" aria-pressed="false">120 m&sup2;</button><button type="button" class="f-chip" data-v="140" aria-pressed="false">140 m&sup2;</button><button type="button" class="f-chip" data-v="160" aria-pressed="false">160 m&sup2;</button></div></div>
+      <div class="f-g"><h4>Floor Selector</h4><div class="f-floor">
+        <button type="button" class="f-arrow" id="fPrev" aria-label="Lower level"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5"/></svg></button>
+        <div class="f-sel"><select id="fLevel" aria-label="Level"></select><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></div>
+        <button type="button" class="f-arrow" id="fNext" aria-label="Higher level"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5"/></svg></button></div></div>
+      <div class="f-g"><h4>Orientation</h4><div class="f-chips" data-g="view">
+        <button type="button" class="f-chip ic" data-v="sea" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 13q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 18q2-2 4 0t4 0t4 0t4 0t4 0"/></svg>Sea View</button><button type="button" class="f-chip ic" data-v="city" aria-pressed="false"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/></svg>City View</button></div></div>
+      <button id="matchBtn" type="button" aria-pressed="false" title="Show these residences on the building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3.5 3.5l17 17"/></svg><span id="matchN">Matching Residences</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      <button id="resetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>Reset Filters</button>
+    </aside>
+    <aside id="card" class="panel" aria-live="polite">
+      <div class="c-top"><h2><span id="cPre">Level </span><b id="cNum" style="font-weight:inherit">&ndash;&ndash;</b></h2><span id="cAvail"></span></div>
+      <p id="cNote" hidden></p>
+      <div id="cBody">
+        <div class="c-mapwrap">
+          <div class="c-mapgrid">
+            <div class="c-side l"><div class="in"><span>City View</span><svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/><path d="M21.5 18h1.5"/></svg></div></div>
+            <div class="c-map empty" id="cMap"></div>
+            <div class="c-side r"><div class="n"><span>N</span><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true" style="stroke-width:1.2"><path d="M6 1L10.5 12 6 9.6 1.5 12Z" fill="rgba(244,234,214,.9)"/></svg></div><div class="in"><span>Sea View</span><svg width="12.6" height="39.2" viewBox="0 0 18 56" aria-hidden="true"><path d="M5 2q-4 5 0 10t0 10t0 10t0 10t0 10"/><path d="M13 2q-4 5 0 10t0 10t0 10t0 10t0 10"/></svg></div></div>
+          </div>
+          <div class="c-legend"><span><i class="sw"></i>Available</span><span><i class="sw rs"></i>Reserved</span><span><i class="sw sd"></i>Sold</span></div>
+        </div>
+        <table id="uTable"><colgroup><col style="width:11%"><col style="width:8%"><col style="width:15%"><col style="width:15%"><col style="width:16%"><col style="width:16%"><col style="width:19%"></colgroup>
+          <thead><tr><th>Unit</th><th>Beds</th><th>Interior</th><th>Exterior</th><th>Total Area</th><th>Price (USD)</th><th>Status</th></tr></thead><tbody id="uRows"></tbody></table>
+        <div id="res">
+          <div><h3 id="rName">Residence</h3><p id="rPrice"></p><p id="rPpm"></p><ul id="rRows"></ul></div>
+          <button id="exBtn" type="button"><img src="residence.webp" alt="" draggable="false"><span class="lbl"><svg class="play" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M10.5 8.5v9l7.5-4.5Z"/></svg><span id="exLbl">Explore Residence</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></button>
+        </div>
+      </div>
+    </aside>
+    <div id="viewsw" role="group" aria-label="Building view"><button type="button" aria-pressed="true">Front</button><button type="button" aria-pressed="false">Left</button><button type="button" aria-pressed="false">Rear</button><button type="button" aria-pressed="false">Right</button></div>
+  </div>
+  <button id="req" type="button">Request Information</button>
+  <div id="pscr" aria-live="polite">
+    <div id="pTitle">
+      <div class="p-eye">Selv&aacute;tica Residences</div>
+      <div class="p-row"><h1 id="pName">Residence</h1><span class="p-pill" id="pAvail"><i></i><b style="font-weight:500">Available</b></span></div>
+      <div class="p-tags"><span class="p-tag"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><b style="font-weight:500" id="pLevel">Level</b></span><span class="p-tag" id="pViewTag"><span id="pViewIc"></span><b style="font-weight:500" id="pView">Sea View</b></span></div>
+    </div>
+    <aside id="pbox" aria-label="Residence details">
+      <h3 id="pbName">Residence</h3><p id="pbPrice"></p><p id="pbPpm"></p>
+      <div class="pb-stats"><div id="pbBeds"></div><div id="pbArea"></div></div>
+      <ul id="pbRows"></ul>
+      <button id="pbTour" type="button"><img id="pbImg" src="residence.webp" alt="" draggable="false"><span class="lbl"><svg class="pl" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17.5"/><path d="M15 12v14l11-7Z"/></svg>Enter Virtual Tour<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M3 12h17M14 6l6 6-6 6"/></svg></span></button>
+    </aside>
+  </div>
+  <div id="tbar" aria-label="Virtual tour"></div>
+  <div id="rscr">
+    <svg id="rsvg" aria-hidden="true"></svg>
+    <div id="rlabs"></div>
+    <div id="rbtns"><button class="rb" id="rbMain" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>Explore Main Level</button><i class="rb-sep"></i><button class="rb" id="rbTop" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>Explore Upper Level</button></div>
   </div>
   <div id="glass"></div>
   <button id="back" type="button" aria-label="Back to the building">← Back</button>
@@ -379,6 +605,33 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   <div id="spotGlow" aria-hidden="true"></div>
   <div id="scrollCue" aria-hidden="true"><span>Scroll</span><i></i></div>
   <div id="spotTip" aria-hidden="true"><span class="t">Click to explore</span></div>
+</div>
+
+<div id="apop" class="ov" aria-hidden="true" role="dialog" aria-label="Rooftop area"><div class="card"><button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><img id="apImg" src="area_pool.webp" alt="" draggable="false"><h3 id="apTitle"></h3></div></div>
+<div id="modal" class="ov" aria-hidden="true" role="dialog" aria-label="Request information">
+  <div class="card">
+    <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="m-img"><img class="bg" src="modal_bld.webp" alt="" draggable="false"><img class="lg" src="logo_selvatica.png" alt="Selv&aacute;tica Residences" draggable="false"></div>
+    <form class="m-body" id="mForm" novalidate>
+      <div class="m-eye">Selv&aacute;tica Residences</div>
+      <h2>Let&rsquo;s Connect</h2>
+      <p class="m-sub">Discover more about your future residence.</p>
+      <div class="m-opts" id="mOpts">
+        <button type="button" class="m-opt" aria-pressed="true"><svg class="ic" viewBox="0 0 48 48"><path d="M9 6h30a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H21l-9 8v-8H9a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z"/><path d="M14 14h20M14 20h20M14 26h12"/></svg><div><b>Request Information</b><small>Receive project details, pricing and availability.</small></div><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        <button type="button" class="m-opt" aria-pressed="false"><svg class="ic" viewBox="0 0 48 48"><rect x="4" y="12" width="29" height="24" rx="4"/><path d="M33 21l11-6v18l-11-6Z"/></svg><div><b>Virtual Consultation</b><small>Connect with a dedicated property advisor.</small></div><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        <button type="button" class="m-opt" aria-pressed="false"><svg class="ic" viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 19h36M15 4v9M33 4v9"/><path d="M15 27h4M22 27h4M29 27h4M15 34h4M22 34h4M29 34h4"/></svg><div><b>Private Viewing</b><small>Arrange a personalized visit.</small></div><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      </div>
+      <div class="m-grid">
+        <label>Full Name<input type="text" name="name" placeholder="Your full name" autocomplete="name"></label>
+        <label>Email<input type="email" name="email" placeholder="Email address" autocomplete="email"></label>
+        <label class="full">Telephone<input type="tel" name="tel" placeholder="+507" autocomplete="tel"></label>
+      </div>
+      <div class="m-lbl" style="margin-top:18px">Preferred Contact Method</div>
+      <div class="m-radios"><label><input type="radio" name="how" value="whatsapp" checked>WhatsApp</label><label><input type="radio" name="how" value="email">Email</label><label><input type="radio" name="how" value="phone">Phone</label></div>
+      <button class="m-submit" type="submit">Request Information<svg viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
+      <p class="m-foot">Your information will be used to respond to your request.</p>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -434,7 +687,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     var w = stage.clientWidth, h = stage.clientHeight;
     setScale(P);
     if (current) place(current, true);
-    drawGrid(); dirty = true;
+    drawGrid(); dirty = true; if (typeof placeRoof === "function") placeRoof();
   }
 
   // At rest the whole tower is in view (full height). As the scroll starts, the picture eases to fill the window width,
@@ -500,21 +753,19 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
   }
 
-  // ---- The level card: shows whichever level was last under the pointer ----
-  var FLOOR_LEVEL = 30, FLOOR_UNIT = 8, FLOOR2_LEVEL = 20, FLOOR2_UNIT = 5;            // the level and the unit (clicked on the map in the side card) that open the 3D plan
+  // ---- The level card (right) and the filters (left) ----
+  var FLOOR_LEVEL = 30, FLOOR_UNIT = 8, FLOOR2_LEVEL = 20, FLOOR2_UNIT = 5;            // the two units that have a walkthrough: only on these does Explore Residence work for now
   var ROOF_LEVEL = 33, PLAN_FROM = 6, PLAN_TO = 32, UNIT_COUNT = 9;   // the plan below is shared by levels 6 to 32
-  var TIERS = [                                    // placeholder copy and figures, to be refined
-    { from: 6,  to: 14, name: "Canopy Residences",  text: "Homes level with the tree line, wrapped in planted terraces.",           interior: "64 – 118 m²", beds: "1 – 3" },
-    { from: 15, to: 24, name: "Coastal Residences", text: "Open sea views from every living room, with deep shaded balconies.",     interior: "72 – 132 m²", beds: "1 – 4" },
-    { from: 25, to: 32, name: "Horizon Residences", text: "The highest homes in the tower, high above the coast line and canopy.", interior: "86 – 164 m²", beds: "2 – 4" }
-  ];
   var PLAN = {"vb":[230,82,1020,741],"units":{"1":{"d":"M1182 450 L1200 450 L1217 457 L1229 468 L1237 484 L1237 529 L1224 547 L1224 712 L1238 737 L1237 783 L1223 803 L1204 811 L1068 811 L1059 805 L1059 468 L1062 465 L1153 465 Z","c":[1144,644]},"2":{"d":"M847 629 L1056 629 L1059 632 L1059 797 L1056 800 L1052 797 L848 797 L844 793 L844 632 Z","c":[954,710]},"3":{"d":"M637 629 L841 629 L844 632 L844 793 L840 797 L638 797 L634 793 L634 632 Z","c":[740,710]},"4":{"d":"M722 455 L785 455 L802 465 L1002 465 L1005 468 L1005 593 L1002 596 L721 596 L718 593 L718 459 Z","c":[866,531]},"5":{"d":"M432 629 L631 629 L634 632 L633 794 L630 797 L432 797 L429 794 L429 632 Z","c":[531,710]},"6":{"d":"M259 591 L403 591 L406 594 L406 629 L425 629 L428 632 L428 793 L424 797 L392 797 L382 808 L374 811 L281 811 L261 804 L249 792 L242 773 L242 680 L247 666 L256 655 L256 594 Z","c":[341,710]},"7":{"d":"M272 258 L403 258 L406 261 L406 587 L403 590 L259 590 L256 587 L256 262 Z","c":[340,422]},"8":{"d":"M286 94 L541 94 L559 100 L570 111 L576 126 L576 248 L566 258 L259 258 L256 255 L256 226 L247 218 L242 206 L242 132 L248 117 L261 103 Z","c":[410,174]},"9":{"d":"M446 258 L558 258 L561 261 L561 474 L558 477 L446 477 L443 474 L443 261 Z","c":[503,368]}}};   // unit outlines traced from the floor plan, in plan pixels
-  var unavailable = {};                            // level -> unit numbers that are NOT available; loaded from availability.json
-  var cNum = document.getElementById("cNum"), cLabel = document.getElementById("cLabel"), cTitle = document.getElementById("cTitle"), cText = document.getElementById("cText");
-  var cRows = document.getElementById("cRows"), cMap = document.getElementById("cMap"), cFoot = document.getElementById("cFoot");
-  var shownBand = null, planSvg = null;
+  var UD = null, ULV = {}, ALLU = [];              // units.json (placeholder unit data), the units by level, and all of them in one list
+  var cNum = document.getElementById("cNum"), cPre = document.getElementById("cPre"), cAvail = document.getElementById("cAvail"), cNote = document.getElementById("cNote"), cBody = document.getElementById("cBody");
+  var cMap = document.getElementById("cMap"), uRows = document.getElementById("uRows"), rName = document.getElementById("rName"), rPrice = document.getElementById("rPrice"), rPpm = document.getElementById("rPpm"), rRows = document.getElementById("rRows");
+  var exBtn = document.getElementById("exBtn"), exLbl = document.getElementById("exLbl"), fLevel = document.getElementById("fLevel"), matchN = document.getElementById("matchN");
+  var shownBand = null, planSvg = null, planPop = function () {}, selUnit = 0, selLevel = 0, pinBand = null;
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function canExplore(n, id) { return (n === FLOOR_LEVEL && id === FLOOR_UNIT) || (n === FLOOR2_LEVEL && id === FLOOR2_UNIT); }
 
-  function buildPlan() {                           // one SVG for the whole plan; availability only toggles a class on each unit
+  function buildPlan() {                           // one SVG for the whole plan; the status, filters and selection only toggle classes on each unit
     var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", PLAN.vb.join(" ")); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Floor plan");
     var defs = '<defs><pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
@@ -532,41 +783,141 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
       pop.setAttribute("href", "#u-" + id); pop.setAttributeNS(XL, "href", "#u-" + id);
       void pop.getBoundingClientRect(); requestAnimationFrame(function () { if (popId === id) pop.classList.add("on"); });
     }
-    function unitOf(e) { var g = e.target && e.target.closest ? e.target.closest(".u") : null; return g && !g.classList.contains("un") && !cMap.classList.contains("empty") ? g : null; }
+    planPop = popTo;
+    function unitOf(e) { var g = e.target && e.target.closest ? e.target.closest(".u") : null; return g && !cMap.classList.contains("empty") ? g : null; }
     svg.addEventListener("pointerover", function (e) { var g = unitOf(e); popTo(g ? +g.getAttribute("data-u") : 0); });
     svg.addEventListener("pointerout", function (e) { if (!e.relatedTarget || !svg.contains(e.relatedTarget)) popTo(0); });
-    svg.addEventListener("click", function (e) { var g = unitOf(e); if (g && g.classList.contains("clk")) { var lv = shownBand ? levelInfo(shownBand).n : 0; if (lv === FLOOR2_LEVEL) goFloor20(); else goFloor(); } });   // level 30 unit 8 and level 20 unit 5 open their plans
+    svg.addEventListener("click", function (e) { var g = unitOf(e); if (g) selectUnit(+g.getAttribute("data-u")); });
   }
 
   function levelInfo(b) {
-    var n = b.kind === "roof" ? ROOF_LEVEL : b.n, elev = "+" + (4.5 + (n - 1) * 3.2).toFixed(1) + " m";
-    if (b.kind === "roof") return { n: n, label: "Rooftop level", title: "Rooftop Amenities", text: "Infinity pools, a sky lounge and gardens above the canopy.",
-      rows: [["Elevation", elev], ["Amenities", "12 spaces"], ["Pools", "2 infinity"], ["Hours", "06:00 – 23:00"], ["Access", "Residents"]], plan: false, foot: "Click the rooftop to explore" };
-    if (n < PLAN_FROM) return { n: n, label: "Podium level", title: "Podium Level", text: "Planted terraces and shared spaces at the base of the tower.",
-      rows: [["Elevation", elev], ["Use", "Shared spaces"], ["Terraces", "Planted"], ["Access", "Residents"], ["Floor plan", "To follow"]], plan: false, foot: "Floor plan to follow" };
-    var t = TIERS.filter(function (x) { return n >= x.from && n <= x.to; })[0] || TIERS[TIERS.length - 1];
-    return { n: n, label: "Residential level", title: t.name, text: t.text, plan: true, foot: n === FLOOR_LEVEL ? "Click unit " + FLOOR_UNIT + " to see its plan" : n === FLOOR2_LEVEL ? "Click unit " + FLOOR2_UNIT + " to see its plan" : null,
-      rows: [["Elevation", elev], ["Residences", UNIT_COUNT + " per level"], ["Interior", t.interior], ["Bedrooms", t.beds], ["Price from", "AED " + (1.35 + 0.045 * n).toFixed(2) + "M"]] };
+    var n = b.kind === "roof" ? ROOF_LEVEL : b.n;
+    if (b.kind === "roof") return { n: n, plan: false, title: "Rooftop Amenities", text: "Infinity pools, a sky lounge and gardens above the canopy.", foot: "Click the rooftop to explore" };
+    if (n < PLAN_FROM) return { n: n, plan: false, title: "Podium Level", text: "Planted terraces and shared spaces at the base of the tower.", foot: "Floor plan to follow" };
+    return { n: n, plan: true };
+  }
+
+  // The unit data: every unit of levels 6 to 32 (placeholder numbers from units.json)
+  function unitInfo(n, id) {
+    var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov); var total = t.interior + t.exterior, rate = UD.price.base + UD.price.perLevel * n, price = Math.round(total * rate / 1000) * 1000;
+    var st = (UD.sold[n] || []).indexOf(id) >= 0 ? "sold" : (UD.reserved[n] || []).indexOf(id) >= 0 ? "reserved" : "available";
+    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: t.interior, exterior: t.exterior, total: total, price: price, ppm: Math.round(price / total), yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
+  }
+  var FG = { status: {}, price: {}, beds: {}, area: {}, view: {} };       // the chosen options of each filter group; empty group = no restriction
+  var PRICE_BANDS = { 350: [350000, 500000], 500: [500000, 750000], 750: [750000, Infinity] };    // "Price from": each chip starts a band that runs to the next chip
+  var AREA_BANDS = { 80: [70, 90], 100: [90, 110], 120: [110, 130], 140: [130, 150], 160: [150, 170] };   // total area within about 10 m2 of the chip
+  function chipOk(g, v, u) {
+    if (g === "status") return u.status === v;
+    if (g === "price") return u.price >= PRICE_BANDS[v][0] && u.price < PRICE_BANDS[v][1];
+    if (g === "beds") return u.beds === +v;
+    if (g === "area") return u.total >= AREA_BANDS[v][0] && u.total < AREA_BANDS[v][1];
+    return u.view === v;
+  }
+  function groupOk(g, u) { var any = false, v; for (v in FG[g]) { any = true; if (chipOk(g, v, u)) return true; } return !any; }
+  function isMatch(u, skip) { for (var g in FG) if (g !== skip && !groupOk(g, u)) return false; return true; }
+  function anyFilter() { for (var g in FG) for (var v in FG[g]) return true; return false; }
+
+  var ICON = {
+    bed: '<svg viewBox="0 0 24 24"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>',
+    area: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 9.5h6v-6M14.5 20.5v-6h6"/></svg>',
+    sea: '<svg viewBox="0 0 24 24"><path d="M2 8q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 13q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 18q2-2 4 0t4 0t4 0t4 0t4 0"/></svg>',
+    city: '<svg viewBox="0 0 26 24"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><rect x="19.5" y="14" width="5" height="8.5"/></svg>',
+    yld: '<svg viewBox="0 0 24 24"><path d="M3 20h18M6 20v-6M11 20v-9M16 20v-12M21 20V5"/><path d="M4 9l5-4 4 3 7-5"/></svg>'
+  };
+
+  function defaultUnit(n) {                        // the unit shown first on a level: the one with a walkthrough, else the first matching available unit
+    var id, u;
+    if (n === FLOOR_LEVEL) return FLOOR_UNIT; if (n === FLOOR2_LEVEL) return FLOOR2_UNIT;
+    for (id = 1; id <= UNIT_COUNT; id++) { u = ULV[n][id]; if (u.status === "available" && isMatch(u)) return id; }
+    for (id = 1; id <= UNIT_COUNT; id++) if (ULV[n][id].status === "available") return id;
+    return 1;
+  }
+  function selectUnit(id) {
+    if (!UD || !shownBand) return;
+    var info = levelInfo(shownBand); if (!info.plan) return;
+    selUnit = id;
+    [].forEach.call(uRows.children, function (tr) { tr.classList.toggle("sel", +tr.getAttribute("data-u") === id); });
+    [].forEach.call(planSvg.querySelectorAll(".u"), function (g) { g.classList.toggle("sel", +g.getAttribute("data-u") === id); });
+    renderRes(info.n);
+  }
+  function renderRes(n) {
+    var u = ULV[n][selUnit], can = canExplore(n, selUnit);
+    rName.textContent = "Residence " + u.num; rPrice.textContent = "USD " + fmt(u.price); rPpm.textContent = "USD " + fmt(u.ppm) + " / m²";
+    rRows.innerHTML = "<li>" + ICON.bed + u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") + "</li><li>" + ICON.area + u.total + " m² Total Area</li><li>" + (u.view === "sea" ? ICON.sea + "Sea View" : ICON.city + "City View") + "</li><li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";
+    exLbl.textContent = "Explore Residence " + u.num; exBtn.classList.toggle("na", !can); exBtn.setAttribute("aria-disabled", can ? "false" : "true"); exBtn.title = can ? "" : "Walkthrough coming soon";
   }
 
   function renderCard(b) {
     shownBand = b;
-    var info = levelInfo(b), off = unavailable[info.n] || [], free = UNIT_COUNT - off.length;
-    cLabel.textContent = info.label; cNum.textContent = (info.n < 10 ? "0" : "") + info.n;
-    cTitle.textContent = info.title; cText.textContent = info.text;
-    cRows.innerHTML = info.rows.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("");
+    var info = levelInfo(b), plan = info.plan && !!UD;
     cMap.classList.toggle("empty", !info.plan); cMap.closest(".c-mapwrap").classList.toggle("noplan", !info.plan);
-    if (planSvg) [].forEach.call(planSvg.querySelectorAll(".u"), function (g) {
-      var id = +g.getAttribute("data-u"), un = info.plan && off.indexOf(id) >= 0;
-      g.classList.toggle("un", un); g.classList.toggle("clk", !!info.plan && ((info.n === FLOOR_LEVEL && id === FLOOR_UNIT) || (info.n === FLOOR2_LEVEL && id === FLOOR2_UNIT)) && !un);
-      g.querySelector("title").textContent = "Unit " + id + (info.plan ? (un ? " · Unavailable" : " · Available") : "");
-    });
-    var dot = cFoot.querySelector("i"), label = cFoot.querySelector("span");
-    if (info.plan) { dot.className = ""; label.textContent = free + " of " + UNIT_COUNT + " available" + (info.foot ? "  \u00B7  click unit " + (info.n === FLOOR2_LEVEL ? FLOOR2_UNIT : FLOOR_UNIT) : ""); }
-    else { dot.className = "off"; label.textContent = info.foot; }
+    cBody.hidden = !plan; cNote.hidden = plan || info.plan;
+    if (!info.plan) { cPre.textContent = info.title; cNum.textContent = ""; cAvail.textContent = ""; cNote.innerHTML = info.text + "<b>" + info.foot + "</b>"; }
+    else {
+      cPre.textContent = "Level "; cNum.textContent = info.n;
+      if (UD) {
+        var n = info.n, id, u, free = 0, hits = 0, h = "";
+        if (selLevel !== n) { selLevel = n; selUnit = defaultUnit(n); }
+        for (id = 1; id <= UNIT_COUNT; id++) {
+          u = ULV[n][id]; var m = isMatch(u); if (u.status === "available") free++; if (m) hits++;
+          h += '<tr class="' + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "") + '" data-u="' + id + '"><td>' + u.num + "</td><td>" + u.beds + "</td><td>" + u.interior + " m²</td><td>" + u.exterior + " m²</td><td>" + u.total + " m²</td><td>" + fmt(u.price) + '</td><td><span class="st">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span></td></tr>";
+          var g = planSvg.querySelector("#u-" + id);
+          g.setAttribute("class", "u " + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "")); g.querySelector("text").textContent = u.num;
+          g.querySelector("title").textContent = "Unit " + u.num + " · " + u.status.charAt(0).toUpperCase() + u.status.slice(1);
+        }
+        uRows.innerHTML = h; renderRes(n);
+        cAvail.textContent = free + " of " + UNIT_COUNT + " Available" + (anyFilter() ? "  ·  " + hits + " match" : "");
+      }
+    }
+    fLevel.value = info.plan ? String(info.n) : "";
     cNum.classList.remove("tick"); void cNum.offsetWidth; cNum.classList.add("tick");
     if (typeof wLoad === "function") { if (info.n === FLOOR_LEVEL) wLoad(30); else if (info.n === FLOOR2_LEVEL) wLoad(20); }   // the visitor is looking at the level with the walkthrough: start fetching it now
   }
+
+  uRows.addEventListener("click", function (e) { var tr = e.target.closest("tr"); if (tr) selectUnit(+tr.getAttribute("data-u")); });
+  uRows.addEventListener("pointerover", function (e) { var tr = e.target.closest("tr"); planPop(tr ? +tr.getAttribute("data-u") : 0); });
+  uRows.addEventListener("pointerleave", function () { planPop(0); });
+  exBtn.addEventListener("click", function () {
+    if (!shownBand || exBtn.classList.contains("na")) return;
+    var n = levelInfo(shownBand).n; if (n === FLOOR2_LEVEL) goFloor20(); else if (n === FLOOR_LEVEL) goFloor();
+  });
+
+  // The filters: chips toggle options (any of the chosen ones inside a group, all groups together). A chip that would leave no residence is greyed out.
+  var chipEls = [].slice.call(document.querySelectorAll("#filters .f-chip"));
+  function updateFilters() {
+    if (!UD) return;
+    var cnt = 0, i;
+    for (i = 0; i < ALLU.length; i++) if (isMatch(ALLU[i])) cnt++;
+    matchN.textContent = cnt + " Matching Residence" + (cnt === 1 ? "" : "s");
+    chipEls.forEach(function (ch) {
+      var g = ch.parentNode.getAttribute("data-g"), v = ch.getAttribute("data-v"), on = !!FG[g][v], ok = on;
+      for (i = 0; i < ALLU.length && !ok; i++) if (isMatch(ALLU[i], g) && chipOk(g, v, ALLU[i])) ok = true;
+      ch.setAttribute("aria-pressed", on ? "true" : "false"); ch.disabled = !ok;
+    });
+    if (shownBand) renderCard(shownBand);
+    refreshOverlay();
+  }
+  chipEls.forEach(function (ch) {
+    ch.addEventListener("click", function () {
+      var g = ch.parentNode.getAttribute("data-g"), v = ch.getAttribute("data-v");
+      if (FG[g][v]) delete FG[g][v]; else FG[g][v] = true;
+      updateFilters();
+    });
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () { for (var g in FG) FG[g] = {}; updateFilters(); });
+  (function buildLevels() { var h = '<option value="">Level –</option>', n; for (n = PLAN_TO; n >= PLAN_FROM; n--) h += '<option value="' + n + '">Level ' + n + "</option>"; fLevel.innerHTML = h; })();
+  function goLevel(n) { if (n < PLAN_FROM || n > PLAN_TO) return; pinBand = bands[COUNT - n]; setBand(pinBand); }   // the glass band and the card jump to that level, and stay there until the pointer is over the tower again
+  fLevel.addEventListener("change", function () { var n = +fLevel.value; if (n) goLevel(n); });
+  document.getElementById("fPrev").addEventListener("click", function () { var n = shownBand ? levelInfo(shownBand).n : PLAN_FROM; goLevel(Math.max(PLAN_FROM, Math.min(PLAN_TO, n - 1))); });
+  document.getElementById("fNext").addEventListener("click", function () { var n = shownBand ? levelInfo(shownBand).n : PLAN_FROM - 1; goLevel(Math.max(PLAN_FROM, Math.min(PLAN_TO, n + 1))); });
+  document.getElementById("fToggle").addEventListener("click", function () { var o = document.getElementById("filters").classList.toggle("open"); this.setAttribute("aria-expanded", o ? "true" : "false"); });
+  [].forEach.call(document.querySelectorAll("#viewsw button"), function (bt) {   // Front / Left / Rear / Right: only toggles for now
+    bt.addEventListener("click", function () { [].forEach.call(document.querySelectorAll("#viewsw button"), function (o) { o.setAttribute("aria-pressed", o === bt ? "true" : "false"); }); });
+  });
+  (function panelScale() {                        // the panels follow the window: designed at 1600 x 900, scaled to fit (portrait uses its own layout)
+    function set() { var w = innerWidth, h = innerHeight; var v = w / h < 1 ? "1" : Math.min(w / 1600, h / 900, (h - 120) / 648).toFixed(4); document.getElementById("ui").style.setProperty("--ps", v); stage.style.setProperty("--ps", v); if (typeof planCalc === "function" && curScr === "plan") planCalc(); if (typeof placeRoof === "function") placeRoof(); }
+    window.addEventListener("resize", set); set();
+  })();
 
   function setBand(b) {
     if (b === current) return;
@@ -582,10 +933,14 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   }
 
   buildPlan();
-  var DEFAULT_LEVEL = 7;                           // the level the card shows before anything is hovered
+  var DEFAULT_LEVEL = 18;                          // the level the card shows before anything is hovered
   renderCard(bands[COUNT - DEFAULT_LEVEL]);
-  fetch("availability.json").then(function (r) { return r.json(); }).then(function (j) {   // edit availability.json to change which units are available
-    unavailable = j.unavailable || {}; if (shownBand) renderCard(shownBand);
+  fetch("units.json").then(function (r) { return r.json(); }).then(function (j) {   // edit units.json to change the unit details and which units are reserved or sold (placeholder numbers for now)
+    UD = j; UD.reserved = UD.reserved || {}; UD.sold = UD.sold || {};
+    var n, id, cnt = { available: 0, reserved: 0, sold: 0 };
+    for (n = PLAN_FROM; n <= PLAN_TO; n++) { ULV[n] = {}; for (id = 1; id <= UNIT_COUNT; id++) { var u = ULV[n][id] = unitInfo(n, id); ALLU.push(u); cnt[u.status]++; } }
+    [].forEach.call(document.querySelectorAll('#filters [data-g="status"] .f-chip'), function (ch) { ch.querySelector("i").textContent = "(" + cnt[ch.getAttribute("data-v")] + ")"; });
+    updateFilters();
   }).catch(function () {});
 
   function onPoint(e) {
@@ -594,44 +949,48 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     if (!atTop || availOn) return;
     var r = stage.getBoundingClientRect();
     lastX = e.clientX - r.left; lastY = e.clientY - r.top;
-    setBand(find((lastX - OX) / S, (lastY - OY) / S));
+    var fb = find((lastX - OX) / S, (lastY - OY) / S);
+    if (!fb && pinBand) return;
+    pinBand = null; setBand(fb);
   }
 
 
-  // ---- View availability (demo data: one unit per floor, picked at random but always the same pick, is unavailable) ----
-  var availOn = false, AVAIL_COLS = 3, availBtn = document.getElementById("availBtn"), availWrap = document.getElementById("availWrap"), lastRow = -1;
-  var UNIT_NAMES = ["left", "centre", "right"];
-  function demoUnavailable(k) { return Math.floor((Math.abs(Math.sin((k + 3) * 12.9898) * 43758.5453) % 1) * AVAIL_COLS); }   // which of the 3 units on floor index k is red
+  // ---- The overlay on the building (the grey "view availability" view): the green button shows only the units that match the filters, as shaded bays on each floor ----
+  var availOn = false, AVAIL_COLS = 3, matchBtn = document.getElementById("matchBtn"), lastRow = -1, ovRows = [];
+  var BAY_NAMES = ["left", "centre", "right"];
   (function buildAvail() {
     var out = [], k, c, g = 1.1;
     for (k = 0; k < COUNT; k++) {
-      var b = bands[k], bad = demoUnavailable(k), cw = (b.x1 - b.x0) / AVAIL_COLS, cells = "";
-      for (c = 0; c < AVAIL_COLS; c++) {
-        cells += '<rect class="un ' + (c === bad ? "no" : "ok") + '" x="' + (b.x0 + c * cw + g).toFixed(2) + '" y="' + (b.y0 + g).toFixed(2) + '" width="' + (cw - 2 * g).toFixed(2) + '" height="' + (b.y1 - b.y0 - 2 * g).toFixed(2) + '" rx="1.6"><title>Level ' + b.n + " \u00B7 " + UNIT_NAMES[c] + " unit \u00B7 " + (c === bad ? "Unavailable" : "Available") + "</title></rect>";
-      }
+      var b = bands[k], cw = (b.x1 - b.x0) / AVAIL_COLS, cells = "";
+      for (c = 0; c < AVAIL_COLS; c++) cells += '<rect class="un ok off" x="' + (b.x0 + c * cw + g).toFixed(2) + '" y="' + (b.y0 + g).toFixed(2) + '" width="' + (cw - 2 * g).toFixed(2) + '" height="' + (b.y1 - b.y0 - 2 * g).toFixed(2) + '" rx="1.6"><title></title></rect>';
       out.push('<g class="row" data-k="' + k + '" style="--i:' + (COUNT - 1 - k) + '"><rect class="hit" x="' + b.x0 + '" y="' + b.y0 + '" width="' + (b.x1 - b.x0) + '" height="' + (b.y1 - b.y0) + '"/>' + cells + "</g>");
     }
     availSvg.innerHTML = out.join("");
+    ovRows = [].map.call(availSvg.querySelectorAll(".row"), function (r) { return r.querySelectorAll("rect.un"); });
   })();
+  function refreshOverlay() {                      // a bay is shaded when at least one unit in it matches the filters
+    if (!UD) return;
+    ovRows.forEach(function (cells, k) {
+      var n = bands[k].n, lv = ULV[n];
+      [].forEach.call(cells, function (r, c) {
+        var list = [];
+        if (lv) for (var id = 1; id <= UNIT_COUNT; id++) if (UD.types[id].bay === c && isMatch(lv[id])) list.push(lv[id].num);
+        r.classList.toggle("off", !list.length); r.querySelector("title").textContent = list.length ? "Level " + n + " \u00B7 " + BAY_NAMES[c] + " \u00B7 " + list.join(", ") : "";
+      });
+    });
+  }
   function availSet(on) {
     on = !!on; if (on === availOn) return;
     if (on && (mode !== "hub" || !atTop)) return;
     availOn = on; if (on) setBand(null);
-    stage.classList.toggle("xr", on); availBtn.classList.toggle("on", on); availWrap.classList.toggle("on", on); availBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    stage.classList.toggle("xr", on); matchBtn.classList.toggle("on", on); matchBtn.setAttribute("aria-pressed", on ? "true" : "false");
     stage.style.cursor = "default"; dirty = true;
   }
-  availBtn.addEventListener("click", function () { availSet(!availOn); });
+  matchBtn.addEventListener("click", function () { availSet(!availOn); });
   availSvg.addEventListener("pointerover", function (e) {          // moving over a floor in this view still fills the card with that level
     var g = e.target && e.target.closest ? e.target.closest(".row") : null; if (!g) return;
     var k = +g.getAttribute("data-k"); if (k === lastRow) return; lastRow = k; renderCard(bands[k]); buzz();
   });
-  function placeAvail() {                                           // sits just under the card, as wide as the card (above it when there is no room below)
-    var c = document.getElementById("card").getBoundingClientRect(), h = availWrap.offsetHeight || 60, top = c.bottom + 16;
-    if (top + h > innerHeight - 10) top = Math.max(10, c.top - 16 - h);
-    availWrap.style.left = c.left + "px"; availWrap.style.width = c.width + "px"; availWrap.style.top = top + "px";
-  }
-  if (window.ResizeObserver) new ResizeObserver(placeAvail).observe(document.getElementById("card"));
-  window.addEventListener("resize", placeAvail); window.addEventListener("load", placeAvail); requestAnimationFrame(placeAvail); setTimeout(placeAvail, 600);
 
   stage.addEventListener("pointermove", onPoint);
   stage.addEventListener("pointerdown", onPoint);
@@ -792,7 +1151,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   }
   function showCta(text) { cta.textContent = text; cta.classList.add("on"); }
 
-  function goTop() {                              // forward: the clip tips the view straight down, then the roof lifts away to the main floor
+  function goTop(lvl) {                          // forward: the clip tips the view straight down, then the roof lifts away to the main floor
     if (mode !== "roof") return;
     mode = "toppl"; var my = ++token; backBtn.classList.remove("on"); cta.classList.remove("on");
     v3.playbackRate = RATE3;
@@ -804,8 +1163,8 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
         if (v3.currentTime < (v3.duration || 4) - 0.06 && !v3.ended) { dirty = true; requestAnimationFrame(loop); return; }
         v3.pause();
         // the plan fades in over the clip's last frame, and the controls appear with it (not after it)
-        planTop.style.transition = FADE_IN; planTop.classList.add("on");
-        plan = "top"; syncSwitch(); floorsw.classList.add("on"); showCta("Back to corner view");
+        var fe = lvl === "main" ? planMain : planTop; fe.style.transition = FADE_IN; fe.classList.add("on");
+        plan = lvl === "main" ? "main" : "top"; syncSwitch(); floorsw.classList.add("on"); showCta("Back to corner view");
         setTimeout(function () {
           if (my !== token) return;
           planMain.style.transition = "none"; planMain.classList.add("on"); void planMain.offsetWidth; planMain.style.transition = "";   // main floor waits underneath, hidden
@@ -870,12 +1229,12 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   function wallOf(arr) { var w = [0], i; for (i = 0; i < arr.length; i++) w.push(w[i] + 1 / (24 * arr[i])); return w; }   // wall-clock seconds at the start of each frame
   var FW1 = wallOf(FLIGHT_R.r1), FW5 = wallOf(FLIGHT_R.r5), FLIGHT_T = FW1[FW1.length - 1] + FW5[FW5.length - 1];
   function posAt(w, wall) { var lo = 0, hi = w.length - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (w[m] <= wall) lo = m; else hi = m; } var f = (wall - w[lo]) / Math.max(1e-6, w[hi] - w[lo]); return (lo + Math.max(0, Math.min(1, f))) / 24; }   // the clip time reached after `wall` seconds
-  function setWhite(on) { ui.classList.toggle("white", !!on); }
+  function setWhite(on) { ui.classList.toggle("white", !!on); stage.classList.toggle("wbg", !!on); }
 
   var flightLvl = 30;
   function goFloor() {
     if (mode !== "hub") return;
-    flightLvl = 30;
+    flightLvl = 30; stage.style.setProperty("--wbg", "#ffffff");
     mode = "play"; atTop = false; var my = ++token; wUse(30); wLoad(30);
     setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
     v1.pause(); v5.pause(); v1.playbackRate = FLIGHT_R.r1[0]; v5.playbackRate = FLIGHT_R.r5[0];
@@ -895,7 +1254,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
         }
         dirty = true; var t = v5.currentTime; v5.playbackRate = rateAt(FLIGHT_R.r5, t); setWhite(t > WHITE_AT);
         if (t < fdur() - 0.04 && !v5.ended) { requestAnimationFrame(loop); return; }
-        v5.pause(); v1.pause(); mode = "floor"; backBtn.classList.add("on"); wStart();
+        v5.pause(); v1.pause(); mode = "floor"; backBtn.classList.add("on"); wStart(); enterPlan(30);
       })();
     });
   }
@@ -945,7 +1304,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   }
   function goFloor20() {
     if (mode !== "hub") return;
-    flightLvl = 20; wUse(20); wLoad(20); mode = "play"; atTop = false; var my = ++token;
+    flightLvl = 20; stage.style.setProperty("--wbg", "#fefefe"); wUse(20); wLoad(20); mode = "play"; atTop = false; var my = ++token;
     setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
     v7.pause(); v7.playbackRate = F20_R[0];
     seekTo(v7, 0).then(function () {
@@ -955,7 +1314,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
         if (my !== token) return;
         var t = v7.currentTime; v7.playbackRate = rateAt(F20_R, t); fx20(t);
         if (t < (v7.duration || 11.34) - 0.04 && !v7.ended) { requestAnimationFrame(loop); return; }
-        v7.pause(); mode = "floor"; backBtn.classList.add("on"); wStart();
+        v7.pause(); mode = "floor"; backBtn.classList.add("on"); wStart(); enterPlan(20);
       })();
     });
   }
@@ -989,6 +1348,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   //      The clips sit one after another inside a few video files (WALK.segs), each also saved played backwards. A clip marked rev is a clip played backwards (the way back out of a room).
   //      The scroll sets a target position; the footage PLAYS towards it at a speed that follows the distance (never faster than W_RMAX), instead of jumping the video about with seeks,
   //      so it stays smooth however fast the visitor scrolls. Going forward uses the forward files, going back uses the backwards files, so both directions are plain playback. ----
+  var wFast = false, planGate = false, tour = false, curScr = "";
   var WALK_PX = 110;                                // scroll distance per second of footage
   var W_RMAX = 4;                                   // the fastest the footage ever plays while it catches up with the scroll
   var wItems = [], wTotal = 0, wT = 0, wTau = 0, wLive = false, wAct = null, wLoaded = false, wBack = false, wMoving = false, wTouchY = null, wReady = {};
@@ -1049,7 +1409,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
       if (!wAt(el, s.t)) { el.pause(); wSeek(el, s.t); if (wAct) wAct.pause(); return; }   // wait for it to land; the last picture stays up meanwhile
       wShow(el);
     } else if (Math.abs(el.currentTime - s.t) > 0.35) { el.pause(); wSeek(el, s.t); return; }
-    var cap = wBack ? 12 : Math.min(W_RMAX, 2.2 + 0.6 * wTau);          // gentle at the very start, full speed after a few seconds
+    var cap = wBack ? 12 : wFast ? 9 : Math.min(W_RMAX, 2.2 + 0.6 * wTau);          // gentle at the very start, full speed after a few seconds
     var rate = Math.max(0.15, Math.min(cap, 2.4 * ad));
     if (Math.abs(el.playbackRate - rate) > 0.03) el.playbackRate = rate;
     if (el.paused && !el.ended) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); }   // (play() on a video that has run to its end would start it again from 0)
@@ -1071,7 +1431,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   function wStart() {
     if (!WALK || !WV.length) return;
     wLive = true; wT = wTau = 0; wAct = null; wBack = false; wMoving = false; requestAnimationFrame(wTick);
-    setTimeout(function () { if (mode === "floor" && wT < 0.01) wCue(true); }, 500);
+    
   }
   function wTick() {
     if (!wLive) return;
@@ -1079,14 +1439,13 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     if (ad > (wMoving ? 0.03 : 0.07)) { wMoving = true; wMove(err > 0 ? 1 : -1, ad); } else { wMoving = false; wIdle(); }
     if (wMoving || wAct) dirty = true;
     if (mode === "floor") {
-      var q = wTau / wTotal, atStart = wT < 0.003 && wTau < 0.1, atEnd = wT > 0.997 && wTotal - wTau < 0.1;   // the picture is the plan at both ends
-      backBtn.classList.toggle("on", atStart || atEnd);
-      if (wT > 0.01) scrollCue.classList.remove("on");
-      else if (scrollCue.classList.contains("dark")) { scrollCue.firstChild.textContent = wReady.F0 ? "Scroll to walk through" : "Loading"; if (wTau < 0.1) scrollCue.classList.add("on"); }
+      backBtn.classList.add("on"); scrollCue.classList.remove("on");    // the back button stays while the visitor scrolls through the apartment
+      if (wFast && Math.abs(wT * wTotal - wTau) < 0.15) wFast = false;
+      tourSync();
     }
     requestAnimationFrame(wTick);
   }
-  function wBy(dq) { if (mode !== "floor" || !wLive) return false; wT = Math.max(0, Math.min(1, wT + dq)); return true; }
+  function wBy(dq) { if (mode !== "floor" || !wLive || planGate) return false; wFast = false; wT = Math.max(0, Math.min(1, wT + dq)); return true; }
   function wJump(dir) {                             // Space / Page keys: glide to the start of the next (or previous) clip
     var i = wItemAt(wTau, dir > 0 ? 1 : -1), to = dir > 0 ? (i + 1 < wItems.length ? wItems[i + 1].t0 : wTotal) : (wTau - wItems[i].t0 > 0.5 ? wItems[i].t0 : (i > 0 ? wItems[i - 1].t0 : 0));
     wT = Math.max(0, Math.min(1, to / wTotal));
@@ -1104,7 +1463,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   }, { passive: false });
   window.addEventListener("touchend", function () { wTouchY = null; }, { passive: true });
   window.addEventListener("keydown", function (e) {
-    if (mode !== "floor" || !wLive) return;
+    if (mode !== "floor" || !wLive || planGate) return;
     var k = e.key;
     if (k === "ArrowDown" || k === "ArrowRight") { e.preventDefault(); wBy(6 / wTotal); }
     else if (k === "ArrowUp" || k === "ArrowLeft") { e.preventDefault(); wBy(-6 / wTotal); }
@@ -1113,6 +1472,154 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     else if (k === "End") { e.preventDefault(); wT = 1; }
     else if (k === "Home") { e.preventDefault(); wT = 0; }
   }, true);
+
+
+  // ---- The plan screen (title, details box, Enter Virtual Tour), the tour bar, the rooftop labels and the request form ----
+  var PLANBOX = { 30: [0.089, 0.090, 0.975, 0.9986], 20: [0.158, 0.117, 0.898, 0.906] };   // where the plan sits inside the video frame (fractions), measured on the last picture of each flight
+  var ROOMS = {                                           // the tour bar: the thumbnails, the clip that ends on each room, and which room each clip belongs to
+    30: { list: [["living", "Living Room", "tb30_living.webp", "C01"], ["dining", "Dining Room", "tb30_dining.webp", "C03"], ["kitchen", "Kitchen", "tb30_kitchen.webp", "C05"], ["master", "Master Bedroom", "tb30_master.webp", "C08"]],
+          of: { C01: "living", C02: "dining", C03: "dining", C04: "dining", C05: "kitchen", C06: "living", C07: "living", C08: "master", C09: "master", C10: "master", C11: "master", C12: "master", C13: "master", C14: "living", C19: "living", C20: "living" } },
+    20: { list: [["living", "Living Room", "tb20_living.webp", "E02"], ["dining", "Dining Room", "tb20_dining.webp", "E03"], ["kitchen", "Kitchen", "tb20_kitchen.webp", "E04"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]],
+          of: { E01: "living", E02: "living", E03: "dining", E04: "kitchen", E05: "dining", E06: "master", E07: "master", E08: "master", E09: "master", E10: "master", E11: "master", E14: "master", E15: "dining", E16: "bed2", E17: "dining", E18: "living", E19: "living", E20: "living" } }
+  };
+  var IC = {
+    layers: '<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>',
+    waves: '<svg viewBox="0 0 24 24"><path d="M2 8q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 13q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 18q2-2 4 0t4 0t4 0t4 0t4 0"/></svg>',
+    city: '<svg viewBox="0 0 26 24"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/></svg>',
+    bars: '<svg viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="4" y="12" width="3.5" height="8"/><rect x="10.2" y="7" width="3.5" height="13"/><rect x="16.5" y="3" width="3.5" height="17"/></svg>',
+    plan: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 10h7V3.5M14 20.5v-7h6.5M10.5 13.5H14"/></svg>',
+    tag: '<svg viewBox="0 0 24 24"><path d="M3 12.5V4h8.5l9 9-8.5 8.5-9-9Z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg>',
+    coins: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+    bed: '<svg viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-2.5a3 3 0 0 0-3-3H10v5.5"/><circle cx="6.5" cy="11.5" r="1.8"/></svg>',
+    area: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 9.5h6v-6M14.5 20.5v-6h6"/></svg>'
+  };
+  var pscr = document.getElementById("pscr"), pbox = document.getElementById("pbox"), pTitle = document.getElementById("pTitle"), tbar = document.getElementById("tbar"), rscr = document.getElementById("rscr");
+  var planLeaving = false, curRoom = "", planNum = 0;
+  function gid(i) { return document.getElementById(i); }
+  function planUnit(lv) { var id = lv === 30 ? FLOOR_UNIT : FLOOR2_UNIT; return UD && ULV[lv] ? ULV[lv][id] : null; }
+  function fillPlan(lv) {
+    var u = planUnit(lv); if (!u) return; planNum = u.num;
+    var avail = u.status === "available", sea = u.view === "sea", st = avail ? "Available" : "Not available";
+    gid("pName").textContent = gid("pbName").textContent = "Residence " + u.num;
+    gid("pAvail").className = "p-pill" + (avail ? "" : " na"); gid("pAvail").lastChild.textContent = st;
+    gid("pLevel").textContent = "Level " + u.n; gid("pView").textContent = sea ? "Sea View" : "City View";
+    gid("pViewIc").innerHTML = (sea ? IC.waves : IC.city).replace("<svg", '<svg width="22" height="22" style="display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"');
+    gid("pViewTag").style.gap = "10px"; gid("pViewTag").style.display = "inline-flex";
+    gid("pbPrice").textContent = "USD " + fmt(u.price); gid("pbPpm").textContent = "USD " + fmt(u.ppm) + " / m²";
+    gid("pbBeds").innerHTML = IC.bed + "<b>" + u.beds + "</b>" + (u.beds === 1 ? "Bedroom" : "Bedrooms");
+    gid("pbArea").innerHTML = IC.area + "<b>" + u.total + " m²</b>Total Area";
+    var rent = Math.round(u.price * (+u.yld) / 100 / 12 / 10) * 10;
+    var rows = [["bars", "Availability", '<i class="' + (avail ? "" : "na") + '"></i>' + st], [sea ? "waves" : "city", "Orientation", sea ? "Sea View" : "City View"], ["layers", "Floor", "Level " + u.n], ["plan", "Layout", "Type " + "ABCDEFGHI".charAt(u.id - 1)],
+                ["tag", "Price per m²", "USD " + fmt(u.ppm)], ["bars", "Estimated Rental Yield", u.yld + "% gross"], ["coins", "Estimated Monthly Rent", "USD " + fmt(rent)]];
+    gid("pbRows").innerHTML = rows.map(function (r) { return "<li>" + IC[r[0]] + "<span>" + r[1] + "</span><b>" + r[2] + "</b></li>"; }).join("");
+    gid("pbImg").src = lv === 30 ? "res30.webp" : "residence.webp";
+  }
+  function planCalc() {                              // the plan video is moved left and made a little smaller, so the white page has room for the details box on the right
+    var w = stage.clientWidth, h = stage.clientHeight, bw = IMG_W * S, bh = IMG_H * S, B = PLANBOX[planLv] || PLANBOX[30], ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, port = w / h < 1;
+    var br = pbox.getBoundingClientRect(), tx0, tx1, ty0, ty1;
+    if (port) { tx0 = 0.02 * w; tx1 = 0.98 * w; ty0 = 235; ty1 = br.top - 10; }
+    else { tx0 = 0.012 * w; tx1 = br.left - 0.012 * w; ty0 = br.top + 30 * ps; ty1 = h - 22 * ps; }
+    var sc = Math.min((tx1 - tx0) / (bw * (B[2] - B[0])), (ty1 - ty0) / (bh * (B[3] - B[1])), 1.3), cx = (tx0 + tx1) / 2, cy = (ty0 + ty1) / 2;
+    var fx = (B[0] + B[2]) / 2 * bw, fy = (B[1] + B[3]) / 2 * bh;
+    stage.style.setProperty("--psc", sc.toFixed(4)); stage.style.setProperty("--pdx", (cx - OX - sc * fx).toFixed(1) + "px"); stage.style.setProperty("--pdy", (cy - OY - sc * fy).toFixed(1) + "px");
+  }
+  var planLv = 30;
+  function showPlanScreen() { planGate = true; planCalc(); stage.classList.add("ps"); pscr.classList.add("on"); }
+  function enterPlan(lv) {
+    planLv = lv; tour = false; planLeaving = false; curRoom = ""; fillPlan(lv); tourBuild(lv); tbar.classList.remove("on");
+    showPlanScreen();
+  }
+  function leavePlan() {                             // Back to Building: the plan grows back to the full picture, then the flight runs backwards
+    if (planLeaving) return; planLeaving = true; planGate = false; stage.classList.remove("ps"); pscr.classList.remove("on");
+    setTimeout(function () { planLeaving = false; backFloor(); }, 600);
+  }
+  function enterTour() {                             // the first clip (the plan zooms in to the front door) plays by itself, then the scroll takes over
+    if (!planGate || mode !== "floor" || !wLive || !wItems.length) return;
+    planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on");
+    wFast = false; wT = (wItems[0].t0 + wItems[0].d) / wTotal;
+  }
+  function backOverview() {                          // Back to Residence overview: the footage runs back to the plan, which then shrinks to make room for the box again
+    if (!tour || mode !== "floor") return;
+    tour = false; tbar.classList.remove("on"); wFast = false;
+    function done() { wBack = false; wTau = 0; wT = 0; wHome(); mode = "floor"; showPlanScreen(); }
+    if (wT > 0.996 && wTau / wTotal > 0.996) { wT = wTau = 0; done(); return; }
+    mode = "wback"; wT = 0; wBack = true; backBtn.classList.remove("on");
+    (function settle() { if (wTau > 0.06) { requestAnimationFrame(settle); return; } done(); })();
+  }
+  function backClick() {
+    if (mode === "floor") { if (tour) backOverview(); else if (planGate) leavePlan(); else backFloor(); }
+    else if (mode === "spot") backSpot(); else back();
+  }
+  function tourBuild(lv) {
+    var R = ROOMS[lv], u = planUnit(lv), h = "";
+    R.list.forEach(function (r) { h += '<button type="button" class="tb" data-r="' + r[0] + '"><span class="im"><img src="' + r[2] + '" alt="" draggable="false"></span><span>' + r[1] + "</span></button>"; });
+    h += '<i class="tb-sep"></i><div class="tb-info"><em>' + (u ? u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") : "") + "</em><b>" + (u ? u.total + " m²" : "") + "</b></div>";
+    tbar.innerHTML = h;
+  }
+  function jumpRoom(r) {
+    var R = ROOMS[wLvl], arr = null, i;
+    for (i = 0; i < R.list.length; i++) if (R.list[i][0] === r) arr = R.list[i][3];
+    for (i = 0; i < wItems.length; i++) if (wItems[i].id === arr) { wFast = true; wT = (wItems[i].t0 + wItems[i].d) / wTotal; return; }
+  }
+  tbar.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".tb"); if (b && tour) jumpRoom(b.getAttribute("data-r")); });
+  function tourSync() {                              // the thumbnail of the room the footage is in
+    if (!tour) return;
+    var it = wItems[wItemAt(Math.max(0, wTau - 0.04), 1)], r = it ? ROOMS[wLvl].of[it.id] : "";
+    if (r && r !== curRoom) { curRoom = r; [].forEach.call(tbar.children, function (b) { if (b.classList.contains("tb")) b.classList.toggle("on", b.getAttribute("data-r") === r); }); }
+  }
+  gid("pbTour").addEventListener("click", enterTour);
+
+  // the back button's place and words follow the screen
+  function syncScr() {
+    var s = mode === "roof" ? "roof" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
+    if (s !== curScr) {
+      curScr = s; stage.setAttribute("data-scr", s);
+      backBtn.textContent = s === "tour" ? "← Back to Residence " + planNum + " Overview" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
+      if (s === "plan") planCalc();
+    }
+    rscr.classList.toggle("on", s === "roof" && cta.classList.contains("on"));
+  }
+
+  // rooftop labels: positions are fractions of the corner picture; Pool and Terrace open their photo
+  var RLAB = [
+    { id: "pool", t: "Pool", img: "area_pool.webp", dot: [0.200, 0.430], lab: [0.200, 0.275], ic: IC.waves },
+    { id: "terrace", t: "Terrace", img: "area_terrace.webp", dot: [0.300, 0.575], lab: [0.300, 0.485], ic: '<svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9-8-9Z"/><path d="M12 13v7M8 20h8"/></svg>' },
+        { id: "gym", t: "Gym", dot: [0.810, 0.522], lab: [0.885, 0.522], ic: '<svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>' }
+  ];
+  var rlabs = gid("rlabs"), rsvg = gid("rsvg"), rEls = [];
+  RLAB.forEach(function (r) {
+    var el = document.createElement(r.img ? "button" : "span"); el.className = "rl"; if (r.img) { el.type = "button"; el.addEventListener("click", function () { openArea(r); }); }
+    el.innerHTML = r.ic + "<span>" + r.t + "</span>"; rlabs.appendChild(el); rEls.push(el);
+  });
+  function placeRoof() {
+    if (!rEls || !rEls.length) return;
+    var ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, bw = IMG_W * S, bh = IMG_H * S, lines = "";
+    RLAB.forEach(function (r, i) {
+      var lx = OX + r.lab[0] * bw, ly = OY + r.lab[1] * bh, dx = OX + r.dot[0] * bw, dy = OY + r.dot[1] * bh;
+      rEls[i].style.transform = "translate(" + lx + "px," + ly + "px) translate(-50%,-50%) scale(" + ps + ")";
+      lines += '<line x1="' + lx + '" y1="' + ly + '" x2="' + dx + '" y2="' + dy + '"/><circle cx="' + dx + '" cy="' + dy + '" r="' + (5 * Math.max(.7, ps)) + '"/>';
+    });
+    rsvg.innerHTML = lines;
+  }
+  gid("rbMain").addEventListener("click", function () { if (mode === "roof") goTop("main"); });
+  gid("rbTop").addEventListener("click", function () { if (mode === "roof") goTop("top"); });
+  var apop = gid("apop"), modal = gid("modal");
+  function openArea(r) { gid("apImg").src = r.img; gid("apTitle").textContent = r.t; apop.classList.add("on"); apop.setAttribute("aria-hidden", "false"); }
+  function closeOv(o) { o.classList.remove("on"); o.setAttribute("aria-hidden", "true"); }
+  [apop, modal].forEach(function (o) {
+    o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) closeOv(o); });
+    o.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+  });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape" && (apop.classList.contains("on") || modal.classList.contains("on"))) { closeOv(apop); closeOv(modal); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  function fitModal() {                              // the form is shown whole: scaled down to fit the window (a phone scrolls instead)
+    var c = modal.firstElementChild, k = 1;
+    if (innerWidth > 760) k = Math.min(1, (innerWidth - 32) / c.offsetWidth, (innerHeight - 32) / c.offsetHeight);
+    modal.style.setProperty("--mk", k.toFixed(4));
+  }
+  window.addEventListener("resize", fitModal);
+  gid("req").addEventListener("click", function () { fitModal(); modal.classList.add("on"); modal.setAttribute("aria-hidden", "false"); });
+  [].forEach.call(gid("mOpts").children, function (b) { b.addEventListener("click", function () { [].forEach.call(gid("mOpts").children, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); }); });
+  gid("mForm").addEventListener("submit", function (e) { e.preventDefault(); });   // sending the request is still to come
 
   // ---- Rooftop corner view: a hover spot by the fire pit opens the terrace view (the clip lowers the camera down to it) ----
   var SPOT = { x: 0.5507, y: 0.6714, rx: 0.06, ry: 0.085 };   // centre and half-size as fractions of the picture (marked on the corner view)
@@ -1289,6 +1796,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     if (availOn && (mode !== "hub" || !atTop)) availSet(false);   // leaving the building view (the rooftop, a unit's plan) always leaves this view too
     if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
     if (dirty) { drawSides(); dirty = false; }
+    syncScr();
     requestAnimationFrame(tick);
   }
   stage.addEventListener("click", function (e) {  // the rooftop is the way in
@@ -1301,14 +1809,14 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
     var r = stage.getBoundingClientRect(), b = find((e.clientX - r.left - OX) / S, (e.clientY - r.top - OY) / S);
     if (b && b.kind === "roof") go();
   });
-  backBtn.addEventListener("click", function () { if (mode === "floor") backFloor(); else if (mode === "spot") backSpot(); else back(); });
-  window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "floor") { if (backBtn.classList.contains("on")) backFloor(); } else if (mode === "spot") backSpot(); else back(); } });
+  backBtn.addEventListener("click", backClick);
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "floor") { if (backBtn.classList.contains("on")) backClick(); } else if (mode === "spot") backSpot(); else back(); } });
   window.addEventListener("touchstart", function prime() { // iOS only lets a video decode after a touch
     [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); });
     window.removeEventListener("touchstart", prime);
   }, { passive: true, once: true });
   tower.addEventListener("load", function () { dirty = true; });
-  window.__tower = { get progress() { return P; }, get time() { return T; }, get mode() { return mode; }, v1: v1, v2: v2, go: go, back: back, v3: v3, goFloor: goFloor, backFloor: backFloor, goSpot: goSpot, backSpot: backSpot, v6: v6, v8: v8, get scroll() { return scrollC; }, get scrollTarget() { return scrollT; }, setScroll: function (q) { scrollT = q; }, get spotIn() { return spotIn; }, v5: v5, walk: { get total() { return wTotal; }, get items() { return wItems; }, setT: function (q) { wT = q; }, state: function () { var l = wItems[wItemAt(wTau, 1)]; return { wT: +wT.toFixed(3), wC: +(wTau / wTotal).toFixed(4), tau: +wTau.toFixed(2), clip: l && l.id, act: wAct ? wKey(wAct) : null, moving: wMoving, ready: wReady }; } }, goTop: goTop, backCorner: backCorner, setPlan: setPlan, get plan() { return plan; } };
+  window.__tower = { get progress() { return P; }, get time() { return T; }, get mode() { return mode; }, v1: v1, v2: v2, go: go, back: back, v3: v3, goFloor: goFloor, goFloor20: goFloor20, backFloor: backFloor, goSpot: goSpot, backSpot: backSpot, v6: v6, v8: v8, get scroll() { return scrollC; }, get scrollTarget() { return scrollT; }, setScroll: function (q) { scrollT = q; }, get spotIn() { return spotIn; }, v5: v5, walk: { get total() { return wTotal; }, get items() { return wItems; }, setT: function (q) { wT = q; }, state: function () { var l = wItems[wItemAt(wTau, 1)]; return { wT: +wT.toFixed(3), wC: +(wTau / wTotal).toFixed(4), tau: +wTau.toFixed(2), clip: l && l.id, act: wAct ? wKey(wAct) : null, moving: wMoving, ready: wReady }; } }, goTop: goTop, backCorner: backCorner, setPlan: setPlan, get plan() { return plan; } };
 
   window.addEventListener("resize", layout);
   if (tower.complete) layout(); else tower.addEventListener("load", layout);

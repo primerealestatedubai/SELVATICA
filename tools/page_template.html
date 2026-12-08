@@ -1,0 +1,1825 @@
+<title>Selvatica Tower Hover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@500;600&family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@400;500&display=swap">
+<style>
+/* Layout: full-bleed elevation of the tower; one glass band follows the pointer from floor to floor.
+   Single committed look (sky + glass), so colors are explicit rather than themed. */
+:root {
+  --ground: #0b1a28;
+  --cream: #f4ead6;
+  --cream-dim: rgba(244, 234, 214, .80);
+  --cream-line: rgba(244, 234, 214, .30);
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --shade: 6, 11, 19;                             /* the dark gradient colour (r, g, b) */
+  --glass-hi: rgba(240, 244, 249, .46);
+  --glass-mid: rgba(218, 226, 236, .30);
+  --glass-lo: rgba(204, 214, 226, .40);
+  --glass-rim: rgba(255, 255, 255, .55);
+  --chip-bg: rgba(16, 24, 33, .66);
+  --chip-line: rgba(255, 255, 255, .20);
+  --chip-fg: #f4f7fa;
+  --chip-dim: rgba(244, 247, 250, .62);
+  --font-num: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--ground); color: var(--chip-fg); font-family: var(--font-ui); }
+
+#stage { position: fixed; inset: 0; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: var(--ground); }
+.side { position: absolute; top: 0; display: block; pointer-events: none; filter: blur(5px); }
+#tower, .vid { position: absolute; left: 0; top: 0; display: block; max-width: none; }
+.vid { opacity: 0; pointer-events: none; background: transparent; }
+
+/* Glass band */
+#glass {
+  position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition: transform .09s cubic-bezier(.2, .8, .2, 1), height .09s cubic-bezier(.2, .8, .2, 1), width .09s cubic-bezier(.2, .8, .2, 1), opacity .26s ease;
+  background: linear-gradient(180deg, var(--glass-hi) 0%, var(--glass-mid) 46%, var(--glass-lo) 100%);
+  -webkit-backdrop-filter: blur(.6px) saturate(.4) brightness(1.3) contrast(.88);
+  backdrop-filter: blur(.6px) saturate(.4) brightness(1.3) contrast(.88);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; /* soft-edge mask is set from script */
+}
+#glass.on { opacity: 1; }
+#glass::before { /* soft diagonal sheen */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(104deg, transparent 30%, rgba(255, 255, 255, .16) 47%, rgba(255, 255, 255, .04) 58%, transparent 70%);
+}
+#glass::after { /* the "tick": a bright rim that fades each time the band changes */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: rgba(255, 255, 255, .34);
+}
+#glass.tick::after { animation: rim .22s ease-out; }
+@keyframes rim { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+@keyframes roll { 0% { transform: translateY(-38%); opacity: .15; } 100% { transform: none; opacity: 1; } }
+
+#back {
+  position: absolute; right: max(28px, env(safe-area-inset-right, 0px)); top: max(24px, env(safe-area-inset-top, 0px)); z-index: 4;
+  font: 600 12px/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--chip-fg); cursor: pointer;
+  padding: 11px 16px; border-radius: 999px; background: var(--chip-bg); border: 1px solid var(--chip-line);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  opacity: 0; pointer-events: none; transition: opacity .35s ease, background .15s ease;
+}
+#back.on { opacity: 1; pointer-events: auto; }
+#back:hover { background: rgba(16, 24, 33, .82); }
+#back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Dark gradient on the left and right edges only: a little deeper on the left (room for the headline and details) */
+#shade {
+  position: absolute; inset: 0; pointer-events: none; transition: opacity .6s ease;
+  background:
+    linear-gradient(90deg, rgba(var(--shade), .60) 0%, rgba(var(--shade), .34) 11%, rgba(var(--shade), .11) 25%, rgba(var(--shade), 0) 40%),
+    linear-gradient(270deg, rgba(var(--shade), .50) 0%, rgba(var(--shade), .25) 9%, rgba(var(--shade), .07) 20%, rgba(var(--shade), 0) 32%);
+}
+#shade.dim { opacity: .5; }
+@media (max-aspect-ratio: 1/1) {                /* portrait: keep the gradient to the edges so it never darkens the building */
+  #shade { background:
+    linear-gradient(90deg, rgba(var(--shade), .52) 0%, rgba(var(--shade), .18) 13%, rgba(var(--shade), 0) 24%),
+    linear-gradient(270deg, rgba(var(--shade), .44) 0%, rgba(var(--shade), .15) 11%, rgba(var(--shade), 0) 22%),
+    linear-gradient(0deg, rgba(var(--shade), .72) 0%, rgba(var(--shade), 0) 24%); }   /* a soft shade behind the bottom menu */
+}
+
+/* Brand (the headline text and the numbers are gone: the Selvatica logo now sits in the filter panel) */
+#ui { position: absolute; inset: 0; pointer-events: none; z-index: 3; --ps: 1; --m: clamp(24px, 3.2vw, 72px); }   /* --m: the one side margin shared by the logo, both panels and the Request Information button */   /* above the plan renders (z-index 1 and 2), so the logo is never covered; --ps scales the two panels (set from script) */
+#brand { position: absolute; left: var(--m); top: max(24px, env(safe-area-inset-top, 0px)); width: clamp(84px, 8.5vw, 128px); height: auto; display: block; }
+#brand { transition: filter .8s ease; }
+#ui.white #brand { filter: brightness(0.16) contrast(1.1); }   /* the cream logo would vanish on the white plan */
+@media (max-aspect-ratio: 1/1) { #brand { width: 68px; left: max(18px, env(safe-area-inset-left, 0px)); } }
+
+/* The two glass panels: laid out on a 1600 x 900 canvas like the design, then scaled with --ps so they fit any window. Grey tones for now; the status colours are variables so they can be set later. */
+:root { --st-available: #eef0f3; --st-reserved: #aab1bc; --st-sold: #4f5661; }
+.panel { box-sizing: border-box; position: absolute; top: max(96px, calc(50% - 346px * var(--ps))); pointer-events: auto; color: var(--cream); font-family: var(--font-body); border-radius: 16px;
+  background: linear-gradient(180deg, rgba(92, 100, 112, .46), rgba(54, 60, 71, .40)); border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 26px 60px rgba(var(--shade), .38);
+  -webkit-backdrop-filter: blur(20px) saturate(.8) brightness(.96); backdrop-filter: blur(20px) saturate(.8) brightness(.96);
+  transform: scale(calc(var(--ps) * var(--k, 1))); transition: opacity .45s ease, transform .6s ease; }
+#ui.hide .panel { opacity: 0; pointer-events: none; transform: scale(calc(var(--ps) * var(--k, 1))) translateY(12px); }
+#filters { --k: 1.157; left: var(--m); width: 365px; padding: 16px 22px 16px; transform-origin: 0 0; }
+#card { right: var(--m); width: 560px; padding: 16px 22px 18px; transform-origin: 100% 0; }
+#logo { display: block; width: 236px; height: auto; margin: 2px auto 6px; }
+.f-g { margin-top: 12px; }
+.f-g h4 { margin: 0 0 7px; font: 500 14px/1.2 var(--font-body); letter-spacing: .01em; color: var(--cream); }
+.f-chips { display: flex; gap: 7px; }
+.f-chip { flex: 1 1 0; min-width: 0; padding: 8px 3px; border-radius: 9px; font: 500 12px/1 var(--font-body); color: var(--cream); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .30); cursor: pointer; white-space: nowrap; transition: background .2s ease, border-color .2s ease, opacity .2s ease; }
+.f-chip:hover:not(:disabled) { background: rgba(255, 255, 255, .17); }
+.f-chip[aria-pressed="true"] { background: rgba(255, 255, 255, .34); border-color: rgba(255, 255, 255, .8); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.f-chip:disabled { opacity: .3; cursor: default; }
+.f-chip i { font-style: normal; opacity: .72; }
+.f-chip.ic { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 3px; }
+.f-chip svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.f-floor { display: flex; gap: 7px; align-items: stretch; }
+.f-arrow { flex: none; width: 34px; border-radius: 9px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .30); color: var(--cream); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
+.f-arrow:hover { background: rgba(255, 255, 255, .17); }
+.f-arrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.f-sel { position: relative; flex: 1; }
+.f-sel select { appearance: none; -webkit-appearance: none; width: 100%; box-sizing: border-box; padding: 9px 30px 9px 12px; border-radius: 9px; font: 500 12.5px/1.2 var(--font-body); color: var(--cream); text-align: center; text-align-last: center; background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .36); cursor: pointer; }
+.f-sel select option { color: #222; }
+.f-sel svg { position: absolute; right: 11px; top: 50%; width: 12px; height: 12px; margin-top: -6px; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--cream); }
+#matchBtn { margin-top: 16px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 10px; border-radius: 999px; cursor: pointer; font: 500 14.5px/1 var(--font-body); color: #fff; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(196, 204, 214, .46), rgba(128, 138, 152, .40)); border: 1px solid rgba(255, 255, 255, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 10px 24px rgba(var(--shade), .26); transition: background .25s ease, border-color .25s ease; }
+#matchBtn:hover { background: linear-gradient(180deg, rgba(214, 222, 232, .56), rgba(146, 156, 170, .48)); }
+#matchBtn.on { background: linear-gradient(180deg, rgba(238, 243, 250, .66), rgba(172, 182, 196, .56)); border-color: #fff; }
+#matchBtn svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#matchBtn .slash { opacity: 0; stroke-dasharray: 26; stroke-dashoffset: 26; transition: opacity .2s ease, stroke-dashoffset .35s ease; }
+#matchBtn.on .slash { opacity: 1; stroke-dashoffset: 0; }
+#resetBtn { display: flex; align-items: center; gap: 8px; margin: 11px auto 0; padding: 4px 8px; background: none; border: 0; cursor: pointer; font: 500 13px/1 var(--font-body); color: var(--cream-dim); }
+#resetBtn:hover { color: #fff; }
+#resetBtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#matchBtn:focus-visible, .f-chip:focus-visible, .f-arrow:focus-visible, .f-sel select:focus-visible, #resetBtn:focus-visible, #exBtn:focus-visible, #req:focus-visible, #viewsw button:focus-visible, #fToggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.c-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.c-top h2 { margin: 0; font: 500 31px/1.1 var(--font-display); letter-spacing: .005em; padding: 0 22px 5px 0; border-bottom: 1px solid rgba(255, 255, 255, .55); }
+#cNum { font-variant-numeric: lining-nums tabular-nums; }
+#cNum.tick { animation: roll .16s cubic-bezier(.2, .9, .3, 1); display: inline-block; }
+#cAvail { font: 500 14px/1 var(--font-body); color: #fff; padding-bottom: 7px; white-space: nowrap; }
+#cNote { margin: 14px 0 4px; font: 400 13px/1.6 var(--font-body); color: var(--cream-dim); max-width: 36ch; }
+#cNote b { display: block; margin-top: 10px; font: 500 10px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--cream-dim); }
+#cBody[hidden], #cNote[hidden] { display: none; }
+.c-mapwrap { margin: 12px auto 0; width: 410px; }
+.c-mapgrid { display: grid; grid-template-columns: 74px minmax(0, 1fr) 74px; align-items: stretch; }
+.c-side { position: relative; transition: opacity .3s ease; }
+.c-side .in { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; white-space: nowrap; }
+.c-side span { font: 500 11px/1 var(--font-body); letter-spacing: .02em; color: var(--cream); }
+.c-side svg { display: block; overflow: visible; fill: none; stroke: rgba(244, 234, 214, .9); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.c-side.r svg { stroke-width: 1.86; }
+.c-side .n { position: absolute; right: 8px; top: 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 500 11px/1 var(--font-body); color: var(--cream); }
+.c-mapwrap.noplan .c-side { opacity: 0; }
+.c-map { position: relative; aspect-ratio: 1020 / 741; }
+.c-map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 5px rgba(244, 234, 214, .30)); transition: opacity .3s ease; }
+.c-map.empty svg { opacity: .10; }
+.c-map:not(.empty) .u { pointer-events: all; cursor: pointer; }
+#ui.hide .u { pointer-events: none !important; }
+#popUse { pointer-events: none; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(1);
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .22s ease, filter .3s ease; }
+#popUse.on { opacity: 1; transform: translateY(-5px) scale(1.075); filter: brightness(1.2) drop-shadow(0 7px 8px rgba(6, 11, 19, .5)); }
+.u { transition: opacity .3s ease; }
+.u path { fill: rgba(244, 234, 214, .24); stroke: rgba(244, 234, 214, .94); stroke-width: 8; stroke-linejoin: round; transition: fill .25s ease, stroke .25s ease; }
+.u text { fill: var(--cream); font: 500 44px var(--font-body); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.u.sold path { fill: url(#hatch); stroke: rgba(244, 234, 214, .4); }
+.u.sold text { fill: rgba(244, 234, 214, .5); }
+.u.reserved path { fill: rgba(244, 234, 214, .10); stroke-dasharray: 26 16; stroke: rgba(244, 234, 214, .8); }
+.u.reserved text { fill: rgba(244, 234, 214, .78); }
+.u.dim { opacity: .28; }
+.u.sel path { fill: rgba(255, 255, 255, .56); stroke: #fff; }
+.u.sel text { fill: #1d242c; }
+.c-legend { display: flex; justify-content: center; gap: 18px; margin-top: 8px; font: 500 10px/1 var(--font-body); letter-spacing: .06em; color: var(--cream-dim); }
+.c-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(244, 234, 214, .9); background: rgba(244, 234, 214, .30); }
+.sw.rs { border-style: dashed; background: rgba(244, 234, 214, .10); }
+.sw.sd { border-color: rgba(244, 234, 214, .4); background: repeating-linear-gradient(135deg, rgba(244, 234, 214, .45) 0 1px, transparent 1px 3px); }
+#uTable { margin-top: 10px; width: 100%; border-collapse: collapse; table-layout: fixed; font: 500 11px/1 var(--font-body); }
+#uTable th { text-align: left; font-weight: 500; color: var(--cream-dim); padding: 0 4px 7px; border-bottom: 1px solid rgba(255, 255, 255, .20); white-space: nowrap; }
+#uTable td { padding: 0 4px; height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#uTable tbody tr { cursor: pointer; transition: background .15s ease, opacity .25s ease; }
+#uTable tbody tr:hover { background: rgba(255, 255, 255, .09); }
+#uTable tbody tr.sel { background: rgba(255, 255, 255, .19); }
+#uTable tbody tr.dim { opacity: .3; }
+.st { display: inline-flex; align-items: center; gap: 6px; }
+.st::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--st-c); box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); }
+tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-reserved); } tr.sold { --st-c: var(--st-sold); }
+#res { display: grid; grid-template-columns: minmax(0, 1fr) 262px; gap: 18px; margin-top: 11px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .20); }
+#rName { margin: 0; font: 500 20px/1.1 var(--font-display); }
+#rPrice { margin: 7px 0 0; font: 500 27px/1 var(--font-display); font-variant-numeric: lining-nums; }
+#rPpm { margin: 5px 0 0; font: 400 11px/1 var(--font-body); color: var(--cream-dim); }
+#rRows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
+#rRows li { display: flex; align-items: center; gap: 10px; font: 400 11.5px/1.1 var(--font-body); }
+#rRows svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--cream); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+#exBtn { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; border: 1px solid rgba(255, 255, 255, .34); background: #2a2f36; color: #fff; align-self: end; }
+#exBtn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+#exBtn:hover img { transform: scale(1.03); }
+#exBtn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(8, 12, 18, .62)); pointer-events: none; }
+#exBtn .lbl { position: absolute; left: 12px; right: 10px; bottom: 10px; z-index: 1; display: flex; align-items: center; gap: 9px; font: 500 13px/1 var(--font-body); text-align: left; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+#exBtn .play { width: 26px; height: 26px; flex: none; }
+#exBtn .play circle { fill: rgba(255, 255, 255, .22); stroke: #fff; stroke-width: 1.5; }
+#exBtn .play path { fill: #fff; }
+#exBtn.na { cursor: default; }
+#exBtn.na:hover img { transform: none; }
+#req { position: absolute; z-index: 4; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); padding: 12px 22px; border-radius: 999px; cursor: pointer; pointer-events: auto; font: 500 13.5px/1 var(--font-body); letter-spacing: .01em; color: #fff; white-space: nowrap;
+  background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity .45s ease, background .2s ease; }
+#req:hover { background: rgba(255, 255, 255, .24); }
+#ui.hide #viewsw, #ui.hide #fToggle { opacity: 0; pointer-events: none; }
+#viewsw { position: absolute; z-index: 4; left: 50%; bottom: max(26px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 1px; padding: 3.25px; border-radius: 999px; pointer-events: auto; transition: opacity .45s ease;
+  background: linear-gradient(180deg, rgba(40, 48, 58, .62), rgba(24, 30, 38, .56)); border: 1px solid rgba(255, 255, 255, .30); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6.5px 19.5px rgba(var(--shade), .34);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+#viewsw button { min-width: 61px; padding: 7.8px 13px; background: none; border: 0; border-radius: 999px; cursor: pointer; font: 500 10.4px/1 var(--font-body); color: var(--cream-dim); transition: background .25s ease, color .25s ease; }
+#viewsw button:hover { color: #fff; }
+#viewsw button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .16)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
+#fToggle { display: none; }
+
+/* Back button: a glass pill in the top right once you are on the roof */
+#back {
+  font: 500 11px/1 var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: var(--cream); white-space: nowrap;
+  padding: 13px 20px; border-radius: 999px; cursor: pointer;
+  right: clamp(28px, 5.5vw, 96px); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 7px);
+  background: linear-gradient(180deg, rgba(40, 48, 58, .55), rgba(24, 30, 38, .48));
+  border: 1px solid rgba(255, 255, 255, .30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 6px 20px rgba(var(--shade), .22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  transition: background .2s ease, border-color .2s ease, opacity .35s ease;
+}
+#back:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, .15)); border-color: rgba(255, 255, 255, .52); }
+#back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+@media (max-width: 560px) {
+  #back { right: max(18px, env(safe-area-inset-right, 0px)); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); padding: 10px 13px; font-size: 10px; letter-spacing: .14em; }
+}
+@media (max-aspect-ratio: 1/1) {                /* portrait: no scaled panels; the filters open from a button, the card is a compact strip along the bottom */
+  #fToggle { display: block; position: absolute; z-index: 4; left: calc(max(18px, env(safe-area-inset-left, 0px)) + 86px); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); padding: 10px 16px; border-radius: 999px; cursor: pointer; pointer-events: auto; font: 500 12px/1 var(--font-body); color: #fff;
+    background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity .45s ease; }
+  #req { right: max(18px, env(safe-area-inset-right, 0px)); padding: 10px 14px; font-size: 12px; }
+  .panel { transform: none; top: auto; }
+  #ui.hide .panel { transform: translateY(12px); }
+  #filters { --k: 1; display: none; left: max(18px, env(safe-area-inset-left, 0px)); right: max(18px, env(safe-area-inset-right, 0px)); width: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 56px); bottom: auto; max-height: calc(100% - 130px); overflow: auto; }
+  #filters.open { display: block; }
+  #card { left: max(18px, env(safe-area-inset-left, 0px)); right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(max(18px, env(safe-area-inset-bottom, 0px)) + 58px); width: auto; padding: 14px 16px 14px; transform-origin: 50% 100%; }
+  #uTable, .c-side, #rRows li:nth-child(n+3) { display: none; }
+  .c-top h2 { font-size: 26px; }
+  .c-mapwrap { width: 150px; margin: 0; }
+  #cBody { display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: 14px; row-gap: 10px; align-items: center; margin-top: 12px; }
+  #cBody[hidden] { display: none; }
+  .c-legend { display: none; }
+  #res { display: contents; }
+  #res > div { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  #rName { font-size: 17px; } #rPrice { margin: 0; font-size: 20px; } #rPpm, #rRows { display: none; }
+  #exBtn { grid-column: 2; grid-row: 1; } #exBtn .lbl { font-size: 11px; gap: 6px; } #exBtn .lbl > svg:last-child { display: none; }
+  #viewsw { bottom: max(14px, env(safe-area-inset-bottom, 0px)); } #viewsw button { min-width: 0; padding: 6.5px 10.4px; font-size: 10.4px; }
+}
+
+/* Top view: the plan renders, hover areas, the area label, the CTA and the Main floor / Top floor switch */
+.plan { position: absolute; left: 0; top: 0; max-width: none; display: block; opacity: 0; pointer-events: none; transition: opacity .9s cubic-bezier(.4, 0, .2, 1); }
+.plan.on { opacity: 1; }
+#planTop { z-index: 1; }
+#areas { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .4s ease; overflow: visible; }
+#areas.on { opacity: 1; }
+.area { fill: #cfd6de; fill-opacity: 0; transition: fill-opacity .35s ease; }
+.area.hot { fill-opacity: .26; }                 /* a very light wash: the plan stays clearly visible */
+#tip, #spotTip {
+  position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0; display: flex; align-items: baseline; gap: 10px; padding: 10px 16px 11px; border-radius: 12px; color: var(--cream);
+  background: linear-gradient(180deg, rgba(40, 48, 58, .62), rgba(24, 30, 38, .56)); border: 1px solid rgba(255, 255, 255, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 28px rgba(var(--shade), .34);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  transition: opacity .18s ease; will-change: transform;
+}
+#tip.on, #spotTip.on { opacity: 1; }
+#tip .n, #spotTip .n { font: 500 11px/1 var(--font-body); letter-spacing: .14em; color: var(--cream-dim); font-variant-numeric: tabular-nums; }
+#tip .t, #spotTip .t { font: 500 20px/1 var(--font-display); letter-spacing: .01em; white-space: nowrap; }
+#shade.dim.dimmer { opacity: .2; }
+#v6 { transition: opacity .25s linear; }          /* the terrace clip fades in over the corner view's last frame (and out again on Back), so the change in sharpness is not seen as a jump */
+#v8 { transition: opacity .25s linear; }
+#scrollCue { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom, 0px)); z-index: 4; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; opacity: 0; transition: opacity .5s ease; font: 500 10px/1 var(--font-body); letter-spacing: .3em; text-transform: uppercase; color: var(--cream); text-shadow: 0 1px 10px rgba(6, 11, 19, .6); }
+#scrollCue.on { opacity: 1; }
+#scrollCue.dark { color: #2b2118; text-shadow: none; }
+#scrollCue.dark i { background: linear-gradient(180deg, rgba(43, 33, 24, 0), rgba(43, 33, 24, .9)); }
+#scrollCue i { display: block; width: 1px; height: 38px; background: linear-gradient(180deg, rgba(244, 234, 214, 0), rgba(244, 234, 214, .95)); transform-origin: top; animation: cue 1.8s ease-in-out infinite; }
+@keyframes cue { 0% { transform: scaleY(0); opacity: 0; } 40% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1) translateY(10px); opacity: 0; } }
+#spotGlow { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .35s ease; background: radial-gradient(closest-side, rgba(255, 244, 222, .42), rgba(255, 244, 222, .16) 55%, rgba(255, 244, 222, 0) 100%); mix-blend-mode: soft-light; }
+#spotGlow.on { opacity: 1; }
+#spotTip .t { font-size: 17px; letter-spacing: .02em; }
+
+#cta {
+  position: absolute; left: 50%; bottom: max(30px, env(safe-area-inset-bottom, 0px)); z-index: 4; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  font: 500 12px/1 var(--font-body); letter-spacing: .22em; text-transform: uppercase; color: var(--cream); white-space: nowrap; cursor: pointer;
+  padding: 16px 30px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(40, 48, 58, .60), rgba(24, 30, 38, .54)); border: 1px solid rgba(255, 255, 255, .30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 10px 30px rgba(var(--shade), .32);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1), background .2s ease, border-color .2s ease;
+}
+#cta.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#cta:hover { background: linear-gradient(180deg, rgba(58, 68, 80, .72), rgba(34, 42, 52, .66)); border-color: rgba(255, 255, 255, .55); }
+#cta:focus-visible, #floorsw button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+#floorsw {
+  position: absolute; left: 50%; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); z-index: 4; transform: translate(-50%, -10px); opacity: 0; pointer-events: none;
+  display: flex; padding: 4px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(40, 48, 58, .58), rgba(24, 30, 38, .52)); border: 1px solid rgba(255, 255, 255, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 8px 26px rgba(var(--shade), .30);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1);
+}
+#floorsw.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#floorsw .thumb { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .16)); box-shadow: 0 2px 10px rgba(var(--shade), .26), inset 0 1px 0 rgba(255, 255, 255, .45); transition: transform .65s cubic-bezier(.65, 0, .2, 1); }
+#floorsw[data-p="top"] .thumb { transform: translateX(100%); }
+#floorsw button { position: relative; z-index: 1; min-width: 124px; padding: 12px 22px; background: none; border: 0; border-radius: 999px; cursor: pointer; font: 500 11px/1 var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: var(--cream-dim); transition: color .4s ease; }
+#floorsw button[aria-selected="true"] { color: var(--cream); }
+#floorsw button:hover { color: var(--cream); }
+@media (max-width: 560px) {
+  #floorsw { top: calc(max(24px, env(safe-area-inset-top, 0px)) + 52px); }
+  #floorsw button { min-width: 104px; padding: 11px 16px; font-size: 10px; letter-spacing: .14em; }
+  #cta { padding: 14px 22px; font-size: 11px; letter-spacing: .18em; }
+}
+
+/* View availability: a faint gray / blueprint overlay on top of the unchanged photo (nothing moves or zooms), and each floor's 3 units are shaded green (available) or red (not available) */
+#tower { transition: transform .9s cubic-bezier(.4, 0, .2, 1); transform-origin: 51.7% 40%; }
+#xray { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease;
+  -webkit-backdrop-filter: grayscale(.92) contrast(.9) brightness(.8); backdrop-filter: grayscale(.9) contrast(.92) brightness(.8);
+  background:
+    linear-gradient(rgba(30, 58, 100, .26), rgba(16, 34, 64, .32)),
+    repeating-linear-gradient(0deg, rgba(190, 215, 255, .028) 0 1px, transparent 1px 38px),
+    repeating-linear-gradient(90deg, rgba(190, 215, 255, .028) 0 1px, transparent 1px 38px); }
+#stage.xr #xray { opacity: 1; }
+#availSvg { position: absolute; left: 0; top: 0; max-width: none; display: block; pointer-events: none; overflow: visible; transform-origin: 51.7% 40%; transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+#stage.xr #availSvg { pointer-events: auto; }
+#availSvg rect.un { opacity: 0; stroke-width: .5; transition: opacity .5s ease, fill-opacity .2s ease; transition-delay: calc(var(--i) * 14ms + 180ms), 0s; }
+#stage.xr #availSvg rect.un { opacity: 1; }
+#stage:not(.xr) #availSvg rect.un { transition-delay: 0s, 0s; }
+#availSvg rect.ok { fill: rgb(236, 241, 248); fill-opacity: .34; stroke: rgba(255, 255, 255, .85); stroke-width: .7; }
+#availSvg .row:hover rect.ok { fill-opacity: .5; }
+#availSvg rect.off { display: none; }
+#availSvg .hit { fill: transparent; pointer-events: all; }
+@media (prefers-reduced-motion: reduce) { #tower, #availSvg, #xray, #availSvg rect.un { transition-duration: .01s; transition-delay: 0s; } }
+
+/* ?grid shows every floor band, to check alignment */
+.gridline { position: absolute; pointer-events: none; border: 1px solid rgba(255, 60, 60, .8); box-sizing: border-box; font: 600 9px/1 var(--font-ui); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  #glass { transition: opacity .1s linear; }
+  #glass.tick::after, #cNum.tick { animation: none; }
+  #scrollCue i { animation: none; opacity: .8; transform: none; }
+}
+
+/* ---- Screens added on top: the plan screen, the virtual tour bar, the rooftop labels, the request form ---- */
+#stage { --m: clamp(24px, 3.2vw, 72px); --ps: 1; --pt: max(88px, calc(50% - 345px * var(--ps))); --olive: #46541f; --olive-hi: #5a6b2a; --ink: #2b2118; }
+.vid { transform-origin: 0 0; transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+#v6, #v8 { transition: opacity .25s linear, transform .9s cubic-bezier(.4, 0, .2, 1); }
+#stage.ps .vid { transform: translate(var(--pdx, 0px), var(--pdy, 0px)) scale(var(--psc, 1)); }
+#stage.wbg { background: var(--wbg, #fff); }
+#stage.wbg #shade { opacity: 0; }
+#stage.wbg #tower, #stage.wbg #xray, #stage.wbg #availSvg { visibility: hidden; }
+#stage.wbg .side { display: none !important; }
+#stage.wbg #req { color: var(--ink); background: rgba(255, 255, 255, .6); border-color: rgba(43, 33, 24, .55); }
+#stage.wbg #req:hover { background: rgba(255, 255, 255, .9); }
+#req { z-index: 6; }
+
+/* the back button: under the logo by default; the green pill on the plan screen, the tour and the rooftop */
+#back { left: var(--m); right: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); }
+#stage[data-scr="plan"] #back, #stage[data-scr="tour"] #back, #stage[data-scr="roof"] #back {
+  background: linear-gradient(180deg, var(--olive-hi), var(--olive)); border: 1px solid rgba(255, 255, 255, .28); color: #f6efe0; text-transform: none; letter-spacing: .01em;
+  font: 500 calc(17px * var(--ps)) / 1 var(--font-body); padding: calc(13px * var(--ps)) calc(26px * var(--ps)); box-shadow: 0 8px 22px rgba(30, 40, 10, .28); -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 5; }
+#stage[data-scr="plan"] #back:hover, #stage[data-scr="tour"] #back:hover, #stage[data-scr="roof"] #back:hover { background: linear-gradient(180deg, #6a7c33, #52622a); border-color: rgba(255, 255, 255, .5); }
+#stage[data-scr="plan"] #back { left: auto; right: calc(var(--m) + (540px + 24px) * var(--ps)); top: var(--pt); }
+#stage[data-scr="roof"] #back { top: auto; bottom: max(30px, env(safe-area-inset-bottom, 0px)); }
+#stage[data-scr="roof"] #cta { display: none; }
+
+/* plan screen */
+#pscr { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .55s ease; color: var(--ink); font-family: var(--font-body); }
+#pscr.on { opacity: 1; }
+#pscr:not(.on) * { pointer-events: none !important; }
+#pTitle { position: absolute; left: var(--m); top: var(--pt); transform: scale(var(--ps)); transform-origin: 0 0; }
+.p-eye { font: 500 14px/1 var(--font-body); letter-spacing: .36em; text-transform: uppercase; }
+.p-row { display: flex; align-items: center; gap: 22px; margin-top: 16px; }
+#pName { margin: 0; font: 500 56px/1 var(--font-display); letter-spacing: .005em; white-space: nowrap; }
+.p-pill { display: inline-flex; align-items: center; gap: 9px; padding: 9px 17px; border-radius: 999px; border: 1px solid rgba(43, 33, 24, .32); font: 500 15px/1 var(--font-body); background: rgba(255, 255, 255, .72); white-space: nowrap; }
+.p-pill i { width: 10px; height: 10px; border-radius: 50%; background: #5f7d25; }
+.p-pill.na i { background: #a3a3a3; }
+.p-tags { display: flex; gap: 14px; margin-top: 20px; }
+.p-tag { display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px 12px 18px; border-radius: 999px; border: 1px solid rgba(43, 33, 24, .4); font: 500 17px/1 var(--font-body); background: rgba(255, 255, 255, .72); pointer-events: none; cursor: default; white-space: nowrap; }
+.p-tag svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#pbox { position: absolute; right: var(--m); top: var(--pt); width: 540px; box-sizing: border-box; padding: 20px 30px 22px; transform: scale(var(--ps)); transform-origin: 100% 0; pointer-events: auto; border-radius: 22px;
+  background: rgba(255, 253, 249, .95); border: 1px solid rgba(43, 33, 24, .12); box-shadow: 0 24px 60px rgba(60, 40, 20, .16); }
+#pbName { margin: 0; font: 500 26px/1.1 var(--font-display); }
+#pbPrice { margin: 6px 0 0; font: 500 46px/1 var(--font-display); font-variant-numeric: lining-nums; }
+#pbPpm { margin: 8px 0 0; font: 400 17px/1 var(--font-body); }
+.pb-stats { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; padding: 12px 0; border-top: 1px solid rgba(43, 33, 24, .14); border-bottom: 1px solid rgba(43, 33, 24, .14); }
+.pb-stats > div { display: flex; flex-direction: column; align-items: center; gap: 8px; font: 400 17px/1 var(--font-body); }
+.pb-stats > div + div { border-left: 1px solid rgba(43, 33, 24, .14); }
+.pb-stats svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.pb-stats b { font: 500 31px/1 var(--font-display); }
+#pbRows { list-style: none; margin: 0; padding: 0; }
+#pbRows li { display: flex; align-items: center; gap: 14px; height: 33px; border-bottom: 1px solid rgba(43, 33, 24, .12); font: 400 15.5px/1 var(--font-body); }
+#pbRows li svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#pbRows li span { flex: 1; }
+#pbRows li b { font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+#pbRows li b i { width: 10px; height: 10px; border-radius: 50%; background: #5f7d25; }
+#pbRows li b i.na { background: #a3a3a3; }
+#pbTour { position: relative; display: block; width: 100%; aspect-ratio: 16 / 5.3; margin-top: 14px; padding: 0; border-radius: 14px; overflow: hidden; border: 0; cursor: pointer; background: #3a2d22; color: #fff; }
+#pbTour img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+#pbTour:hover img { transform: scale(1.04); }
+#pbTour::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(40, 24, 10, .72)); pointer-events: none; }
+#pbTour .lbl { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 14px; font: 500 24px/1 var(--font-display); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+#pbTour .lbl svg.pl { width: 38px; height: 38px; }
+#pbTour .pl circle { fill: rgba(255, 255, 255, .18); stroke: #fff; stroke-width: 1.5; }
+#pbTour .pl path { fill: #fff; }
+#pbTour:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+
+/* virtual tour bar */
+#tbar { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom, 0px)); z-index: 4; display: flex; align-items: center; gap: 14px; padding: 13px 28px 13px 22px; border-radius: 26px; width: max-content;
+  transform: translateX(-50%) translateY(18px) scale(var(--ps)); transform-origin: 50% 100%; opacity: 0; pointer-events: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
+  background: linear-gradient(180deg, rgba(168, 134, 108, .62), rgba(116, 88, 66, .68)); border: 1px solid rgba(255, 255, 255, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 14px 40px rgba(40, 24, 10, .34);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); color: #fff6e8; font-family: var(--font-body); }
+#tbar.on { opacity: 1; transform: translateX(-50%) scale(var(--ps)); pointer-events: auto; }
+.tb { flex: none; width: 176px; padding: 0; background: none; border: 0; cursor: pointer; color: inherit; text-align: center; }
+.tb .im { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255, 255, 255, .25); transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+.tb .im img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tb:hover .im { border-color: rgba(255, 255, 255, .7); }
+.tb.on .im { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .42); }
+.tb span { display: block; margin-top: 7px; font: 500 15px/1 var(--font-body); opacity: .92; }
+.tb.on span { opacity: 1; }
+.tb:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 14px; }
+.tb-sep { align-self: stretch; width: 1px; margin: 4px 8px; background: rgba(255, 255, 255, .42); }
+.tb-info { flex: none; width: 128px; text-align: center; display: flex; flex-direction: column; gap: 8px; }
+.tb-info em { font: 400 18px/1 var(--font-body); font-style: normal; }
+.tb-info b { font: 500 38px/1 var(--font-display); font-variant-numeric: lining-nums; }
+
+/* rooftop corner view: heading, labels with leader lines, the two buttons */
+#rscr { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .55s ease; font-family: var(--font-body); }
+#rscr.on { opacity: 1; }
+#rscr:not(.on) * { pointer-events: none !important; }
+#rsvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#rsvg line { stroke: #fff; stroke-width: 1.6; opacity: .95; }
+#rsvg circle { fill: #fff; stroke: rgba(20, 40, 20, .45); stroke-width: 1; }
+.rl { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 12px; padding: 12px 26px 12px 18px; border-radius: 999px; font: 500 20px/1 var(--font-body); color: #f6efe0; white-space: nowrap; border: 1px solid rgba(255, 255, 255, .35);
+  background: linear-gradient(180deg, rgba(90, 107, 42, .96), rgba(62, 76, 26, .96)); box-shadow: 0 8px 24px rgba(10, 30, 20, .32); transform-origin: 50% 50%; cursor: default; pointer-events: none; transition: filter .2s ease; }
+button.rl { cursor: pointer; pointer-events: auto; font-family: var(--font-body); }
+button.rl:hover { filter: brightness(1.22); }
+.rl svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#rbtns { position: absolute; left: 50%; bottom: max(30px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) scale(var(--ps)); transform-origin: 50% 100%; display: flex; align-items: center; gap: 24px; white-space: nowrap; }
+.rb { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: 14px; padding: 18px 38px 18px 30px; border-radius: 999px; font: 500 20px/1 var(--font-body); color: #f6efe0; border: 1px solid rgba(255, 255, 255, .3);
+  background: linear-gradient(180deg, rgba(90, 107, 42, .97), rgba(62, 76, 26, .97)); box-shadow: 0 10px 28px rgba(10, 30, 20, .34); transition: filter .2s ease; }
+.rb:hover { filter: brightness(1.2); }
+.rb svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.rb-sep { width: 1px; height: 46px; background: rgba(255, 255, 255, .6); }
+.rb:focus-visible, button.rl:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* pop-ups: an area of the rooftop, and the request form */
+.ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; background: rgba(14, 18, 12, .5); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.ov.on { opacity: 1; pointer-events: auto; }
+.ov .card { position: relative; flex: none; transform: translateY(16px) scale(calc(.985 * var(--mk, 1))); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.ov.on .card { transform: scale(var(--mk, 1)); }
+.ov .x { position: absolute; top: 16px; right: 16px; z-index: 2; width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255, 255, 255, .88); color: #2b2418; display: flex; align-items: center; justify-content: center; }
+.ov .x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.ov .x:hover { background: #fff; }
+#apop .card { width: min(980px, 92vw); border-radius: 20px; overflow: hidden; background: #f6f0e4; box-shadow: 0 30px 80px rgba(0, 0, 0, .4); }
+#apop img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+#apop h3 { margin: 0; padding: 18px 28px 22px; font: 500 32px/1 var(--font-display); color: #2b2418; }
+#modal .card { display: grid; grid-template-columns: 37% minmax(0, 1fr); width: 1100px; border-radius: 22px; overflow: hidden; background: #f8f2e6; color: #2b2418; box-shadow: 0 30px 90px rgba(0, 0, 0, .4); font-family: var(--font-body); }
+.m-img { position: relative; min-height: 520px; background: #6b86a8; }
+.m-img img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
+.m-img img.lg { position: absolute; left: 50%; top: 11%; width: 64%; transform: translateX(-50%); filter: drop-shadow(0 2px 12px rgba(0, 20, 50, .35)); }
+.m-body { padding: 34px 46px 26px 42px; }
+.m-eye { font: 500 14px/1 var(--font-body); letter-spacing: .36em; text-transform: uppercase; }
+.m-body h2 { margin: 12px 0 6px; font: 500 58px/1 var(--font-display); }
+.m-sub { margin: 0 0 20px; font: 400 25px/1.2 var(--font-display); }
+.m-opts { display: grid; gap: 10px; }
+.m-opt { display: flex; align-items: center; gap: 22px; width: 100%; padding: 14px 24px; border-radius: 12px; cursor: pointer; text-align: left; color: inherit; background: rgba(255, 255, 255, .45); border: 1px solid rgba(43, 36, 24, .22); transition: background .2s ease, border-color .2s ease; font-family: var(--font-body); }
+.m-opt:hover { background: rgba(255, 255, 255, .8); }
+.m-opt[aria-pressed="true"] { background: #e9e5cb; border-color: rgba(70, 84, 31, .55); }
+.m-opt svg.ic { width: 46px; height: 46px; flex: none; fill: none; stroke: #46541f; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.m-opt div { flex: 1; } .m-opt b { display: block; font: 500 24px/1.1 var(--font-display); } .m-opt small { display: block; margin-top: 4px; font: 400 15px/1.2 var(--font-body); }
+.m-opt .ck { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 1.5px solid rgba(43, 36, 24, .55); display: flex; align-items: center; justify-content: center; }
+.m-opt .ck svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.m-opt[aria-pressed="true"] .ck { background: #46541f; border-color: #46541f; }
+.m-opt[aria-pressed="true"] .ck svg { opacity: 1; }
+.m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-top: 20px; }
+.m-grid label, .m-lbl { display: block; font: 500 17px/1 var(--font-body); }
+.m-grid .full { grid-column: 1 / -1; }
+.m-grid input { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 14px 18px; border-radius: 10px; border: 1px solid rgba(43, 36, 24, .28); background: rgba(255, 255, 255, .55); font: 400 17px/1.2 var(--font-body); color: #2b2418; }
+.m-grid input::placeholder { color: rgba(43, 36, 24, .5); }
+.m-grid input:focus { outline: 2px solid rgba(70, 84, 31, .6); outline-offset: 1px; background: #fff; }
+.m-radios { display: flex; gap: 30px; margin-top: 12px; }
+.m-radios label { display: inline-flex; align-items: center; gap: 10px; font: 400 18px/1 var(--font-body); cursor: pointer; }
+.m-radios input { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 0; border-radius: 50%; border: 1.5px solid rgba(43, 36, 24, .6); background: transparent; cursor: pointer; display: grid; place-content: center; }
+.m-radios input::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #46541f; transform: scale(0); transition: transform .15s ease; }
+.m-radios input:checked::before { transform: scale(1); }
+.m-radios input:checked { border-color: #46541f; }
+.m-submit { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; margin-top: 20px; padding: 16px 20px; border-radius: 12px; border: 0; cursor: pointer; font: 500 26px/1 var(--font-display); color: #f6efe0; background: linear-gradient(180deg, #55672a, #46541f); transition: filter .2s ease; }
+.m-submit:hover { filter: brightness(1.15); }
+.m-submit svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m-foot { margin: 12px 0 0; text-align: center; font: 400 14px/1.2 var(--font-body); }
+@media (max-width: 760px) { #modal .card { grid-template-columns: 1fr; width: min(1100px, 96vw); max-height: 94vh; overflow: auto; transform-origin: 50% 50%; } .m-img { display: none; } .m-body { padding: 24px 20px 20px; } .m-body h2 { font-size: 42px; } .m-grid { grid-template-columns: 1fr; } .m-radios { gap: 18px; flex-wrap: wrap; } }
+
+#pName, #pbName, #pbPrice, .pb-stats b, .tb-info b { font-variant-numeric: lining-nums; }
+@media (max-aspect-ratio: 1/1) {
+  #stage { --pt: 150px; }
+  #pTitle { transform: scale(.62); }
+  #pbox { left: 14px; right: 14px; top: auto; bottom: 14px; width: auto; transform: none; padding: 16px 18px; }
+  #pbRows { display: none; } #pbPrice { font-size: 36px; } .pb-stats { margin-top: 12px; padding: 10px 0; } #pbTour { aspect-ratio: 16 / 5; }
+  #stage[data-scr="plan"] #back { right: auto; left: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); }
+  #tbar { left: 10px; right: 10px; width: auto; max-width: none; overflow-x: auto; transform: translateY(18px); transform-origin: 50% 100%; }
+  #tbar.on { transform: none; }
+  }
+</style>
+
+<div id="stage" aria-label="Interactive tower elevation">
+  <canvas id="sideL" class="side" aria-hidden="true"></canvas><canvas id="sideR" class="side" aria-hidden="true"></canvas>
+  <img id="tower" src="building.webp" alt="Elevation of the tower with balconies facing the sea" draggable="false">
+  <div id="xray" aria-hidden="true"></div>
+  <svg id="availSvg" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="Availability of the units on each floor"></svg>
+  <video id="v1" class="vid" src="stage1.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v2" class="vid" src="stage2.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v6" class="vid" src="stage7.mp4" muted playsinline preload="metadata" aria-hidden="true"></video>
+  <video id="v8" class="vid" src="stage14.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v5" class="vid" src="stage12.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v7" class="vid" src="stage20_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <img id="planMain" class="plan" src="plan_main.webp" alt="Main floor of the rooftop amenities, seen from above" draggable="false">
+  <img id="planTop" class="plan" src="plan_top.webp" alt="Top floor of the rooftop amenities, seen from above" draggable="false">
+  <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
+  <div id="shade" aria-hidden="true"></div>
+  <div id="ui">
+    <img id="brand" src="logo_prive.png" alt="Privé Real Estate" draggable="false">
+    <button id="fToggle" type="button" aria-expanded="false">Filters</button>
+    <aside id="filters" class="panel" aria-label="Filters">
+      <img id="logo" src="logo_selvatica.png" alt="Selvática Residences" draggable="false">
+      <div class="f-g"><h4>Availability</h4><div class="f-chips" data-g="status">
+        <button type="button" class="f-chip" data-v="available" aria-pressed="false">Available <i></i></button><button type="button" class="f-chip" data-v="reserved" aria-pressed="false">Reserved <i></i></button><button type="button" class="f-chip" data-v="sold" aria-pressed="false">Sold <i></i></button></div></div>
+      <div class="f-g"><h4>Price From (USD)</h4><div class="f-chips" data-g="price">
+        <button type="button" class="f-chip" data-v="350" aria-pressed="false">$350,000</button><button type="button" class="f-chip" data-v="500" aria-pressed="false">$500,000</button><button type="button" class="f-chip" data-v="750" aria-pressed="false">$750,000+</button></div></div>
+      <div class="f-g"><h4>Bedrooms</h4><div class="f-chips" data-g="beds">
+        <button type="button" class="f-chip" data-v="1" aria-pressed="false">1</button><button type="button" class="f-chip" data-v="2" aria-pressed="false">2</button><button type="button" class="f-chip" data-v="3" aria-pressed="false">3</button><button type="button" class="f-chip" data-v="4" aria-pressed="false">4</button></div></div>
+      <div class="f-g"><h4>Apartment Layout (Total Area)</h4><div class="f-chips" data-g="area">
+        <button type="button" class="f-chip" data-v="80" aria-pressed="false">80 m&sup2;</button><button type="button" class="f-chip" data-v="100" aria-pressed="false">100 m&sup2;</button><button type="button" class="f-chip" data-v="120" aria-pressed="false">120 m&sup2;</button><button type="button" class="f-chip" data-v="140" aria-pressed="false">140 m&sup2;</button><button type="button" class="f-chip" data-v="160" aria-pressed="false">160 m&sup2;</button></div></div>
+      <div class="f-g"><h4>Floor Selector</h4><div class="f-floor">
+        <button type="button" class="f-arrow" id="fPrev" aria-label="Lower level"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5"/></svg></button>
+        <div class="f-sel"><select id="fLevel" aria-label="Level"></select><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></div>
+        <button type="button" class="f-arrow" id="fNext" aria-label="Higher level"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5"/></svg></button></div></div>
+      <div class="f-g"><h4>Orientation</h4><div class="f-chips" data-g="view">
+        <button type="button" class="f-chip ic" data-v="sea" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 13q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 18q2-2 4 0t4 0t4 0t4 0t4 0"/></svg>Sea View</button><button type="button" class="f-chip ic" data-v="city" aria-pressed="false"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/></svg>City View</button></div></div>
+      <button id="matchBtn" type="button" aria-pressed="false" title="Show these residences on the building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3.5 3.5l17 17"/></svg><span id="matchN">Matching Residences</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      <button id="resetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>Reset Filters</button>
+    </aside>
+    <aside id="card" class="panel" aria-live="polite">
+      <div class="c-top"><h2><span id="cPre">Level </span><b id="cNum" style="font-weight:inherit">&ndash;&ndash;</b></h2><span id="cAvail"></span></div>
+      <p id="cNote" hidden></p>
+      <div id="cBody">
+        <div class="c-mapwrap">
+          <div class="c-mapgrid">
+            <div class="c-side l"><div class="in"><span>City View</span><svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/><path d="M21.5 18h1.5"/></svg></div></div>
+            <div class="c-map empty" id="cMap"></div>
+            <div class="c-side r"><div class="n"><span>N</span><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true" style="stroke-width:1.2"><path d="M6 1L10.5 12 6 9.6 1.5 12Z" fill="rgba(244,234,214,.9)"/></svg></div><div class="in"><span>Sea View</span><svg width="12.6" height="39.2" viewBox="0 0 18 56" aria-hidden="true"><path d="M5 2q-4 5 0 10t0 10t0 10t0 10t0 10"/><path d="M13 2q-4 5 0 10t0 10t0 10t0 10t0 10"/></svg></div></div>
+          </div>
+          <div class="c-legend"><span><i class="sw"></i>Available</span><span><i class="sw rs"></i>Reserved</span><span><i class="sw sd"></i>Sold</span></div>
+        </div>
+        <table id="uTable"><colgroup><col style="width:11%"><col style="width:8%"><col style="width:15%"><col style="width:15%"><col style="width:16%"><col style="width:16%"><col style="width:19%"></colgroup>
+          <thead><tr><th>Unit</th><th>Beds</th><th>Interior</th><th>Exterior</th><th>Total Area</th><th>Price (USD)</th><th>Status</th></tr></thead><tbody id="uRows"></tbody></table>
+        <div id="res">
+          <div><h3 id="rName">Residence</h3><p id="rPrice"></p><p id="rPpm"></p><ul id="rRows"></ul></div>
+          <button id="exBtn" type="button"><img src="residence.webp" alt="" draggable="false"><span class="lbl"><svg class="play" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M10.5 8.5v9l7.5-4.5Z"/></svg><span id="exLbl">Explore Residence</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></button>
+        </div>
+      </div>
+    </aside>
+    <div id="viewsw" role="group" aria-label="Building view"><button type="button" aria-pressed="true">Front</button><button type="button" aria-pressed="false">Left</button><button type="button" aria-pressed="false">Rear</button><button type="button" aria-pressed="false">Right</button></div>
+  </div>
+  <button id="req" type="button">Request Information</button>
+  <div id="pscr" aria-live="polite">
+    <div id="pTitle">
+      <div class="p-eye">Selv&aacute;tica Residences</div>
+      <div class="p-row"><h1 id="pName">Residence</h1><span class="p-pill" id="pAvail"><i></i><b style="font-weight:500">Available</b></span></div>
+      <div class="p-tags"><span class="p-tag"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><b style="font-weight:500" id="pLevel">Level</b></span><span class="p-tag" id="pViewTag"><span id="pViewIc"></span><b style="font-weight:500" id="pView">Sea View</b></span></div>
+    </div>
+    <aside id="pbox" aria-label="Residence details">
+      <h3 id="pbName">Residence</h3><p id="pbPrice"></p><p id="pbPpm"></p>
+      <div class="pb-stats"><div id="pbBeds"></div><div id="pbArea"></div></div>
+      <ul id="pbRows"></ul>
+      <button id="pbTour" type="button"><img id="pbImg" src="residence.webp" alt="" draggable="false"><span class="lbl"><svg class="pl" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17.5"/><path d="M15 12v14l11-7Z"/></svg>Enter Virtual Tour<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M3 12h17M14 6l6 6-6 6"/></svg></span></button>
+    </aside>
+  </div>
+  <div id="tbar" aria-label="Virtual tour"></div>
+  <div id="rscr">
+    <svg id="rsvg" aria-hidden="true"></svg>
+    <div id="rlabs"></div>
+    <div id="rbtns"><button class="rb" id="rbMain" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>Explore Main Level</button><i class="rb-sep"></i><button class="rb" id="rbTop" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>Explore Upper Level</button></div>
+  </div>
+  <div id="glass"></div>
+  <button id="back" type="button" aria-label="Back to the building">← Back</button>
+  <button id="cta" type="button">Show top view</button>
+  <div id="floorsw" data-p="main" role="tablist" aria-label="Level">
+    <i class="thumb"></i>
+    <button type="button" role="tab" data-p="main" aria-selected="true">Main floor</button>
+    <button type="button" role="tab" data-p="top" aria-selected="false">Top floor</button>
+  </div>
+  <div id="tip" aria-hidden="true"><span class="n"></span><span class="t"></span></div>
+  <div id="spotGlow" aria-hidden="true"></div>
+  <div id="scrollCue" aria-hidden="true"><span>Scroll</span><i></i></div>
+  <div id="spotTip" aria-hidden="true"><span class="t">Click to explore</span></div>
+</div>
+
+<div id="apop" class="ov" aria-hidden="true" role="dialog" aria-label="Rooftop area"><div class="card"><button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><img id="apImg" src="area_pool.webp" alt="" draggable="false"><h3 id="apTitle"></h3></div></div>
+<div id="modal" class="ov" aria-hidden="true" role="dialog" aria-label="Request information">
+  <div class="card">
+    <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="m-img"><img class="bg" src="modal_bld.webp" alt="" draggable="false"><img class="lg" src="logo_selvatica.png" alt="Selv&aacute;tica Residences" draggable="false"></div>
+    <form class="m-body" id="mForm" novalidate>
+      <div class="m-eye">Selv&aacute;tica Residences</div>
+      <h2>Let&rsquo;s Connect</h2>
+      <p class="m-sub">Discover more about your future residence.</p>
+      <div class="m-opts" id="mOpts">
+        <button type="button" class="m-opt" aria-pressed="true"><svg class="ic" viewBox="0 0 48 48"><path d="M9 6h30a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H21l-9 8v-8H9a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z"/><path d="M14 14h20M14 20h20M14 26h12"/></svg><div><b>Request Information</b><small>Receive project details, pricing and availability.</small></div><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        <button type="button" class="m-opt" aria-pressed="false"><svg class="ic" viewBox="0 0 48 48"><rect x="4" y="12" width="29" height="24" rx="4"/><path d="M33 21l11-6v18l-11-6Z"/></svg><div><b>Virtual Consultation</b><small>Connect with a dedicated property advisor.</small></div><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        <button type="button" class="m-opt" aria-pressed="false"><svg class="ic" viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 19h36M15 4v9M33 4v9"/><path d="M15 27h4M22 27h4M29 27h4M15 34h4M22 34h4M29 34h4"/></svg><div><b>Private Viewing</b><small>Arrange a personalized visit.</small></div><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      </div>
+      <div class="m-grid">
+        <label>Full Name<input type="text" name="name" placeholder="Your full name" autocomplete="name"></label>
+        <label>Email<input type="email" name="email" placeholder="Email address" autocomplete="email"></label>
+        <label class="full">Telephone<input type="tel" name="tel" placeholder="+507" autocomplete="tel"></label>
+      </div>
+      <div class="m-lbl" style="margin-top:18px">Preferred Contact Method</div>
+      <div class="m-radios"><label><input type="radio" name="how" value="whatsapp" checked>WhatsApp</label><label><input type="radio" name="how" value="email">Email</label><label><input type="radio" name="how" value="phone">Phone</label></div>
+      <button class="m-submit" type="submit">Request Information<svg viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
+      <p class="m-foot">Your information will be used to respond to your request.</p>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Floor model, in source-image pixels (1672 x 941). Tune these numbers if the grid ever needs shifting.
+  var IMG_W = 1672, IMG_H = 941;
+  var TOP = 66, PITCH = 23.78, COUNT = 32;       // slab line of the top floor, floor height, number of floors
+  var X0 = 737, X1 = 993;                         // tower width at the balcony slabs
+  var PODIUM_FROM = 27, PODIUM_X0 = 763;          // the lowest floors start right of the concrete block
+  var PAD = 7, FEATHER = 11;                      // glow spill beyond the floor, and fade length (image pixels)
+  var ROOF = { y0: 27, y1: TOP, leftY: 45, split: 843 };  // stepped silhouette of the rooftop amenities
+
+  var bands = [], k;
+  for (k = 0; k < COUNT; k++) {
+    bands.push({ kind: "floor", n: COUNT - k, x0: k >= PODIUM_FROM ? PODIUM_X0 : X0, x1: X1, y0: TOP + k * PITCH, y1: TOP + (k + 1) * PITCH });
+  }
+  var roof = { kind: "roof", n: "Roof", x0: X0, x1: X1, y0: ROOF.y0, y1: ROOF.y1 };
+
+  function find(ix, iy) {
+    if (iy < ROOF.y0 || iy >= TOP + COUNT * PITCH) return null;
+    if (iy < TOP) {
+      if (ix >= ROOF.split && ix <= X1) return roof;
+      if (ix >= X0 && ix < ROOF.split && iy >= ROOF.leftY) return roof;
+      return null;
+    }
+    if (ix < X0 || ix > X1) return null;
+    var b = bands[Math.floor((iy - TOP) / PITCH)];
+    return b && ix >= b.x0 ? b : null;
+  }
+
+  var stage = document.getElementById("stage"), tower = document.getElementById("tower");
+  var availSvg = document.getElementById("availSvg");
+  var v8 = document.getElementById("v8"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
+  var v1 = document.getElementById("v1"), v2 = document.getElementById("v2"), sideL = document.getElementById("sideL"), sideR = document.getElementById("sideR");
+  var glass = document.getElementById("glass");
+  var WALKS = { 30: /*WALKDATA*/null, 20: /*WALKDATA20*/null }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
+  var WSETS = {};                                 // per level: the forward videos (V) and the same files played backwards (R)
+  [30, 20].forEach(function (lv) {
+    var set = WSETS[lv] = { V: [], R: [] }, wk = WALKS[lv]; if (!wk) return;
+    ["F", "R"].forEach(function (kind) {
+      wk.segs.forEach(function (sg, i) {          // stacked just above the flight clip of that unit; the files load only once someone opens the unit
+        var el = document.createElement("video"); el.className = "vid"; el.id = "w" + lv + kind + i; el.muted = true; el.preload = "none"; el.setAttribute("playsinline", ""); el.setAttribute("aria-hidden", "true");
+        el.setAttribute("data-src", kind === "F" ? sg.file : sg.rfile); el.setAttribute("data-key", kind + i);
+        var list = kind === "F" ? set.V : set.R, after = list.length ? list[list.length - 1] : (kind === "F" ? (lv === 20 ? v7 : v5) : set.V[set.V.length - 1]); after.parentNode.insertBefore(el, after.nextSibling); list.push(el);
+      });
+    });
+  });
+  var WV = WSETS[30].V, WR = WSETS[30].R;
+  var WA = WSETS[30].V.concat(WSETS[30].R, WSETS[20].V, WSETS[20].R);
+  var S = 1, OX = 0, OY = 0, current = null, lastX = 0, lastY = 0, raf = 0, lastBuzz = 0;
+
+  function layout() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    setScale(P);
+    if (current) place(current, true);
+    drawGrid(); dirty = true; if (typeof placeRoof === "function") placeRoof();
+  }
+
+  // At rest the whole tower is in view (full height). As the scroll starts, the picture eases to fill the window width,
+  // so a wide window never shows empty strips while the video plays.
+  var lastFade = "none";
+  function setScale(p) {
+    var w = stage.clientWidth, h = stage.clientHeight, fit = h / IMG_H, cover = Math.max(w / IMG_W, h / IMG_H);
+    var k = Math.max(0, Math.min(1, p / 0.25)); k = k * k * (3 - 2 * k);
+    S = fit + (cover - fit) * k;
+    OX = (w - IMG_W * S) / 2;
+    OY = -(IMG_H * S - h) * 0.5 * k;
+    var F = OX > 2 ? Math.min(90, OX * 0.9) : 0;     // the picture's edges fade softly into the blurred sky/sea beside it
+    var fade = F ? "linear-gradient(to right, transparent 0, #000 " + F + "px, #000 calc(100% - " + F + "px), transparent 100%)" : "none";
+    lastFade = fade; [tower, v1, v2].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
+    tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
+    tower.style.left = OX + "px"; tower.style.top = OY + "px";
+    [v1, v2, v3, v5, v6, v7, v8, planMain, planTop, areasSvg, availSvg].concat(WA).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+  }
+
+  function place(b, instant) {
+    // The box is a little bigger than the floor so the light spills past the slab lines and fades out.
+    var P = PAD * S, x = OX + b.x0 * S - P, y = OY + b.y0 * S - P, w = (b.x1 - b.x0) * S + 2 * P, h = (b.y1 - b.y0) * S + 2 * P;
+    if (instant) { glass.style.transition = "none"; }
+    glass.style.transform = "translate(" + x + "px," + y + "px)";
+    glass.style.width = w + "px"; glass.style.height = h + "px";
+    var poly = [[0, 0], [w, 0], [w, h], [0, h]];
+    if (b.kind === "roof") {
+      var sx = (ROOF.split - b.x0) * S, ly = (ROOF.leftY - b.y0) * S;
+      poly = [[0, ly], [sx, ly], [sx, 0], [w, 0], [w, h], [0, h]];
+    }
+    var m = "url(" + softMask(poly, w, h, FEATHER * S) + ")";
+    glass.style.webkitMaskImage = m; glass.style.maskImage = m;
+    if (instant) { void glass.offsetWidth; glass.style.transition = ""; }
+  }
+
+  // Builds an alpha mask that is 0 at the shape's edge and eases up to 1 over `f` pixels inward, so no edge is ever visible.
+  var maskCache = {};
+  function softMask(poly, w, h, f) {
+    var key = poly.map(function (p) { return Math.round(p[0]) + "," + Math.round(p[1]); }).join(";") + "|" + Math.round(w) + "x" + Math.round(h) + "|" + Math.round(f);
+    if (maskCache[key]) return maskCache[key];
+    var cw = Math.max(2, Math.round(w)), ch = Math.max(2, Math.round(h)), c = document.createElement("canvas");
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext("2d"), img = ctx.createImageData(cw, ch), n = poly.length, i, j, e;
+    for (j = 0; j < ch; j++) for (i = 0; i < cw; i++) {
+      var px = (i + .5) * w / cw, py = (j + .5) * h / ch, inside = false, d = 1e9;
+      for (e = 0; e < n; e++) {
+        var a = poly[e], b2 = poly[(e + 1) % n], dx = b2[0] - a[0], dy = b2[1] - a[1];
+        if ((a[1] > py) !== (b2[1] > py) && px < a[0] + (py - a[1]) / dy * dx) inside = !inside;
+        var t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy)));
+        var ex = a[0] + t * dx - px, ey = a[1] + t * dy - py, dd = Math.sqrt(ex * ex + ey * ey);
+        if (dd < d) d = dd;
+      }
+      var u = inside ? Math.min(1, d / f) : 0, al = u * u * (3 - 2 * u), o = (j * cw + i) * 4;
+      img.data[o] = img.data[o + 1] = img.data[o + 2] = 255; img.data[o + 3] = Math.round(al * 255);
+    }
+    ctx.putImageData(img, 0, 0);
+    return (maskCache[key] = c.toDataURL("image/png"));
+  }
+
+  function buzz() { // vibration only exists on some phones (Android Chrome); desktop and iOS ignore it
+    var now = Date.now();
+    if (now - lastBuzz < 40) return; lastBuzz = now;
+    try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+  }
+
+  // ---- The level card (right) and the filters (left) ----
+  var FLOOR_LEVEL = 30, FLOOR_UNIT = 8, FLOOR2_LEVEL = 20, FLOOR2_UNIT = 5;            // the two units that have a walkthrough: only on these does Explore Residence work for now
+  var ROOF_LEVEL = 33, PLAN_FROM = 6, PLAN_TO = 32, UNIT_COUNT = 9;   // the plan below is shared by levels 6 to 32
+  var PLAN = {"vb":[230,82,1020,741],"units":{"1":{"d":"M1182 450 L1200 450 L1217 457 L1229 468 L1237 484 L1237 529 L1224 547 L1224 712 L1238 737 L1237 783 L1223 803 L1204 811 L1068 811 L1059 805 L1059 468 L1062 465 L1153 465 Z","c":[1144,644]},"2":{"d":"M847 629 L1056 629 L1059 632 L1059 797 L1056 800 L1052 797 L848 797 L844 793 L844 632 Z","c":[954,710]},"3":{"d":"M637 629 L841 629 L844 632 L844 793 L840 797 L638 797 L634 793 L634 632 Z","c":[740,710]},"4":{"d":"M722 455 L785 455 L802 465 L1002 465 L1005 468 L1005 593 L1002 596 L721 596 L718 593 L718 459 Z","c":[866,531]},"5":{"d":"M432 629 L631 629 L634 632 L633 794 L630 797 L432 797 L429 794 L429 632 Z","c":[531,710]},"6":{"d":"M259 591 L403 591 L406 594 L406 629 L425 629 L428 632 L428 793 L424 797 L392 797 L382 808 L374 811 L281 811 L261 804 L249 792 L242 773 L242 680 L247 666 L256 655 L256 594 Z","c":[341,710]},"7":{"d":"M272 258 L403 258 L406 261 L406 587 L403 590 L259 590 L256 587 L256 262 Z","c":[340,422]},"8":{"d":"M286 94 L541 94 L559 100 L570 111 L576 126 L576 248 L566 258 L259 258 L256 255 L256 226 L247 218 L242 206 L242 132 L248 117 L261 103 Z","c":[410,174]},"9":{"d":"M446 258 L558 258 L561 261 L561 474 L558 477 L446 477 L443 474 L443 261 Z","c":[503,368]}}};   // unit outlines traced from the floor plan, in plan pixels
+  var UD = null, ULV = {}, ALLU = [];              // units.json (placeholder unit data), the units by level, and all of them in one list
+  var cNum = document.getElementById("cNum"), cPre = document.getElementById("cPre"), cAvail = document.getElementById("cAvail"), cNote = document.getElementById("cNote"), cBody = document.getElementById("cBody");
+  var cMap = document.getElementById("cMap"), uRows = document.getElementById("uRows"), rName = document.getElementById("rName"), rPrice = document.getElementById("rPrice"), rPpm = document.getElementById("rPpm"), rRows = document.getElementById("rRows");
+  var exBtn = document.getElementById("exBtn"), exLbl = document.getElementById("exLbl"), fLevel = document.getElementById("fLevel"), matchN = document.getElementById("matchN");
+  var shownBand = null, planSvg = null, planPop = function () {}, selUnit = 0, selLevel = 0, pinBand = null;
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function canExplore(n, id) { return (n === FLOOR_LEVEL && id === FLOOR_UNIT) || (n === FLOOR2_LEVEL && id === FLOOR2_UNIT); }
+
+  function buildPlan() {                           // one SVG for the whole plan; the status, filters and selection only toggle classes on each unit
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", PLAN.vb.join(" ")); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Floor plan");
+    var defs = '<defs><pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<rect width="22" height="22" fill="rgba(110,118,130,.30)"/><rect width="5" height="22" fill="rgba(244,234,214,.34)"/></pattern></defs>';
+    var g = Object.keys(PLAN.units).sort(function (a, b) { return a - b; }).map(function (id) {
+      var u = PLAN.units[id];
+      return '<g class="u" id="u-' + id + '" data-u="' + id + '"><path d="' + u.d + '"/><text x="' + u.c[0] + '" y="' + u.c[1] + '">' + id + '</text><title>Unit ' + id + '</title></g>';
+    }).join("");
+    svg.innerHTML = defs + g + '<g style="pointer-events:none"><use id="popUse" href="#u-1"/></g>'; cMap.insertBefore(svg, cMap.firstChild); planSvg = svg;
+    var pop = svg.querySelector("#popUse"), popId = 0, XL = "http://www.w3.org/1999/xlink";
+    function popTo(id) {                                      // lift a copy of the hovered unit on top of its neighbours
+      if (id === popId) return;
+      popId = id; pop.classList.remove("on");
+      if (!id) return;
+      pop.setAttribute("href", "#u-" + id); pop.setAttributeNS(XL, "href", "#u-" + id);
+      void pop.getBoundingClientRect(); requestAnimationFrame(function () { if (popId === id) pop.classList.add("on"); });
+    }
+    planPop = popTo;
+    function unitOf(e) { var g = e.target && e.target.closest ? e.target.closest(".u") : null; return g && !cMap.classList.contains("empty") ? g : null; }
+    svg.addEventListener("pointerover", function (e) { var g = unitOf(e); popTo(g ? +g.getAttribute("data-u") : 0); });
+    svg.addEventListener("pointerout", function (e) { if (!e.relatedTarget || !svg.contains(e.relatedTarget)) popTo(0); });
+    svg.addEventListener("click", function (e) { var g = unitOf(e); if (g) selectUnit(+g.getAttribute("data-u")); });
+  }
+
+  function levelInfo(b) {
+    var n = b.kind === "roof" ? ROOF_LEVEL : b.n;
+    if (b.kind === "roof") return { n: n, plan: false, title: "Rooftop Amenities", text: "Infinity pools, a sky lounge and gardens above the canopy.", foot: "Click the rooftop to explore" };
+    if (n < PLAN_FROM) return { n: n, plan: false, title: "Podium Level", text: "Planted terraces and shared spaces at the base of the tower.", foot: "Floor plan to follow" };
+    return { n: n, plan: true };
+  }
+
+  // The unit data: every unit of levels 6 to 32 (placeholder numbers from units.json)
+  function unitInfo(n, id) {
+    var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov); var total = t.interior + t.exterior, rate = UD.price.base + UD.price.perLevel * n, price = Math.round(total * rate / 1000) * 1000;
+    var st = (UD.sold[n] || []).indexOf(id) >= 0 ? "sold" : (UD.reserved[n] || []).indexOf(id) >= 0 ? "reserved" : "available";
+    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: t.interior, exterior: t.exterior, total: total, price: price, ppm: Math.round(price / total), yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
+  }
+  var FG = { status: {}, price: {}, beds: {}, area: {}, view: {} };       // the chosen options of each filter group; empty group = no restriction
+  var PRICE_BANDS = { 350: [350000, 500000], 500: [500000, 750000], 750: [750000, Infinity] };    // "Price from": each chip starts a band that runs to the next chip
+  var AREA_BANDS = { 80: [70, 90], 100: [90, 110], 120: [110, 130], 140: [130, 150], 160: [150, 170] };   // total area within about 10 m2 of the chip
+  function chipOk(g, v, u) {
+    if (g === "status") return u.status === v;
+    if (g === "price") return u.price >= PRICE_BANDS[v][0] && u.price < PRICE_BANDS[v][1];
+    if (g === "beds") return u.beds === +v;
+    if (g === "area") return u.total >= AREA_BANDS[v][0] && u.total < AREA_BANDS[v][1];
+    return u.view === v;
+  }
+  function groupOk(g, u) { var any = false, v; for (v in FG[g]) { any = true; if (chipOk(g, v, u)) return true; } return !any; }
+  function isMatch(u, skip) { for (var g in FG) if (g !== skip && !groupOk(g, u)) return false; return true; }
+  function anyFilter() { for (var g in FG) for (var v in FG[g]) return true; return false; }
+
+  var ICON = {
+    bed: '<svg viewBox="0 0 24 24"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>',
+    area: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 9.5h6v-6M14.5 20.5v-6h6"/></svg>',
+    sea: '<svg viewBox="0 0 24 24"><path d="M2 8q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 13q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 18q2-2 4 0t4 0t4 0t4 0t4 0"/></svg>',
+    city: '<svg viewBox="0 0 26 24"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><rect x="19.5" y="14" width="5" height="8.5"/></svg>',
+    yld: '<svg viewBox="0 0 24 24"><path d="M3 20h18M6 20v-6M11 20v-9M16 20v-12M21 20V5"/><path d="M4 9l5-4 4 3 7-5"/></svg>'
+  };
+
+  function defaultUnit(n) {                        // the unit shown first on a level: the one with a walkthrough, else the first matching available unit
+    var id, u;
+    if (n === FLOOR_LEVEL) return FLOOR_UNIT; if (n === FLOOR2_LEVEL) return FLOOR2_UNIT;
+    for (id = 1; id <= UNIT_COUNT; id++) { u = ULV[n][id]; if (u.status === "available" && isMatch(u)) return id; }
+    for (id = 1; id <= UNIT_COUNT; id++) if (ULV[n][id].status === "available") return id;
+    return 1;
+  }
+  function selectUnit(id) {
+    if (!UD || !shownBand) return;
+    var info = levelInfo(shownBand); if (!info.plan) return;
+    selUnit = id;
+    [].forEach.call(uRows.children, function (tr) { tr.classList.toggle("sel", +tr.getAttribute("data-u") === id); });
+    [].forEach.call(planSvg.querySelectorAll(".u"), function (g) { g.classList.toggle("sel", +g.getAttribute("data-u") === id); });
+    renderRes(info.n);
+  }
+  function renderRes(n) {
+    var u = ULV[n][selUnit], can = canExplore(n, selUnit);
+    rName.textContent = "Residence " + u.num; rPrice.textContent = "USD " + fmt(u.price); rPpm.textContent = "USD " + fmt(u.ppm) + " / m²";
+    rRows.innerHTML = "<li>" + ICON.bed + u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") + "</li><li>" + ICON.area + u.total + " m² Total Area</li><li>" + (u.view === "sea" ? ICON.sea + "Sea View" : ICON.city + "City View") + "</li><li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";
+    exLbl.textContent = "Explore Residence " + u.num; exBtn.classList.toggle("na", !can); exBtn.setAttribute("aria-disabled", can ? "false" : "true"); exBtn.title = can ? "" : "Walkthrough coming soon";
+  }
+
+  function renderCard(b) {
+    shownBand = b;
+    var info = levelInfo(b), plan = info.plan && !!UD;
+    cMap.classList.toggle("empty", !info.plan); cMap.closest(".c-mapwrap").classList.toggle("noplan", !info.plan);
+    cBody.hidden = !plan; cNote.hidden = plan || info.plan;
+    if (!info.plan) { cPre.textContent = info.title; cNum.textContent = ""; cAvail.textContent = ""; cNote.innerHTML = info.text + "<b>" + info.foot + "</b>"; }
+    else {
+      cPre.textContent = "Level "; cNum.textContent = info.n;
+      if (UD) {
+        var n = info.n, id, u, free = 0, hits = 0, h = "";
+        if (selLevel !== n) { selLevel = n; selUnit = defaultUnit(n); }
+        for (id = 1; id <= UNIT_COUNT; id++) {
+          u = ULV[n][id]; var m = isMatch(u); if (u.status === "available") free++; if (m) hits++;
+          h += '<tr class="' + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "") + '" data-u="' + id + '"><td>' + u.num + "</td><td>" + u.beds + "</td><td>" + u.interior + " m²</td><td>" + u.exterior + " m²</td><td>" + u.total + " m²</td><td>" + fmt(u.price) + '</td><td><span class="st">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span></td></tr>";
+          var g = planSvg.querySelector("#u-" + id);
+          g.setAttribute("class", "u " + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "")); g.querySelector("text").textContent = u.num;
+          g.querySelector("title").textContent = "Unit " + u.num + " · " + u.status.charAt(0).toUpperCase() + u.status.slice(1);
+        }
+        uRows.innerHTML = h; renderRes(n);
+        cAvail.textContent = free + " of " + UNIT_COUNT + " Available" + (anyFilter() ? "  ·  " + hits + " match" : "");
+      }
+    }
+    fLevel.value = info.plan ? String(info.n) : "";
+    cNum.classList.remove("tick"); void cNum.offsetWidth; cNum.classList.add("tick");
+    if (typeof wLoad === "function") { if (info.n === FLOOR_LEVEL) wLoad(30); else if (info.n === FLOOR2_LEVEL) wLoad(20); }   // the visitor is looking at the level with the walkthrough: start fetching it now
+  }
+
+  uRows.addEventListener("click", function (e) { var tr = e.target.closest("tr"); if (tr) selectUnit(+tr.getAttribute("data-u")); });
+  uRows.addEventListener("pointerover", function (e) { var tr = e.target.closest("tr"); planPop(tr ? +tr.getAttribute("data-u") : 0); });
+  uRows.addEventListener("pointerleave", function () { planPop(0); });
+  exBtn.addEventListener("click", function () {
+    if (!shownBand || exBtn.classList.contains("na")) return;
+    var n = levelInfo(shownBand).n; if (n === FLOOR2_LEVEL) goFloor20(); else if (n === FLOOR_LEVEL) goFloor();
+  });
+
+  // The filters: chips toggle options (any of the chosen ones inside a group, all groups together). A chip that would leave no residence is greyed out.
+  var chipEls = [].slice.call(document.querySelectorAll("#filters .f-chip"));
+  function updateFilters() {
+    if (!UD) return;
+    var cnt = 0, i;
+    for (i = 0; i < ALLU.length; i++) if (isMatch(ALLU[i])) cnt++;
+    matchN.textContent = cnt + " Matching Residence" + (cnt === 1 ? "" : "s");
+    chipEls.forEach(function (ch) {
+      var g = ch.parentNode.getAttribute("data-g"), v = ch.getAttribute("data-v"), on = !!FG[g][v], ok = on;
+      for (i = 0; i < ALLU.length && !ok; i++) if (isMatch(ALLU[i], g) && chipOk(g, v, ALLU[i])) ok = true;
+      ch.setAttribute("aria-pressed", on ? "true" : "false"); ch.disabled = !ok;
+    });
+    if (shownBand) renderCard(shownBand);
+    refreshOverlay();
+  }
+  chipEls.forEach(function (ch) {
+    ch.addEventListener("click", function () {
+      var g = ch.parentNode.getAttribute("data-g"), v = ch.getAttribute("data-v");
+      if (FG[g][v]) delete FG[g][v]; else FG[g][v] = true;
+      updateFilters();
+    });
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () { for (var g in FG) FG[g] = {}; updateFilters(); });
+  (function buildLevels() { var h = '<option value="">Level –</option>', n; for (n = PLAN_TO; n >= PLAN_FROM; n--) h += '<option value="' + n + '">Level ' + n + "</option>"; fLevel.innerHTML = h; })();
+  function goLevel(n) { if (n < PLAN_FROM || n > PLAN_TO) return; pinBand = bands[COUNT - n]; setBand(pinBand); }   // the glass band and the card jump to that level, and stay there until the pointer is over the tower again
+  fLevel.addEventListener("change", function () { var n = +fLevel.value; if (n) goLevel(n); });
+  document.getElementById("fPrev").addEventListener("click", function () { var n = shownBand ? levelInfo(shownBand).n : PLAN_FROM; goLevel(Math.max(PLAN_FROM, Math.min(PLAN_TO, n - 1))); });
+  document.getElementById("fNext").addEventListener("click", function () { var n = shownBand ? levelInfo(shownBand).n : PLAN_FROM - 1; goLevel(Math.max(PLAN_FROM, Math.min(PLAN_TO, n + 1))); });
+  document.getElementById("fToggle").addEventListener("click", function () { var o = document.getElementById("filters").classList.toggle("open"); this.setAttribute("aria-expanded", o ? "true" : "false"); });
+  [].forEach.call(document.querySelectorAll("#viewsw button"), function (bt) {   // Front / Left / Rear / Right: only toggles for now
+    bt.addEventListener("click", function () { [].forEach.call(document.querySelectorAll("#viewsw button"), function (o) { o.setAttribute("aria-pressed", o === bt ? "true" : "false"); }); });
+  });
+  (function panelScale() {                        // the panels follow the window: designed at 1600 x 900, scaled to fit (portrait uses its own layout)
+    function set() { var w = innerWidth, h = innerHeight; var v = w / h < 1 ? "1" : Math.min(w / 1600, h / 900, (h - 120) / 648).toFixed(4); document.getElementById("ui").style.setProperty("--ps", v); stage.style.setProperty("--ps", v); if (typeof planCalc === "function" && curScr === "plan") planCalc(); if (typeof placeRoof === "function") placeRoof(); }
+    window.addEventListener("resize", set); set();
+  })();
+
+  function setBand(b) {
+    if (b === current) return;
+    var first = !current;
+    current = b;
+    stage.style.cursor = b && b.kind === "roof" ? "pointer" : "default";
+    if (!b) { glass.classList.remove("on"); return; }     // the card keeps the last level so it can be read
+    place(b, first);
+    glass.classList.add("on");
+    renderCard(b);
+    glass.classList.remove("tick"); void glass.offsetWidth; glass.classList.add("tick");
+    buzz();
+  }
+
+  buildPlan();
+  var DEFAULT_LEVEL = 18;                          // the level the card shows before anything is hovered
+  renderCard(bands[COUNT - DEFAULT_LEVEL]);
+  fetch("units.json").then(function (r) { return r.json(); }).then(function (j) {   // edit units.json to change the unit details and which units are reserved or sold (placeholder numbers for now)
+    UD = j; UD.reserved = UD.reserved || {}; UD.sold = UD.sold || {};
+    var n, id, cnt = { available: 0, reserved: 0, sold: 0 };
+    for (n = PLAN_FROM; n <= PLAN_TO; n++) { ULV[n] = {}; for (id = 1; id <= UNIT_COUNT; id++) { var u = ULV[n][id] = unitInfo(n, id); ALLU.push(u); cnt[u.status]++; } }
+    [].forEach.call(document.querySelectorAll('#filters [data-g="status"] .f-chip'), function (ch) { ch.querySelector("i").textContent = "(" + cnt[ch.getAttribute("data-v")] + ")"; });
+    updateFilters();
+  }).catch(function () {});
+
+  function onPoint(e) {
+    if (mode === "top") { topHover(e); return; }
+    if (mode === "roof") { spotHover(e); return; }
+    if (!atTop || availOn) return;
+    var r = stage.getBoundingClientRect();
+    lastX = e.clientX - r.left; lastY = e.clientY - r.top;
+    var fb = find((lastX - OX) / S, (lastY - OY) / S);
+    if (!fb && pinBand) return;
+    pinBand = null; setBand(fb);
+  }
+
+
+  // ---- The overlay on the building (the grey "view availability" view): the green button shows only the units that match the filters, as shaded bays on each floor ----
+  var availOn = false, AVAIL_COLS = 3, matchBtn = document.getElementById("matchBtn"), lastRow = -1, ovRows = [];
+  var BAY_NAMES = ["left", "centre", "right"];
+  (function buildAvail() {
+    var out = [], k, c, g = 1.1;
+    for (k = 0; k < COUNT; k++) {
+      var b = bands[k], cw = (b.x1 - b.x0) / AVAIL_COLS, cells = "";
+      for (c = 0; c < AVAIL_COLS; c++) cells += '<rect class="un ok off" x="' + (b.x0 + c * cw + g).toFixed(2) + '" y="' + (b.y0 + g).toFixed(2) + '" width="' + (cw - 2 * g).toFixed(2) + '" height="' + (b.y1 - b.y0 - 2 * g).toFixed(2) + '" rx="1.6"><title></title></rect>';
+      out.push('<g class="row" data-k="' + k + '" style="--i:' + (COUNT - 1 - k) + '"><rect class="hit" x="' + b.x0 + '" y="' + b.y0 + '" width="' + (b.x1 - b.x0) + '" height="' + (b.y1 - b.y0) + '"/>' + cells + "</g>");
+    }
+    availSvg.innerHTML = out.join("");
+    ovRows = [].map.call(availSvg.querySelectorAll(".row"), function (r) { return r.querySelectorAll("rect.un"); });
+  })();
+  function refreshOverlay() {                      // a bay is shaded when at least one unit in it matches the filters
+    if (!UD) return;
+    ovRows.forEach(function (cells, k) {
+      var n = bands[k].n, lv = ULV[n];
+      [].forEach.call(cells, function (r, c) {
+        var list = [];
+        if (lv) for (var id = 1; id <= UNIT_COUNT; id++) if (UD.types[id].bay === c && isMatch(lv[id])) list.push(lv[id].num);
+        r.classList.toggle("off", !list.length); r.querySelector("title").textContent = list.length ? "Level " + n + " \u00B7 " + BAY_NAMES[c] + " \u00B7 " + list.join(", ") : "";
+      });
+    });
+  }
+  function availSet(on) {
+    on = !!on; if (on === availOn) return;
+    if (on && (mode !== "hub" || !atTop)) return;
+    availOn = on; if (on) setBand(null);
+    stage.classList.toggle("xr", on); matchBtn.classList.toggle("on", on); matchBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    stage.style.cursor = "default"; dirty = true;
+  }
+  matchBtn.addEventListener("click", function () { availSet(!availOn); });
+  availSvg.addEventListener("pointerover", function (e) {          // moving over a floor in this view still fills the card with that level
+    var g = e.target && e.target.closest ? e.target.closest(".row") : null; if (!g) return;
+    var k = +g.getAttribute("data-k"); if (k === lastRow) return; lastRow = k; renderCard(bands[k]); buzz();
+  });
+
+  stage.addEventListener("pointermove", onPoint);
+  stage.addEventListener("pointerdown", onPoint);
+  stage.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { setBand(null); if (mode === "top") setHot(null); spotOn(false); } });
+  stage.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") setTimeout(function () { setBand(null); if (mode === "top") setHot(null); }, 1400); });
+
+  function drawGrid() {
+    var old = stage.querySelectorAll(".gridline"), i;
+    for (i = 0; i < old.length; i++) old[i].remove();
+    if (location.search.indexOf("grid") < 0) return;
+    bands.concat([roof]).forEach(function (b) {
+      var d = document.createElement("div"); d.className = "gridline";
+      d.style.left = OX + b.x0 * S + "px"; d.style.top = OY + b.y0 * S + "px";
+      d.style.width = (b.x1 - b.x0) * S + "px"; d.style.height = (b.y1 - b.y0) * S + "px";
+      d.textContent = b.n; stage.appendChild(d);
+    });
+  }
+
+
+  // ---- Click the rooftop: clip 1 then clip 2 play as one continuous motion; Back plays it in reverse ----
+  var D1 = 3.0, TOTAL = 6.0, RATE = 3.2;          // seconds per clip (clip 2 frame 0 is clip 1's last frame); playback speed (1 = natural, 6 s in total; 3.2 = about 1.9 s)
+  var mode = "hub", atTop = true, dirty = true, T = 0, P = 0, token = 0, scrubbing = false;
+  var backBtn = document.getElementById("back"), shade = document.getElementById("shade"), ui = document.getElementById("ui");
+  var fixedAt = (location.search.match(/[?&]at=([0-9.]+)/) || [])[1];
+
+  function Scrubber(el) {                         // used for the reverse run: never queues seeks, one at a time
+    var self = this; this.seeking = false; this.want = 0;
+    el.addEventListener("seeked", function () { self.seeking = false; dirty = true; if (scrubbing && Math.abs(el.currentTime - self.want) > 1 / 48) self.go(); });
+    el.addEventListener("loadeddata", function () { dirty = true; });
+    this.go = function () {
+      var d = el.duration || 3.04, t = Math.max(0, Math.min(self.want, d - 0.02));
+      if (self.seeking || Math.abs(el.currentTime - t) < 1 / 60) return;
+      self.seeking = true; el.currentTime = t;
+    };
+    this.seek = function (t) { self.want = t; self.go(); };
+  }
+  var s1 = new Scrubber(v1), s2 = new Scrubber(v2);
+
+  function seekTo(el, t) {                        // resolves once the video really shows time t
+    return new Promise(function (res) {
+      if (Math.abs(el.currentTime - t) < 0.001 && !el.seeking) return res();
+      var f = function () { el.removeEventListener("seeked", f); res(); };
+      el.addEventListener("seeked", f); el.currentTime = t;
+    });
+  }
+
+  // Lay out the picture, the two clips and the side strips for progress p (0 = whole tower, 1 = rooftop corner view).
+  function show(p) {
+    P = p; T = p * TOTAL; setScale(p);
+    v1.style.opacity = p > 0.0005 ? 1 : 0;
+    v2.style.opacity = T >= D1 ? 1 : 0;
+    dirty = true;
+  }
+
+  function go() {                                 // forward: native playback, clip 1 then clip 2
+    if (mode !== "hub") return;
+    mode = "play"; atTop = false; var my = ++token;
+    setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
+    v1.pause(); v2.pause(); v1.playbackRate = v2.playbackRate = RATE;
+    Promise.all([seekTo(v1, 0), seekTo(v2, 0)]).then(function () {
+      if (my !== token) return;
+      v1.style.opacity = 1; var pr = v1.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop1() {
+        if (my !== token) return;
+        if (v1.currentTime < D1 - 0.02 && !v1.ended) { show(v1.currentTime / TOTAL); requestAnimationFrame(loop1); return; }
+        v1.pause(); show(D1 / TOTAL);             // hand over: clip 2 frame 0 is the same picture as clip 1's last frame
+        var pr2 = v2.play(); if (pr2 && pr2.catch) pr2.catch(function () {});
+        (function loop2() {
+          if (my !== token) return;
+          if (v2.currentTime < D1 - 0.02 && !v2.ended) { show((D1 + v2.currentTime) / TOTAL); requestAnimationFrame(loop2); return; }
+          v2.pause(); show(1); mode = "roof"; backBtn.classList.add("on"); showCta("Show top view");
+        })();
+      })();
+    });
+  }
+
+  function back() {                               // reverse: step the clips backwards, rooftop view to whole tower
+    if (mode !== "roof") return;
+    mode = "play"; var my = ++token, uiBack = false; scrubbing = true; backBtn.classList.remove("on"); cta.classList.remove("on");
+    v1.pause(); v2.pause();
+    var t0 = performance.now();
+    (function loop(now) {
+      if (my !== token) return;
+      var t = Math.max(0, TOTAL - (now - t0) / 1000 * RATE);
+      show(t / TOTAL); s1.seek(Math.min(t, D1)); s2.seek(Math.max(0, t - D1));
+      if (t < D1 * 0.5 && !uiBack) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }   // the gradient and text ease in during the last stretch, not after it
+      if (t > 0) { requestAnimationFrame(loop); return; }
+      Promise.all([seekTo(v1, 0), seekTo(v2, 0)]).then(function () {
+        if (my !== token) return;
+        scrubbing = false; mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
+      });
+    })(t0);
+  }
+
+  // ---- Top view: the corner view tips straight down onto the plan; Main floor / Top floor cross-fade; areas light up on hover ----
+  var REGIONS = {"main":[{"id":1,"name":"Pool","pts":[[268,150],[570,150],[570,366],[268,366]]},{"id":2,"name":"Terrace","pts":[[262,368],[572,368],[572,398],[500,398],[500,745],[262,745]]},{"id":3,"name":"Pilates Room","pts":[[500,573],[652,573],[652,732],[500,732]]},{"id":4,"name":"Gym","pts":[[652,573],[1050,573],[1050,732],[652,732]]},{"id":5,"name":"Yoga Rooms","pts":[[1050,573],[1177,573],[1177,732],[1050,732]]},{"id":6,"name":"Beauty Room","pts":[[1177,573],[1242,573],[1242,732],[1177,732]]},{"id":7,"name":"Wellness Center","pts":[[1224,400],[1390,400],[1390,742],[1242,742],[1242,573],[1224,573]]}],"top":[{"id":1,"name":"BBQ Area","pts":[[455,530],[800,530],[800,712],[455,712]]},{"id":2,"name":"Firepit","pts":[[806,500],[925,500],[925,605],[980,605],[980,700],[806,700]]},{"id":3,"name":"Pool","pts":[[983,605],[1378,605],[1378,697],[983,697]]},{"id":4,"name":"Solarium","pts":[[805,372],[1395,372],[1395,605],[925,605],[925,500],[805,500]]}]};   // hover areas, in plan pixels (1670 x 942), named from the labelled plans
+  var V3_END = "top";                              // the transition clip lands on the top-level plan, and the top floor stays as the first plan shown
+  var RATE3 = RATE * 0.75, PLAN_W = 1670, PLAN_H = 942;
+  var FADE_IN = "opacity .6s cubic-bezier(.4, 0, .2, 1)";   // the plan's fade into and out of the video
+  var cta = document.getElementById("cta"), floorsw = document.getElementById("floorsw"), tip = document.getElementById("tip"), areaG = document.getElementById("areaG");
+  var s3 = new Scrubber(v3), plan = "main", hotArea = null, groups = {}, tipX = 0, tipY = 0, tipRaf = 0;
+
+  (function buildAreas() {
+    var NS = "http://www.w3.org/2000/svg";
+    ["main", "top"].forEach(function (k) {
+      var g = document.createElementNS(NS, "g"); g.style.display = k === "main" ? "" : "none";
+      REGIONS[k].forEach(function (r) {
+        var poly = document.createElementNS(NS, "polygon");
+        poly.setAttribute("points", r.pts.map(function (q) { return q.join(","); }).join(" ")); poly.setAttribute("class", "area"); r.el = poly; g.appendChild(poly);
+      });
+      areaG.appendChild(g); groups[k] = g;
+    });
+    areaG.setAttribute("filter", "url(#soft)");   // soft edges: no outline on a highlighted area
+  })();
+
+  function inPoly(x, y, pts) {
+    var c = false;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      var a = pts[i], b = pts[j];
+      if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+  function areaAt(x, y) { var L = REGIONS[plan]; for (var i = 0; i < L.length; i++) if (inPoly(x, y, L[i].pts)) return L[i]; return null; }
+
+  function moveTip() {
+    tipRaf = 0;
+    var w = stage.clientWidth, h = stage.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight, x = tipX + 22, y = tipY + 22;
+    if (x + tw > w - 10) x = tipX - tw - 22;
+    if (y + th > h - 10) y = tipY - th - 22;
+    tip.style.transform = "translate(" + Math.max(10, x) + "px," + Math.max(10, y) + "px)";
+  }
+  function setHot(a) {
+    if (a === hotArea) return;
+    if (hotArea) hotArea.el.classList.remove("hot");
+    hotArea = a;
+    if (!a) { tip.classList.remove("on"); stage.style.cursor = "default"; return; }
+    a.el.classList.add("hot");
+    tip.querySelector(".n").textContent = (a.id < 10 ? "0" : "") + a.id; tip.querySelector(".t").textContent = a.name;
+    tip.classList.add("on");
+  }
+  function topHover(e) {
+    var r = stage.getBoundingClientRect(); tipX = e.clientX - r.left; tipY = e.clientY - r.top;
+    var onUi = e.target && e.target.closest && e.target.closest("button");
+    var a = onUi ? null : areaAt((tipX - OX) / S * (PLAN_W / IMG_W), (tipY - OY) / S * (PLAN_H / IMG_H));
+    setHot(a);
+    if (a && !tipRaf) tipRaf = requestAnimationFrame(moveTip);
+  }
+
+  function syncSwitch() {
+    floorsw.setAttribute("data-p", plan);
+    [].forEach.call(floorsw.querySelectorAll("button"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-p") === plan ? "true" : "false"); });
+    groups.main.style.display = plan === "main" ? "" : "none"; groups.top.style.display = plan === "top" ? "" : "none";
+  }
+  function setPlan(k) {                           // a cross-fade: the top plan fades over the main plan (the main plan never leaves)
+    if (mode !== "top" || k === plan) return;
+    setHot(null); plan = k; planTop.classList.toggle("on", k === "top"); syncSwitch();
+  }
+  function showCta(text) { cta.textContent = text; cta.classList.add("on"); }
+
+  function goTop(lvl) {                          // forward: the clip tips the view straight down, then the roof lifts away to the main floor
+    if (mode !== "roof") return;
+    mode = "toppl"; var my = ++token; backBtn.classList.remove("on"); cta.classList.remove("on");
+    v3.playbackRate = RATE3;
+    seekTo(v3, 0).then(function () {
+      if (my !== token) return;
+      v3.style.opacity = 1; var pr = v3.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        if (v3.currentTime < (v3.duration || 4) - 0.06 && !v3.ended) { dirty = true; requestAnimationFrame(loop); return; }
+        v3.pause();
+        // the plan fades in over the clip's last frame, and the controls appear with it (not after it)
+        var fe = lvl === "main" ? planMain : planTop; fe.style.transition = FADE_IN; fe.classList.add("on");
+        plan = lvl === "main" ? "main" : "top"; syncSwitch(); floorsw.classList.add("on"); showCta("Back to corner view");
+        setTimeout(function () {
+          if (my !== token) return;
+          planMain.style.transition = "none"; planMain.classList.add("on"); void planMain.offsetWidth; planMain.style.transition = "";   // main floor waits underneath, hidden
+          planTop.style.transition = ""; v3.style.opacity = 0;
+          shade.classList.add("dimmer"); mode = "top"; areasSvg.classList.add("on");
+        }, 650);
+      })();
+    });
+  }
+
+  function backCorner() {                         // reverse: (main floor first fades to the top floor), then back to the clip's last frame and the clip runs backwards
+    if (mode !== "top") return;
+    mode = "toppl"; var my = ++token; cta.classList.remove("on"); floorsw.classList.remove("on"); setHot(null); areasSvg.classList.remove("on");
+    scrubbing = true; v3.pause(); shade.classList.remove("dimmer");
+    var d = v3.duration || 4, last = d - 0.06, pre = 0;
+    s3.want = last;                               // the scrub helper must not pull the clip back to an old target (0) when the seek to the last frame finishes
+    if (plan !== "top") {                         // seamless: settle on the top floor first, so the plan that fades into the video is the one the video starts from
+      planTop.style.transition = FADE_IN; planTop.classList.add("on"); plan = "top"; syncSwitch(); pre = 700;
+    }
+    setTimeout(function () {
+      if (my !== token) return;
+      seekTo(v3, last).then(function () {
+        if (my !== token) return;
+        planMain.style.transition = "none"; planMain.classList.remove("on"); void planMain.offsetWidth; planMain.style.transition = "";   // hidden under the opaque top plan
+        v3.style.opacity = 1; planTop.style.transition = FADE_IN; planTop.classList.remove("on");   // the top plan fades out over the clip's last frame
+        setTimeout(function () {
+          if (my !== token) return;
+          planTop.style.transition = "";
+          var t0 = performance.now();
+          (function loop(now) {
+            if (my !== token) return;
+            var t = Math.max(0, last - (now - t0) / 1000 * RATE3);
+            s3.seek(t); dirty = true;
+            if (t > 0) { requestAnimationFrame(loop); return; }
+            seekTo(v3, 0).then(function () {
+              if (my !== token) return;
+              scrubbing = false; v3.style.opacity = 0; plan = "top"; syncSwitch(); mode = "roof"; backBtn.classList.add("on"); showCta("Show top view");
+            });
+          })(t0);
+        }, 650);
+      });
+    }, pre);
+  }
+
+  cta.addEventListener("click", function () { if (mode === "roof") goTop(); else if (mode === "top") backCorner(); });
+  [].forEach.call(floorsw.querySelectorAll("button"), function (b) { b.addEventListener("click", function () { setPlan(b.getAttribute("data-p")); }); });
+
+  // ---- Level 30, unit 8: clip 1 (push-in to the top of the tower), then ONE joined clip (stage12): A3 straight in to the facade centre, D2 through the closed glass into a living room,
+  //      E1 zoom out into the 110 m2 plan on white. One video, no hand-offs between the three, so the move never pauses. ----
+  // stage12 is four pieces joined end to end (14.75 s): the push to the facade close-up and the push in on the window (T1), the pass through the glass into the living room (T1 to T2),
+  // and the lift out of the room to the plan on white (T2 to the end). They are generated at normal speed and played faster here.
+  var T1 = 175 / 24, T2 = 251 / 24;                 // where the pass through the glass starts, and where the lift to the plan starts (seconds in the file)
+  var WHITE_AT = T2 + 1.3;                          // the background has gone white from here (the logo turns dark)
+  var PLAIN_AT = T2 + 2.0;                          // and the picture's edges are plain white from here (the side strips just continue it)
+  // The flight plays clip 1 (the push-in to the tower top) and then stage12 one after the other. Each of those clips starts and ends slowly, and the camera nearly stops where they meet,
+  // so a fixed playback speed made the flight pause. FLIGHT_R holds a playback speed for every frame (measured from how fast the picture really moves, see tools/rate_table.py):
+  // slow stretches are played faster and fast ones slower, so the camera feels steady, with a soft start and landing. The flight takes about 3.9 s.
+  var FLIGHT_R = { r1: [9.17,8.14,7.17,6.29,5.5,4.79,4.28,3.95,3.75,3.65,3.6,3.59,3.6,3.63,3.68,3.77,3.88,4.02,4.21,4.43,4.72,5.06,5.45,5.89,6.36,6.83,7.35,7.91,8.48,9.04,9.57,10.08,10.55,10.98,11.36,11.65,11.85,11.96,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0], r5: [12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,11.93,11.68,11.27,10.73,10.09,9.39,8.66,8.0,7.35,6.63,6.04,5.56,5.17,4.86,4.6,4.39,4.23,4.1,4.08,4.08,4.04,4.02,4.03,4.05,4.08,4.08,4.1,4.2,4.31,4.46,4.63,4.82,5.04,5.3,5.59,5.93,6.35,6.86,7.53,8.23,8.95,9.66,10.36,11.01,11.61,11.87,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,11.95,11.95,11.93,11.9,11.63,11.34,11.01,10.66,10.28,9.91,9.49,9.19,8.89,8.73,8.44,8.15,7.87,7.61,7.36,7.12,6.8,6.58,6.37,6.27,6.07,5.88,5.7,5.53,5.36,5.2,4.98,4.82,4.68,4.62,4.49,4.37,4.25,4.14,4.03,3.92,3.77,3.69,3.6,3.57,3.49,3.42,3.35,3.28,3.21,3.15,3.04,2.98,2.91,2.89,2.83,2.77,2.71,2.66,2.61,2.56,2.48,2.44,2.41,2.43,2.4,2.38,2.36,2.33,2.32,2.33,2.33,2.41,2.52,2.69,2.93,3.19,3.47,3.76,4.02,4.25,4.44,4.57,4.68,4.63,4.58,4.53,4.48,4.43,4.37,4.23,4.13,4.02,3.96,3.83,3.71,3.59,3.48,3.37,3.27,3.15,3.08,3.02,2.99,2.92,2.85,2.8,2.73,2.67,2.6,2.52,2.48,2.46,2.48,2.48,2.49,2.5,2.52,2.53,2.53,2.48,2.45,2.41,2.36,2.27,2.19,2.12,2.08,2.06,2.07,2.1,2.22,2.39,2.61,2.65,2.65,2.62,2.53,2.43,2.29,2.08,2.01,2.01,2.23,2.67,3.3,4.12,5.16,6.45,8.02,9.41,10.67,11.71,12.0,12.0,12.0,12.0,12.0,12.0,12.0,11.98,11.84,11.59,11.25,10.82,10.32,9.75,9.24,8.68,8.11,7.47,6.9,6.38,5.88,5.42,4.98,4.53,4.17,3.83,3.57,3.27,3.0,2.76,2.56,2.38,2.23,2.08,1.99,1.93,1.92,1.91,1.91,1.93,1.96,2.01,2.06,2.09,2.16,2.23,2.33,2.4,2.48,2.56,2.63,2.7,2.76,2.77,2.82,2.85,2.93,2.96,3.0,3.03,3.06,3.1,3.14,3.13,3.17,3.22,3.31,3.37,3.44,3.51,3.6,3.69,3.8,3.85,3.98,4.13,4.34,4.53,4.74,4.96,5.21,5.47,5.76,5.97,6.31,6.68,7.15,7.6,8.05,8.48,8.88,9.25,9.57,9.67,9.71,9.7,9.71,9.71,9.71,9.71,9.7,9.7] };
+  var s5 = new Scrubber(v5);
+  function fdur() { return v5.duration || 14.75; }
+  function rateAt(arr, t) { var x = Math.max(0, Math.min(arr.length - 1, t * 24)), i = Math.floor(x), j = Math.min(arr.length - 1, i + 1); return arr[i] + (arr[j] - arr[i]) * (x - i); }
+  function wallOf(arr) { var w = [0], i; for (i = 0; i < arr.length; i++) w.push(w[i] + 1 / (24 * arr[i])); return w; }   // wall-clock seconds at the start of each frame
+  var FW1 = wallOf(FLIGHT_R.r1), FW5 = wallOf(FLIGHT_R.r5), FLIGHT_T = FW1[FW1.length - 1] + FW5[FW5.length - 1];
+  function posAt(w, wall) { var lo = 0, hi = w.length - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (w[m] <= wall) lo = m; else hi = m; } var f = (wall - w[lo]) / Math.max(1e-6, w[hi] - w[lo]); return (lo + Math.max(0, Math.min(1, f))) / 24; }   // the clip time reached after `wall` seconds
+  function setWhite(on) { ui.classList.toggle("white", !!on); stage.classList.toggle("wbg", !!on); }
+
+  var flightLvl = 30;
+  function goFloor() {
+    if (mode !== "hub") return;
+    flightLvl = 30; stage.style.setProperty("--wbg", "#ffffff");
+    mode = "play"; atTop = false; var my = ++token; wUse(30); wLoad(30);
+    setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
+    v1.pause(); v5.pause(); v1.playbackRate = FLIGHT_R.r1[0]; v5.playbackRate = FLIGHT_R.r5[0];
+    Promise.all([seekTo(v1, 0), seekTo(v5, 0)]).then(function () {
+      if (my !== token) return;
+      v1.style.opacity = 1; var pr = v1.play(); if (pr && pr.catch) pr.catch(function () {});
+      var started = false;
+      (function loop() {
+        if (my !== token) return;
+        if (!started) {
+          show(v1.currentTime / TOTAL); v1.playbackRate = rateAt(FLIGHT_R.r1, v1.currentTime);
+          if (v1.currentTime >= D1 - 0.1 || v1.ended) {          // start the joined clip a hair early: its first frame is clip 1's last, so the hand-off cannot show
+            started = true; show(D1 / TOTAL); v2.style.opacity = 0;
+            v5.style.opacity = 1; var p5 = v5.play(); if (p5 && p5.catch) p5.catch(function () {});
+          }
+          requestAnimationFrame(loop); return;
+        }
+        dirty = true; var t = v5.currentTime; v5.playbackRate = rateAt(FLIGHT_R.r5, t); setWhite(t > WHITE_AT);
+        if (t < fdur() - 0.04 && !v5.ended) { requestAnimationFrame(loop); return; }
+        v5.pause(); v1.pause(); mode = "floor"; backBtn.classList.add("on"); wStart(); enterPlan(30);
+      })();
+    });
+  }
+  function backFloor() {
+    if (mode !== "floor") return;
+    if (flightLvl === 20) { backFloor20(); return; }
+    if (wLive && wLoops && wT > 0.996 && wTau / wTotal > 0.996) {   // finished: the last picture is the plan again, so go straight back
+      wT = wTau = 0; wHome();
+    } else if (wLive && (wT > 0 || wTau > 0.05)) {  // somewhere in the walkthrough: ease back to the plan first, then reverse the flight
+      mode = "wback"; wT = 0; wBack = true; backBtn.classList.remove("on"); wCue(false);
+      (function settle() { if (wTau > 0.06) { requestAnimationFrame(settle); return; } wBack = false; wTau = 0; wHome(); mode = "floor"; backFloor(); })();
+      return;
+    }
+    wLive = false; wCue(false);
+    mode = "play"; var my = ++token, uiBack = false; scrubbing = true; backBtn.classList.remove("on");
+    v1.pause(); v5.pause();
+    var d5 = fdur(), w1 = FW1[FW1.length - 1], t0 = performance.now();
+    s5.want = d5 - 0.03; s1.want = D1 - 0.03;                          // so the scrub helper never pulls a clip back to an old target
+    (function loop(now) {
+      if (my !== token) return;
+      var u = Math.max(0, FLIGHT_T - (now - t0) / 1000);               // wall-clock seconds left: the way back is the forward flight in reverse, with the same speed curve
+      if (u > w1) {                                                    // first: the joined clip, backwards
+        var tt = Math.min(posAt(FW5, u - w1), d5 - 0.03);
+        v5.style.opacity = 1; s5.seek(tt); v2.style.opacity = 0; dirty = true; setWhite(tt > WHITE_AT);
+      } else {                                                         // then clip 1, backwards, down to the whole building
+        var t = Math.min(posAt(FW1, u), D1); v5.style.opacity = 0; setWhite(false); show(t / TOTAL); s1.seek(t); v2.style.opacity = 0;
+        if (t < D1 * 0.5 && !uiBack) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }
+      }
+      if (u > 0) { requestAnimationFrame(loop); return; }
+      Promise.all([seekTo(v1, 0), seekTo(v5, 0)]).then(function () {
+        if (my !== token) return;
+        scrubbing = false; v1.style.opacity = 0; v2.style.opacity = 0; v5.style.opacity = 0; wHome(); v5.style.opacity = 0; setWhite(false); mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
+      });
+    })(t0);
+  }
+
+  // ---- Level 20, unit 5: ONE joined clip (stage20, 17 s, 720p): the push in from the whole tower to the middle facade, the pass through the glass into the living room, and the lift to the plan on white.
+  //      There is no apartment walkthrough for this unit yet, so the flight stops on the plan. F20_R is the playback speed of every frame (same method as FLIGHT_R, tools/rate_table.py).
+  var F20_R = [6.9, 6.91, 6.91, 6.92, 6.94, 6.96, 6.97, 6.99, 7.01, 7.04, 7.07, 7.1, 7.13, 7.12, 7.03, 6.91, 6.74, 6.54, 6.35, 6.19, 6.07, 5.97, 5.88, 5.81, 5.72, 5.63, 5.56, 5.5, 5.45, 5.4, 5.37, 5.36, 5.35, 5.34, 5.36, 5.38, 5.41, 5.44, 5.47, 5.5, 5.51, 5.54, 5.55, 5.56, 5.59, 5.63, 5.7, 5.8, 5.92, 6.06, 6.21, 6.34, 6.45, 6.54, 6.59, 6.63, 6.67, 6.71, 6.75, 6.79, 6.84, 6.88, 6.93, 6.97, 7.0, 7.01, 7.03, 7.04, 7.06, 7.1, 7.14, 7.21, 7.28, 7.36, 7.45, 7.54, 7.61, 7.67, 7.71, 7.75, 7.78, 7.81, 7.86, 7.9, 7.95, 8.0, 8.06, 8.12, 8.2, 8.32, 8.48, 8.68, 8.98, 9.47, 10.04, 10.59, 11.1, 11.56, 11.91, 12.0, 11.97, 11.84, 11.61, 11.26, 10.84, 10.33, 9.79, 9.27, 8.78, 8.34, 7.91, 7.53, 7.17, 6.84, 6.53, 6.24, 5.96, 5.69, 5.43, 5.17, 4.93, 4.7, 4.48, 4.27, 4.06, 3.87, 3.67, 3.48, 3.3, 3.12, 2.96, 2.8, 2.65, 2.5, 2.37, 2.24, 2.12, 2.01, 1.92, 1.85, 1.77, 1.71, 1.67, 1.64, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.69, 1.93, 2.3, 2.87, 3.59, 4.54, 5.54, 6.38, 7.1, 7.8, 8.64, 9.51, 10.34, 11.06, 11.63, 11.93, 12.0, 12.0, 12.0, 11.87, 11.37, 10.57, 9.61, 8.52, 7.4, 6.38, 5.56, 4.93, 4.4, 3.97, 3.6, 3.29, 3.01, 2.76, 2.54, 2.37, 2.21, 2.07, 1.95, 1.85, 1.76, 1.7, 1.65, 1.62, 1.6, 1.6, 1.61, 1.61, 1.62, 1.63, 1.65, 1.67, 1.7, 1.73, 1.78, 1.83, 1.87, 1.92, 1.94, 1.96, 1.98, 1.99, 2.0, 2.02, 2.06, 2.11, 2.17, 2.26, 2.37, 2.5, 2.66, 2.84, 3.05, 3.28, 3.51, 3.78, 4.06, 4.32, 4.55, 4.71, 4.83, 4.88, 4.87, 4.86, 4.84, 4.83, 4.82, 4.8, 4.8, 4.79, 4.78, 4.78, 4.77, 4.77, 4.77];
+  var F20K = 1.5;                                   // stage20_k15.mp4 is the 17 s flight with two of every three frames kept (11.3 s), so the flight takes 3.3 s instead of 5; F20_R is its speed per frame, and the times below are still seconds of the ORIGINAL 17 s (video time x F20K)
+  var F20_T2 = 288 / 24, F20_WHITE = F20_T2 + 1.4, F20_PLAIN = F20_T2 + 2.2, F20_MASK = 3.0;   // where the lift starts, where the background has gone white, where the picture's edges are plain
+  var F20_W = wallOf(F20_R), F20_T = F20_W[F20_W.length - 1], s7 = new Scrubber(v7);
+  function fx20(t) {                                // the picture's scale, the side fade and the logo colour for this moment of the clip
+    t *= F20K; var p = Math.min(0.25, t / TOTAL); P = p; setScale(p);
+    var m = t < F20_MASK ? lastFade : "none"; v7.style.webkitMaskImage = m; v7.style.maskImage = m;
+    setWhite(t > F20_WHITE); dirty = true;
+  }
+  function goFloor20() {
+    if (mode !== "hub") return;
+    flightLvl = 20; stage.style.setProperty("--wbg", "#fefefe"); wUse(20); wLoad(20); mode = "play"; atTop = false; var my = ++token;
+    setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
+    v7.pause(); v7.playbackRate = F20_R[0];
+    seekTo(v7, 0).then(function () {
+      if (my !== token) return;
+      fx20(0); v7.style.opacity = 1; var pr = v7.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var t = v7.currentTime; v7.playbackRate = rateAt(F20_R, t); fx20(t);
+        if (t < (v7.duration || 11.34) - 0.04 && !v7.ended) { requestAnimationFrame(loop); return; }
+        v7.pause(); mode = "floor"; backBtn.classList.add("on"); wStart(); enterPlan(20);
+      })();
+    });
+  }
+  function backFloor20() {
+    if (mode !== "floor") return;
+    if (wLive && wLoops && wT > 0.996 && wTau / wTotal > 0.996) {   // finished: the last picture is the plan again, so go straight back
+      wT = wTau = 0; wHome();
+    } else if (wLive && (wT > 0 || wTau > 0.05)) {         // somewhere in the walkthrough: ease back to the plan first, then reverse the flight
+      mode = "wback"; wT = 0; wBack = true; backBtn.classList.remove("on"); wCue(false);
+      (function settle() { if (wTau > 0.06) { requestAnimationFrame(settle); return; } wBack = false; wTau = 0; wHome(); mode = "floor"; backFloor20(); })();
+      return;
+    }
+    wLive = false; wCue(false);
+    mode = "play"; var my = ++token, uiBack = false; scrubbing = true; backBtn.classList.remove("on");
+    v7.pause(); var d = v7.duration || 11.34, t0 = performance.now(); s7.want = d - 0.03;
+    (function loop(now) {
+      if (my !== token) return;
+      var u = Math.max(0, F20_T - (now - t0) / 1000), t = Math.min(posAt(F20_W, u), d - 0.03);
+      v7.style.opacity = 1; s7.seek(t); fx20(t);
+      if (t * F20K < 2.5 && !uiBack) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }
+      if (u > 0) { requestAnimationFrame(loop); return; }
+      seekTo(v7, 0).then(function () {
+        if (my !== token) return;
+        scrubbing = false; v7.style.opacity = 0; setWhite(false); mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
+      });
+    })(t0);
+  }
+
+  // ---- The apartment walkthrough. On the plan, scrolling (wheel, touch drag or arrow keys) walks through the apartment: 16 clips, 01 > 02 > ... > 10 > 11 > 10 > 12 > 10 > 13 > 02 > 01
+  //      (the second bedroom and the shared bathroom are left out for now).
+  //      The clips sit one after another inside a few video files (WALK.segs), each also saved played backwards. A clip marked rev is a clip played backwards (the way back out of a room).
+  //      The scroll sets a target position; the footage PLAYS towards it at a speed that follows the distance (never faster than W_RMAX), instead of jumping the video about with seeks,
+  //      so it stays smooth however fast the visitor scrolls. Going forward uses the forward files, going back uses the backwards files, so both directions are plain playback. ----
+  var wFast = false, planGate = false, tour = false, curScr = "";
+  var WALK_PX = 110;                                // scroll distance per second of footage
+  var W_RMAX = 4;                                   // the fastest the footage ever plays while it catches up with the scroll
+  var wItems = [], wTotal = 0, wT = 0, wTau = 0, wLive = false, wAct = null, wLoaded = false, wBack = false, wMoving = false, wTouchY = null, wReady = {};
+  var WSTATE = {}, wLvl = 30, wLoops = true;        // per level: the clip list, its length, which files are loaded; wLoops: the walkthrough ends on the plan again (level 30), so the end of it is a place to leave from
+  [30, 20].forEach(function (lv) { if (!WALKS[lv]) return; var items = [], tot = 0; WALKS[lv].items.forEach(function (it) { var d = it.b - it.a; items.push({ id: it.id, seg: it.seg, a: it.a, b: it.b, rev: !!it.rev, t0: tot, d: d }); tot += d; }); WSTATE[lv] = { items: items, total: tot, loaded: false, ready: {} }; });
+  function wUse(lv) { var st = WSTATE[lv]; if (!st) return; WALK = WALKS[lv]; WV = WSETS[lv].V; WR = WSETS[lv].R; wItems = st.items; wTotal = st.total; wReady = st.ready; wLvl = lv; wLoops = lv === 30 || lv === 20; }
+  wUse(30);
+  function wBase() { return wLvl === 20 ? v7 : v5; }       // the flight clip whose last picture is the plan
+  function wDur(seg) { return WALK.segs[seg].frames / 24; }
+  function wKey(el) { return el.getAttribute("data-key"); }
+  function wLoad(lv) {                              // fetch the files one after another, in the order the visitor will need them, and keep them in memory so that no seek ever waits for the network
+    var st = WSTATE[lv], wk = WALKS[lv]; if (!st || st.loaded || !wk) return; st.loaded = true;
+    var order = [], seen = {}, items = st.items, V = WSETS[lv].V, R = WSETS[lv].R, ready = st.ready;
+    function want(k, sg) { var key = k + sg; if (!seen[key]) { seen[key] = 1; order.push(key); } }
+    items.forEach(function (it) { want(it.rev ? "R" : "F", it.seg); });
+    wk.segs.forEach(function (sg, i) { want("F", i); want("R", i); });
+    var chain = Promise.resolve();
+    order.forEach(function (key) {
+      chain = chain.then(function () {
+        var el = (key.charAt(0) === "F" ? V : R)[+key.slice(1)], url = el.getAttribute("data-src");
+        return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { el.src = URL.createObjectURL(bl); }, function () { el.src = url; }).then(function () {
+          el.preload = "auto"; el.load();
+          return new Promise(function (res) { var done = function () { ready[key] = true; res(); }; if (el.readyState >= 2) return done(); el.addEventListener("loadeddata", done, { once: true }); el.addEventListener("error", res, { once: true }); });
+        });
+      });
+    });
+  }
+  function wItemAt(tau, dir) {                      // the clip that tau is in; exactly on a join it is the clip being left when going back
+    var i = 0; while (i < wItems.length - 1 && (dir > 0 ? tau >= wItems[i + 1].t0 : tau > wItems[i + 1].t0)) i++; return i;
+  }
+  function wSrc(i, dir, tau) {                      // which video, and which time in it, shows clip i at position tau when the footage is playing in direction dir
+    var it = wItems[i], u = Math.max(0, Math.min(it.d, tau - it.t0)), tF = it.rev ? it.b - u : it.a + u, useF = (dir > 0) === !it.rev;
+    return useF ? { el: WV[it.seg], t: tF, kind: "F" } : { el: WR[it.seg], t: wDur(it.seg) - tF, kind: "R" };
+  }
+  function wLimit() {                               // the footage cannot run on into a clip whose file has not arrived yet
+    for (var i = 0; i < wItems.length; i++) if (!wReady[(wItems[i].rev ? "R" : "F") + wItems[i].seg]) return wItems[i].t0;
+    return wTotal;
+  }
+  function wSeek(el, t) { try { if (el.duration) t = Math.min(t, el.duration - 0.02); if (Math.abs(el.currentTime - t) > 0.02) el.currentTime = t; } catch (e) {} }
+  function wAt(el, t) { return el.readyState >= 2 && !el.seeking && Math.abs(el.currentTime - t) < 0.1; }
+  function wShow(el) {
+    if (wAct === el) return;
+    WA.forEach(function (x) { if (x !== el) x.style.opacity = 0; }); el.style.opacity = 1; wBase().style.opacity = 0;
+    if (wAct) wAct.pause(); wAct = el; dirty = true;
+  }
+  function wHome() { WA.forEach(function (x) { x.pause(); x.style.opacity = 0; }); wAct = null; wBase().style.opacity = 1; dirty = true; }
+  function wPark(s) { if (s.el !== wAct && wReady[wKey(s.el)] && Math.abs(s.el.currentTime - s.t) > 0.04) { s.el.pause(); wSeek(s.el, s.t); } }
+  function wIdle() {                                // stopped: hold the picture, and park the other-direction video on the same frame so a turn-around is instant
+    if (wAct) wAct.pause();
+    if (wTau < 0.04 && wT * wTotal < 0.06 && wAct) wHome();
+    if (wTau < wTotal - 0.02) wPark(wSrc(wItemAt(wTau, 1), 1, wTau));
+    if (wTau > 0.02) wPark(wSrc(wItemAt(wTau, -1), -1, wTau));
+  }
+  function wMove(dir, ad) {
+    var i = wItemAt(wTau, dir), it = wItems[i], s = wSrc(i, dir, wTau), el = s.el;
+    if (!wReady[wKey(el)]) { if (wAct) wAct.pause(); return; }
+    if (wAct !== el) {                              // another file takes over: the look-ahead has normally parked it on the right frame already
+      if (!wAt(el, s.t)) { el.pause(); wSeek(el, s.t); if (wAct) wAct.pause(); return; }   // wait for it to land; the last picture stays up meanwhile
+      wShow(el);
+    } else if (Math.abs(el.currentTime - s.t) > 0.35) { el.pause(); wSeek(el, s.t); return; }
+    var cap = wBack ? 12 : wFast ? 9 : Math.min(W_RMAX, 2.2 + 0.6 * wTau);          // gentle at the very start, full speed after a few seconds
+    var rate = Math.max(0.15, Math.min(cap, 2.4 * ad));
+    if (Math.abs(el.playbackRate - rate) > 0.03) el.playbackRate = rate;
+    if (el.paused && !el.ended) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); }   // (play() on a video that has run to its end would start it again from 0)
+    var et = el.ended && el.duration ? el.duration : el.currentTime, tF = s.kind === "F" ? et : wDur(it.seg) - et, u = it.rev ? it.b - tF : tF - it.a;
+    wTau = it.t0 + Math.max(0, Math.min(it.d, u));
+    var bound = dir > 0 ? it.t0 + it.d : it.t0, j = i + dir;
+    if (j >= 0 && j < wItems.length) {
+      var s2 = wSrc(j, dir, bound), left = Math.abs(bound - wTau);
+      if (s2.el !== el) {                                                  // the next clip is in another file
+        if (left < 1.0 + 0.7 * rate) wPark(s2);                            // look ahead: get that file onto its first frame before we get there
+        if (left <= 0.05 + 0.03 * rate) { wTau = bound; el.pause(); }      // and hand over a hair BEFORE this clip ends: a video runs a few frames past where we read its clock, and those frames belong to some other clip
+      }
+    }
+  }
+  function wCue(on) {
+    if (on) { scrollCue.firstChild.textContent = wReady.F0 ? "Scroll to walk through" : "Loading"; scrollCue.classList.add("dark"); scrollCue.classList.add("on"); }
+    else { scrollCue.classList.remove("on"); setTimeout(function () { if (mode !== "floor") { scrollCue.classList.remove("dark"); scrollCue.firstChild.textContent = "Scroll"; } }, 520); }
+  }
+  function wStart() {
+    if (!WALK || !WV.length) return;
+    wLive = true; wT = wTau = 0; wAct = null; wBack = false; wMoving = false; requestAnimationFrame(wTick);
+    
+  }
+  function wTick() {
+    if (!wLive) return;
+    var tgt = Math.min(wT * wTotal, wLimit()), err = tgt - wTau, ad = Math.abs(err);
+    if (ad > (wMoving ? 0.03 : 0.07)) { wMoving = true; wMove(err > 0 ? 1 : -1, ad); } else { wMoving = false; wIdle(); }
+    if (wMoving || wAct) dirty = true;
+    if (mode === "floor") {
+      backBtn.classList.add("on"); scrollCue.classList.remove("on");    // the back button stays while the visitor scrolls through the apartment
+      if (wFast && Math.abs(wT * wTotal - wTau) < 0.15) wFast = false;
+      tourSync();
+    }
+    requestAnimationFrame(wTick);
+  }
+  function wBy(dq) { if (mode !== "floor" || !wLive || planGate) return false; wFast = false; wT = Math.max(0, Math.min(1, wT + dq)); return true; }
+  function wJump(dir) {                             // Space / Page keys: glide to the start of the next (or previous) clip
+    var i = wItemAt(wTau, dir > 0 ? 1 : -1), to = dir > 0 ? (i + 1 < wItems.length ? wItems[i + 1].t0 : wTotal) : (wTau - wItems[i].t0 > 0.5 ? wItems[i].t0 : (i > 0 ? wItems[i - 1].t0 : 0));
+    wT = Math.max(0, Math.min(1, to / wTotal));
+  }
+  window.addEventListener("wheel", function (e) {
+    if (mode !== "floor" || !wLive) return;
+    e.preventDefault();
+    var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    wBy(dy / (WALK_PX * wTotal));
+  }, { passive: false, capture: true });
+  window.addEventListener("touchstart", function (e) { wTouchY = e.touches.length ? e.touches[0].clientY : null; }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (mode !== "floor" || !wLive || wTouchY === null || !e.touches.length) return;
+    e.preventDefault(); var y = e.touches[0].clientY; wBy((wTouchY - y) * 2.2 / (WALK_PX * wTotal)); wTouchY = y;
+  }, { passive: false });
+  window.addEventListener("touchend", function () { wTouchY = null; }, { passive: true });
+  window.addEventListener("keydown", function (e) {
+    if (mode !== "floor" || !wLive || planGate) return;
+    var k = e.key;
+    if (k === "ArrowDown" || k === "ArrowRight") { e.preventDefault(); wBy(6 / wTotal); }
+    else if (k === "ArrowUp" || k === "ArrowLeft") { e.preventDefault(); wBy(-6 / wTotal); }
+    else if (k === "PageDown" || k === " ") { e.preventDefault(); wJump(1); }
+    else if (k === "PageUp") { e.preventDefault(); wJump(-1); }
+    else if (k === "End") { e.preventDefault(); wT = 1; }
+    else if (k === "Home") { e.preventDefault(); wT = 0; }
+  }, true);
+
+
+  // ---- The plan screen (title, details box, Enter Virtual Tour), the tour bar, the rooftop labels and the request form ----
+  var PLANBOX = { 30: [0.089, 0.090, 0.975, 0.9986], 20: [0.158, 0.117, 0.898, 0.906] };   // where the plan sits inside the video frame (fractions), measured on the last picture of each flight
+  var ROOMS = {                                           // the tour bar: the thumbnails, the clip that ends on each room, and which room each clip belongs to
+    30: { list: [["living", "Living Room", "tb30_living.webp", "C01"], ["dining", "Dining Room", "tb30_dining.webp", "C03"], ["kitchen", "Kitchen", "tb30_kitchen.webp", "C05"], ["master", "Master Bedroom", "tb30_master.webp", "C08"]],
+          of: { C01: "living", C02: "dining", C03: "dining", C04: "dining", C05: "kitchen", C06: "living", C07: "living", C08: "master", C09: "master", C10: "master", C11: "master", C12: "master", C13: "master", C14: "living", C19: "living", C20: "living" } },
+    20: { list: [["living", "Living Room", "tb20_living.webp", "E02"], ["dining", "Dining Room", "tb20_dining.webp", "E03"], ["kitchen", "Kitchen", "tb20_kitchen.webp", "E04"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]],
+          of: { E01: "living", E02: "living", E03: "dining", E04: "kitchen", E05: "dining", E06: "master", E07: "master", E08: "master", E09: "master", E10: "master", E11: "master", E14: "master", E15: "dining", E16: "bed2", E17: "dining", E18: "living", E19: "living", E20: "living" } }
+  };
+  var IC = {
+    layers: '<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>',
+    waves: '<svg viewBox="0 0 24 24"><path d="M2 8q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 13q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 18q2-2 4 0t4 0t4 0t4 0t4 0"/></svg>',
+    city: '<svg viewBox="0 0 26 24"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/></svg>',
+    bars: '<svg viewBox="0 0 24 24"><path d="M3 20h18"/><rect x="4" y="12" width="3.5" height="8"/><rect x="10.2" y="7" width="3.5" height="13"/><rect x="16.5" y="3" width="3.5" height="17"/></svg>',
+    plan: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 10h7V3.5M14 20.5v-7h6.5M10.5 13.5H14"/></svg>',
+    tag: '<svg viewBox="0 0 24 24"><path d="M3 12.5V4h8.5l9 9-8.5 8.5-9-9Z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg>',
+    coins: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+    bed: '<svg viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-2.5a3 3 0 0 0-3-3H10v5.5"/><circle cx="6.5" cy="11.5" r="1.8"/></svg>',
+    area: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 9.5h6v-6M14.5 20.5v-6h6"/></svg>'
+  };
+  var pscr = document.getElementById("pscr"), pbox = document.getElementById("pbox"), pTitle = document.getElementById("pTitle"), tbar = document.getElementById("tbar"), rscr = document.getElementById("rscr");
+  var planLeaving = false, curRoom = "", planNum = 0;
+  function gid(i) { return document.getElementById(i); }
+  function planUnit(lv) { var id = lv === 30 ? FLOOR_UNIT : FLOOR2_UNIT; return UD && ULV[lv] ? ULV[lv][id] : null; }
+  function fillPlan(lv) {
+    var u = planUnit(lv); if (!u) return; planNum = u.num;
+    var avail = u.status === "available", sea = u.view === "sea", st = avail ? "Available" : "Not available";
+    gid("pName").textContent = gid("pbName").textContent = "Residence " + u.num;
+    gid("pAvail").className = "p-pill" + (avail ? "" : " na"); gid("pAvail").lastChild.textContent = st;
+    gid("pLevel").textContent = "Level " + u.n; gid("pView").textContent = sea ? "Sea View" : "City View";
+    gid("pViewIc").innerHTML = (sea ? IC.waves : IC.city).replace("<svg", '<svg width="22" height="22" style="display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"');
+    gid("pViewTag").style.gap = "10px"; gid("pViewTag").style.display = "inline-flex";
+    gid("pbPrice").textContent = "USD " + fmt(u.price); gid("pbPpm").textContent = "USD " + fmt(u.ppm) + " / m²";
+    gid("pbBeds").innerHTML = IC.bed + "<b>" + u.beds + "</b>" + (u.beds === 1 ? "Bedroom" : "Bedrooms");
+    gid("pbArea").innerHTML = IC.area + "<b>" + u.total + " m²</b>Total Area";
+    var rent = Math.round(u.price * (+u.yld) / 100 / 12 / 10) * 10;
+    var rows = [["bars", "Availability", '<i class="' + (avail ? "" : "na") + '"></i>' + st], [sea ? "waves" : "city", "Orientation", sea ? "Sea View" : "City View"], ["layers", "Floor", "Level " + u.n], ["plan", "Layout", "Type " + "ABCDEFGHI".charAt(u.id - 1)],
+                ["tag", "Price per m²", "USD " + fmt(u.ppm)], ["bars", "Estimated Rental Yield", u.yld + "% gross"], ["coins", "Estimated Monthly Rent", "USD " + fmt(rent)]];
+    gid("pbRows").innerHTML = rows.map(function (r) { return "<li>" + IC[r[0]] + "<span>" + r[1] + "</span><b>" + r[2] + "</b></li>"; }).join("");
+    gid("pbImg").src = lv === 30 ? "res30.webp" : "residence.webp";
+  }
+  function planCalc() {                              // the plan video is moved left and made a little smaller, so the white page has room for the details box on the right
+    var w = stage.clientWidth, h = stage.clientHeight, bw = IMG_W * S, bh = IMG_H * S, B = PLANBOX[planLv] || PLANBOX[30], ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, port = w / h < 1;
+    var br = pbox.getBoundingClientRect(), tx0, tx1, ty0, ty1;
+    if (port) { tx0 = 0.02 * w; tx1 = 0.98 * w; ty0 = 235; ty1 = br.top - 10; }
+    else { tx0 = 0.012 * w; tx1 = br.left - 0.012 * w; ty0 = br.top + 30 * ps; ty1 = h - 22 * ps; }
+    var sc = Math.min((tx1 - tx0) / (bw * (B[2] - B[0])), (ty1 - ty0) / (bh * (B[3] - B[1])), 1.3), cx = (tx0 + tx1) / 2, cy = (ty0 + ty1) / 2;
+    var fx = (B[0] + B[2]) / 2 * bw, fy = (B[1] + B[3]) / 2 * bh;
+    stage.style.setProperty("--psc", sc.toFixed(4)); stage.style.setProperty("--pdx", (cx - OX - sc * fx).toFixed(1) + "px"); stage.style.setProperty("--pdy", (cy - OY - sc * fy).toFixed(1) + "px");
+  }
+  var planLv = 30;
+  function showPlanScreen() { planGate = true; planCalc(); stage.classList.add("ps"); pscr.classList.add("on"); }
+  function enterPlan(lv) {
+    planLv = lv; tour = false; planLeaving = false; curRoom = ""; fillPlan(lv); tourBuild(lv); tbar.classList.remove("on");
+    showPlanScreen();
+  }
+  function leavePlan() {                             // Back to Building: the plan grows back to the full picture, then the flight runs backwards
+    if (planLeaving) return; planLeaving = true; planGate = false; stage.classList.remove("ps"); pscr.classList.remove("on");
+    setTimeout(function () { planLeaving = false; backFloor(); }, 600);
+  }
+  function enterTour() {                             // the first clip (the plan zooms in to the front door) plays by itself, then the scroll takes over
+    if (!planGate || mode !== "floor" || !wLive || !wItems.length) return;
+    planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on");
+    wFast = false; wT = (wItems[0].t0 + wItems[0].d) / wTotal;
+  }
+  function backOverview() {                          // Back to Residence overview: the footage runs back to the plan, which then shrinks to make room for the box again
+    if (!tour || mode !== "floor") return;
+    tour = false; tbar.classList.remove("on"); wFast = false;
+    function done() { wBack = false; wTau = 0; wT = 0; wHome(); mode = "floor"; showPlanScreen(); }
+    if (wT > 0.996 && wTau / wTotal > 0.996) { wT = wTau = 0; done(); return; }
+    mode = "wback"; wT = 0; wBack = true; backBtn.classList.remove("on");
+    (function settle() { if (wTau > 0.06) { requestAnimationFrame(settle); return; } done(); })();
+  }
+  function backClick() {
+    if (mode === "floor") { if (tour) backOverview(); else if (planGate) leavePlan(); else backFloor(); }
+    else if (mode === "spot") backSpot(); else back();
+  }
+  function tourBuild(lv) {
+    var R = ROOMS[lv], u = planUnit(lv), h = "";
+    R.list.forEach(function (r) { h += '<button type="button" class="tb" data-r="' + r[0] + '"><span class="im"><img src="' + r[2] + '" alt="" draggable="false"></span><span>' + r[1] + "</span></button>"; });
+    h += '<i class="tb-sep"></i><div class="tb-info"><em>' + (u ? u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") : "") + "</em><b>" + (u ? u.total + " m²" : "") + "</b></div>";
+    tbar.innerHTML = h;
+  }
+  function jumpRoom(r) {
+    var R = ROOMS[wLvl], arr = null, i;
+    for (i = 0; i < R.list.length; i++) if (R.list[i][0] === r) arr = R.list[i][3];
+    for (i = 0; i < wItems.length; i++) if (wItems[i].id === arr) { wFast = true; wT = (wItems[i].t0 + wItems[i].d) / wTotal; return; }
+  }
+  tbar.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".tb"); if (b && tour) jumpRoom(b.getAttribute("data-r")); });
+  function tourSync() {                              // the thumbnail of the room the footage is in
+    if (!tour) return;
+    var it = wItems[wItemAt(Math.max(0, wTau - 0.04), 1)], r = it ? ROOMS[wLvl].of[it.id] : "";
+    if (r && r !== curRoom) { curRoom = r; [].forEach.call(tbar.children, function (b) { if (b.classList.contains("tb")) b.classList.toggle("on", b.getAttribute("data-r") === r); }); }
+  }
+  gid("pbTour").addEventListener("click", enterTour);
+
+  // the back button's place and words follow the screen
+  function syncScr() {
+    var s = mode === "roof" ? "roof" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
+    if (s !== curScr) {
+      curScr = s; stage.setAttribute("data-scr", s);
+      backBtn.textContent = s === "tour" ? "← Back to Residence " + planNum + " Overview" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
+      if (s === "plan") planCalc();
+    }
+    rscr.classList.toggle("on", s === "roof" && cta.classList.contains("on"));
+  }
+
+  // rooftop labels: positions are fractions of the corner picture; Pool and Terrace open their photo
+  var RLAB = [
+    { id: "pool", t: "Pool", img: "area_pool.webp", dot: [0.200, 0.430], lab: [0.200, 0.275], ic: IC.waves },
+    { id: "terrace", t: "Terrace", img: "area_terrace.webp", dot: [0.300, 0.575], lab: [0.300, 0.485], ic: '<svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9-8-9Z"/><path d="M12 13v7M8 20h8"/></svg>' },
+        { id: "gym", t: "Gym", dot: [0.810, 0.522], lab: [0.885, 0.522], ic: '<svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>' }
+  ];
+  var rlabs = gid("rlabs"), rsvg = gid("rsvg"), rEls = [];
+  RLAB.forEach(function (r) {
+    var el = document.createElement(r.img ? "button" : "span"); el.className = "rl"; if (r.img) { el.type = "button"; el.addEventListener("click", function () { openArea(r); }); }
+    el.innerHTML = r.ic + "<span>" + r.t + "</span>"; rlabs.appendChild(el); rEls.push(el);
+  });
+  function placeRoof() {
+    if (!rEls || !rEls.length) return;
+    var ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, bw = IMG_W * S, bh = IMG_H * S, lines = "";
+    RLAB.forEach(function (r, i) {
+      var lx = OX + r.lab[0] * bw, ly = OY + r.lab[1] * bh, dx = OX + r.dot[0] * bw, dy = OY + r.dot[1] * bh;
+      rEls[i].style.transform = "translate(" + lx + "px," + ly + "px) translate(-50%,-50%) scale(" + ps + ")";
+      lines += '<line x1="' + lx + '" y1="' + ly + '" x2="' + dx + '" y2="' + dy + '"/><circle cx="' + dx + '" cy="' + dy + '" r="' + (5 * Math.max(.7, ps)) + '"/>';
+    });
+    rsvg.innerHTML = lines;
+  }
+  gid("rbMain").addEventListener("click", function () { if (mode === "roof") goTop("main"); });
+  gid("rbTop").addEventListener("click", function () { if (mode === "roof") goTop("top"); });
+  var apop = gid("apop"), modal = gid("modal");
+  function openArea(r) { gid("apImg").src = r.img; gid("apTitle").textContent = r.t; apop.classList.add("on"); apop.setAttribute("aria-hidden", "false"); }
+  function closeOv(o) { o.classList.remove("on"); o.setAttribute("aria-hidden", "true"); }
+  [apop, modal].forEach(function (o) {
+    o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) closeOv(o); });
+    o.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+  });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape" && (apop.classList.contains("on") || modal.classList.contains("on"))) { closeOv(apop); closeOv(modal); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  function fitModal() {                              // the form is shown whole: scaled down to fit the window (a phone scrolls instead)
+    var c = modal.firstElementChild, k = 1;
+    if (innerWidth > 760) k = Math.min(1, (innerWidth - 32) / c.offsetWidth, (innerHeight - 32) / c.offsetHeight);
+    modal.style.setProperty("--mk", k.toFixed(4));
+  }
+  window.addEventListener("resize", fitModal);
+  gid("req").addEventListener("click", function () { fitModal(); modal.classList.add("on"); modal.setAttribute("aria-hidden", "false"); });
+  [].forEach.call(gid("mOpts").children, function (b) { b.addEventListener("click", function () { [].forEach.call(gid("mOpts").children, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); }); });
+  gid("mForm").addEventListener("submit", function (e) { e.preventDefault(); });   // sending the request is still to come
+
+  // ---- Rooftop corner view: a hover spot by the fire pit opens the terrace view (the clip lowers the camera down to it) ----
+  var SPOT = { x: 0.5507, y: 0.6714, rx: 0.06, ry: 0.085 };   // centre and half-size as fractions of the picture (marked on the corner view)
+  var RATE6 = 4.2;                                 // playback speed of the terrace clip (1 = natural, 5 s; 4.2 = about 1.2 s)
+  var s6 = new Scrubber(v6), spotIn = false, spotX = 0, spotY = 0, spotRaf = 0;
+  var spotTipEl = document.getElementById("spotTip"), spotGlow = document.getElementById("spotGlow");
+
+  function spotOn(on) {
+    if (on === spotIn) return; spotIn = on;
+    spotTipEl.classList.toggle("on", on); spotGlow.classList.toggle("on", on);
+    stage.style.cursor = on ? "pointer" : "default";
+    if (on) {
+      var W = IMG_W * S, H = IMG_H * S;
+      spotGlow.style.width = SPOT.rx * 2.6 * W + "px"; spotGlow.style.height = SPOT.ry * 2.6 * H + "px";
+      spotGlow.style.left = OX + SPOT.x * W - SPOT.rx * 1.3 * W + "px"; spotGlow.style.top = OY + SPOT.y * H - SPOT.ry * 1.3 * H + "px";
+    }
+  }
+  function inSpot(x, y) {
+    var dx = ((x - OX) / (IMG_W * S) - SPOT.x) / SPOT.rx, dy = ((y - OY) / (IMG_H * S) - SPOT.y) / SPOT.ry;
+    return dx * dx + dy * dy <= 1;
+  }
+  function moveSpotTip() {
+    spotRaf = 0;
+    var w = stage.clientWidth, h = stage.clientHeight, tw = spotTipEl.offsetWidth, th = spotTipEl.offsetHeight, x = spotX + 22, y = spotY + 22;
+    if (x + tw > w - 10) x = spotX - tw - 22;
+    if (y + th > h - 10) y = spotY - th - 22;
+    spotTipEl.style.transform = "translate(" + Math.max(10, x) + "px," + Math.max(10, y) + "px)";
+  }
+  function spotHover(e) {
+    var r = stage.getBoundingClientRect(); spotX = e.clientX - r.left; spotY = e.clientY - r.top;
+    var onUi = e.target && e.target.closest && e.target.closest("button");
+    var hit = !onUi && inSpot(spotX, spotY);
+    spotOn(hit);
+    if (hit && !spotRaf) spotRaf = requestAnimationFrame(moveSpotTip);
+  }
+
+  function goSpot() {
+    if (mode !== "roof") return;
+    mode = "spotpl"; var my = ++token; spotOn(false); backBtn.classList.remove("on"); cta.classList.remove("on");
+    v6.pause(); v6.playbackRate = RATE6;
+    seekTo(v6, 0).then(function () {
+      if (my !== token) return;
+      v6.style.opacity = 1; var pr = v6.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        if (v6.currentTime < (v6.duration || 5) - 0.05 && !v6.ended) { dirty = true; requestAnimationFrame(loop); return; }
+        v6.pause(); mode = "spot"; backBtn.classList.add("on"); dirty = true; scrollT = scrollC = 0; scrollStart();
+      })();
+    });
+  }
+  function backSpot() {
+    if (mode !== "spot") return;
+    mode = "spotpl"; var my = ++token; backBtn.classList.remove("on"); v6.pause();
+    scrollCue.classList.remove("on");
+    scrollT = scrollC > 0.5 ? 1 : 0;                // in the second half the picture is on its way back to the terrace view, so finish that way
+    (function settle() {                            // if the visitor has scrolled on, ease back to the terrace view first
+      if (my !== token) return;
+      if (scrollC > 0.5 && scrollC < 0.9985) { scrollT = 1; requestAnimationFrame(settle); return; }
+      if (scrollC >= 0.9985) { scrollC = scrollT = 0; }
+      if (scrollC > 0.004) { scrollT = 0; requestAnimationFrame(settle); return; }
+      scrollC = 0; v8.style.opacity = 0; scrollLive = false; scrubbing = true; reverse();
+    })();
+    function reverse() {
+    var d = v6.duration || 5, last = d - 0.05, t0 = performance.now();
+    s6.want = last;                                // so the scrub helper does not pull the clip back to an old target
+    (function loop(now) {
+      if (my !== token) return;
+      var t = Math.max(0, last - (now - t0) / 1000 * RATE6);
+      s6.seek(t); dirty = true;
+      if (t > 0) { requestAnimationFrame(loop); return; }
+      seekTo(v6, 0).then(function () {
+        if (my !== token) return;
+        scrubbing = false; v6.style.opacity = 0;
+        setTimeout(function () { if (my !== token) return; mode = "roof"; backBtn.classList.add("on"); showCta("Show top view"); dirty = true; }, 270);
+      });
+    })(t0);
+    }
+  }
+
+  // ---- Terrace view: scrolling (wheel, touch drag or arrow keys) scrubs the next clip, so the camera turns to the pool ----
+  var SCROLL_PX = 8800;                            // wheel distance for the whole scroll: the clip (terrace, pool edge, turn to the sea: 18 s) forwards, then the same clip backwards to the start (36 s of picture)
+  var s8 = new Scrubber(v8), scrollT = 0, scrollC = 0, scrollLive = false, touchY = null;
+  var scrollCue = document.getElementById("scrollCue");
+  function scrollStart() { scrollLive = true; requestAnimationFrame(scrollTick); setTimeout(function () { if (mode === "spot" && scrollT < 0.01) scrollCue.classList.add("on"); }, 400); }
+  function scrollTick() {
+    if (!scrollLive) return;
+    scrollC += (scrollT - scrollC) * 0.14; if (Math.abs(scrollT - scrollC) < 0.0004) scrollC = scrollT;
+    var d = v8.duration || 5;
+    v8.style.opacity = scrollC > 0.002 ? 1 : 0;
+    if (scrollC > 0.002) { var pos = scrollC * 2, tt = pos <= 1 ? pos * d : (2 - pos) * d; s8.seek(Math.max(0, Math.min(tt, d - 0.04))); dirty = true; }   // first half: forwards to the view of the sea; second half: the same footage backwards to the start
+    if (mode === "spot") scrollCue.classList.toggle("on", scrollT < 0.01);
+    requestAnimationFrame(scrollTick);
+  }
+  function scrollBy(dq) { if (mode !== "spot") return false; scrollT = Math.max(0, Math.min(1, scrollT + dq)); return true; }
+  window.addEventListener("wheel", function (e) {
+    if (mode !== "spot") return;
+    e.preventDefault();
+    var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    scrollBy(dy / SCROLL_PX);
+  }, { passive: false, capture: true });
+  window.addEventListener("touchstart", function (e) { touchY = e.touches.length ? e.touches[0].clientY : null; }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (mode !== "spot" || touchY === null || !e.touches.length) return;
+    e.preventDefault(); var y = e.touches[0].clientY; scrollBy((touchY - y) / (innerHeight * 1.3)); touchY = y;
+  }, { passive: false });
+  window.addEventListener("touchend", function () { touchY = null; }, { passive: true });
+  window.addEventListener("keydown", function (e) {
+    if (mode !== "spot") return;
+    var k = e.key, step = k === "ArrowDown" || k === "ArrowRight" ? 0.1 : k === "ArrowUp" || k === "ArrowLeft" ? -0.1 : k === "PageDown" || k === " " ? 0.25 : k === "PageUp" ? -0.25 : k === "End" ? 1 : k === "Home" ? -1 : 0;
+    if (step) { e.preventDefault(); scrollBy(step); }
+  }, true);
+
+  // A window wider than the picture: the strips either side mirror whatever frame is showing, so the sky and sea stay continuous.
+  function smear(ctx, src, x, y, W, H, pad) {     // stretch the top and bottom rows outward so the blur has colour to work with at the window's edge
+    var sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
+    if (!sw || !sh) return;
+    ctx.drawImage(src, 0, 0, sw, 2, x, y - pad, W, pad);
+    ctx.drawImage(src, 0, sh - 2, sw, 2, x, y + H, W, pad);
+  }
+
+  // A video that is mid-seek reports "not ready" and draws nothing. The strips then use the last good frame of that video, which is also what the
+  // picture itself keeps showing, so the strips and the picture never disagree (and never fall back to the still image).
+  var frameCache = {};
+  function frameFor(src) {
+    if (src === tower) return tower;
+    var c = frameCache[src.id];
+    if (src.readyState >= 2) {
+      if (!c) { c = frameCache[src.id] = document.createElement("canvas"); c.width = 960; c.height = 540; }
+      c.getContext("2d").drawImage(src, 0, 0, 960, 540);
+      return c;
+    }
+    return c || null;
+  }
+
+  function wActive() { for (var i = 0; i < WA.length; i++) if (+WA[i].style.opacity > 0) return WA[i]; return null; }
+  function edgePlain(c) {                          // true when the frame's left and right edges are plain near-white (the floor plan on white): the side strips then just continue it
+    try {
+      var g = c.getContext("2d"), H = c.height, W = c.width, ok = true;
+      [g.getImageData(0, 0, 2, H).data, g.getImageData(W - 2, 0, 2, H).data].forEach(function (d) {
+        var lo = 255, hi = 0, sum = 0, n = 0;
+        for (var y = 0; y < H; y += 12) { var l = (d[y * 8] + d[y * 8 + 1] + d[y * 8 + 2]) / 3; lo = Math.min(lo, l); hi = Math.max(hi, l); sum += l; n++; }
+        if (sum / n < 200 || hi - lo > 45) ok = false;
+      });
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function drawSides() {
+    var w = stage.clientWidth, h = stage.clientHeight, W = IMG_W * S;
+    if (OX <= 0.5) { sideL.style.display = sideR.style.display = "none"; return; }
+    sideL.style.display = sideR.style.display = "block";
+    var srcEl = atTop ? tower : (+v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
+    var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * F20K > F20_PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(OX) + pad + FP + 3;   // strips reach past the window edge and under the picture's faded edge
+    [[sideL, -pad, OX + pad, OX + pad], [sideR, OX + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
+      var c = a[0], ctx = c.getContext("2d");
+      c.style.left = a[1] + "px"; c.style.top = -pad + "px"; c.style.width = sw + "px"; c.style.height = h + 2 * pad + "px";
+      var cw = Math.round(sw * dpr), chh = Math.round((h + 2 * pad) * dpr);
+      if (c.width !== cw || c.height !== chh) { c.width = cw; c.height = chh; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, sw, h + 2 * pad);
+      ctx.drawImage(src, a[3], OY + pad, W, IMG_H * S);   // the picture itself, under the real one, so no seam can show
+      if (plain) {
+        var iw = src.videoWidth || src.naturalWidth || src.width, ih = src.videoHeight || src.naturalHeight || src.height;
+        if (c === sideL) ctx.drawImage(src, 0, 0, 3, ih, 0, OY + pad, a[3], IMG_H * S);                       // stretch the picture's own left edge outward
+        else ctx.drawImage(src, iw - 3, 0, 3, ih, FP + 3, OY + pad, sw - (FP + 3), IMG_H * S);              // ... and its right edge
+        return;
+      }
+      smear(ctx, src, a[3], OY + pad, W, IMG_H * S, pad);
+      ctx.save(); ctx.translate(a[2], 0); ctx.scale(-1, 1); ctx.drawImage(src, 0, OY + pad, W, IMG_H * S); smear(ctx, src, 0, OY + pad, W, IMG_H * S, pad); ctx.restore();
+    });
+  }
+
+  function tick() {
+    if (availOn && (mode !== "hub" || !atTop)) availSet(false);   // leaving the building view (the rooftop, a unit's plan) always leaves this view too
+    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
+    if (dirty) { drawSides(); dirty = false; }
+    syncScr();
+    requestAnimationFrame(tick);
+  }
+  stage.addEventListener("click", function (e) {  // the rooftop is the way in
+    if (mode === "roof") {                          // on the corner view, the spot by the fire pit opens the terrace
+      if (e.target && e.target.closest && e.target.closest("button")) return;
+      var rr = stage.getBoundingClientRect(); if (inSpot(e.clientX - rr.left, e.clientY - rr.top)) goSpot();
+      return;
+    }
+    if (mode !== "hub" || availOn) return;
+    var r = stage.getBoundingClientRect(), b = find((e.clientX - r.left - OX) / S, (e.clientY - r.top - OY) / S);
+    if (b && b.kind === "roof") go();
+  });
+  backBtn.addEventListener("click", backClick);
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "floor") { if (backBtn.classList.contains("on")) backClick(); } else if (mode === "spot") backSpot(); else back(); } });
+  window.addEventListener("touchstart", function prime() { // iOS only lets a video decode after a touch
+    [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); });
+    window.removeEventListener("touchstart", prime);
+  }, { passive: true, once: true });
+  tower.addEventListener("load", function () { dirty = true; });
+  window.__tower = { get progress() { return P; }, get time() { return T; }, get mode() { return mode; }, v1: v1, v2: v2, go: go, back: back, v3: v3, goFloor: goFloor, goFloor20: goFloor20, backFloor: backFloor, goSpot: goSpot, backSpot: backSpot, v6: v6, v8: v8, get scroll() { return scrollC; }, get scrollTarget() { return scrollT; }, setScroll: function (q) { scrollT = q; }, get spotIn() { return spotIn; }, v5: v5, walk: { get total() { return wTotal; }, get items() { return wItems; }, setT: function (q) { wT = q; }, state: function () { var l = wItems[wItemAt(wTau, 1)]; return { wT: +wT.toFixed(3), wC: +(wTau / wTotal).toFixed(4), tau: +wTau.toFixed(2), clip: l && l.id, act: wAct ? wKey(wAct) : null, moving: wMoving, ready: wReady }; } }, goTop: goTop, backCorner: backCorner, setPlan: setPlan, get plan() { return plan; } };
+
+  window.addEventListener("resize", layout);
+  if (tower.complete) layout(); else tower.addEventListener("load", layout);
+  layout();
+  requestAnimationFrame(tick);
+  if (/[?&]view=top/.test(location.search)) {     // ?view=top opens straight on the top view (for testing)
+    mode = "top"; atTop = false; show(1); backBtn.classList.remove("on"); ui.classList.add("hide"); shade.classList.add("dim", "dimmer");
+    planMain.style.transition = "none"; planMain.classList.add("on"); planTop.classList.add("on"); plan = "top"; syncSwitch(); areasSvg.classList.add("on"); floorsw.classList.add("on"); showCta("Back to corner view");
+  }
+  if (fixedAt !== undefined) {                    // ?at=0.5 freezes the timeline at that point (for testing)
+    var fp = Math.max(0, Math.min(1, parseFloat(fixedAt)));
+    if (fp > 0) { mode = "frozen"; atTop = false; scrubbing = true; show(fp); s1.seek(Math.min(T, D1)); s2.seek(Math.max(0, T - D1)); }
+  }
+})();
+</script>

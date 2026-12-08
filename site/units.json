@@ -1,0 +1,245 @@
+{
+ "_readme": "PLACEHOLDER DATA. Edit this file to change the unit details and which units are reserved or sold. 'types' describes the 9 units of a floor plan (beds, interior and exterior area in m2, view 'sea' or 'city', bay = which third of the facade (0 left, 1 centre, 2 right) the unit shows in on the availability overlay). Price = total area x (base + perLevel x level), rounded to 1,000 USD. 'reserved' and 'sold' list, per level, the unit numbers (1 to 9) that are reserved or sold; any unit not listed is available. Levels 6 to 32 share the same floor plan. override: per level and unit, replaces the unit type (used for the two walkthrough units: level 30 unit 8 = 110 m2, level 20 unit 5 = 80 m2, both 2 bedrooms).",
+ "price": {
+  "base": 4890,
+  "perLevel": 54
+ },
+ "types": {
+  "1": {
+   "beds": 2,
+   "interior": 95,
+   "exterior": 15,
+   "view": "sea",
+   "bay": 2
+  },
+  "2": {
+   "beds": 2,
+   "interior": 88,
+   "exterior": 10,
+   "view": "sea",
+   "bay": 2
+  },
+  "3": {
+   "beds": 2,
+   "interior": 94,
+   "exterior": 10,
+   "view": "sea",
+   "bay": 1
+  },
+  "4": {
+   "beds": 1,
+   "interior": 66,
+   "exterior": 6,
+   "view": "sea",
+   "bay": 2
+  },
+  "5": {
+   "beds": 2,
+   "interior": 86,
+   "exterior": 10,
+   "view": "city",
+   "bay": 1
+  },
+  "6": {
+   "beds": 3,
+   "interior": 113,
+   "exterior": 15,
+   "view": "city",
+   "bay": 0
+  },
+  "7": {
+   "beds": 2,
+   "interior": 92,
+   "exterior": 12,
+   "view": "city",
+   "bay": 0
+  },
+  "8": {
+   "beds": 3,
+   "interior": 116,
+   "exterior": 14,
+   "view": "city",
+   "bay": 0
+  },
+  "9": {
+   "beds": 1,
+   "interior": 72,
+   "exterior": 6,
+   "view": "city",
+   "bay": 1
+  }
+ },
+ "reserved": {
+  "6": [
+   9
+  ],
+  "7": [
+   2,
+   8
+  ],
+  "8": [
+   7
+  ],
+  "9": [
+   3
+  ],
+  "10": [
+   2
+  ],
+  "12": [
+   6
+  ],
+  "14": [
+   1
+  ],
+  "17": [
+   1,
+   4
+  ],
+  "19": [
+   5
+  ],
+  "22": [
+   2,
+   5,
+   8
+  ],
+  "23": [
+   4
+  ],
+  "24": [
+   3
+  ],
+  "25": [
+   8
+  ],
+  "27": [
+   9
+  ],
+  "28": [
+   5
+  ],
+  "29": [
+   1,
+   4
+  ],
+  "31": [
+   2,
+   5
+  ],
+  "32": [
+   4
+  ]
+ },
+ "sold": {
+  "6": [
+   1
+  ],
+  "7": [
+   6
+  ],
+  "8": [
+   5,
+   6
+  ],
+  "9": [
+   7,
+   8
+  ],
+  "10": [
+   7
+  ],
+  "11": [
+   5,
+   9
+  ],
+  "12": [
+   7,
+   8
+  ],
+  "13": [
+   4,
+   9
+  ],
+  "14": [
+   2,
+   8
+  ],
+  "15": [
+   1,
+   2,
+   4
+  ],
+  "16": [
+   3,
+   6,
+   7
+  ],
+  "18": [
+   4,
+   5,
+   8
+  ],
+  "19": [
+   9
+  ],
+  "20": [
+   3,
+   8
+  ],
+  "21": [
+   1,
+   5
+  ],
+  "23": [
+   5
+  ],
+  "24": [
+   8
+  ],
+  "25": [
+   1,
+   6
+  ],
+  "26": [
+   2,
+   3
+  ],
+  "27": [
+   5
+  ],
+  "28": [
+   1,
+   3
+  ],
+  "29": [
+   3
+  ],
+  "30": [
+   1,
+   7
+  ],
+  "31": [
+   9
+  ],
+  "32": [
+   3
+  ]
+ },
+ "override": {
+  "30": {
+   "8": {
+    "beds": 2,
+    "interior": 98,
+    "exterior": 12
+   }
+  },
+  "20": {
+   "5": {
+    "beds": 2,
+    "interior": 72,
+    "exterior": 8
+   }
+  }
+ }
+}

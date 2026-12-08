@@ -201,7 +201,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-reserved); } tr.sold { --st-c: var(--st-sold); }
 #res { display: grid; grid-template-columns: minmax(0, 1fr) 306px; gap: 18px; align-items: stretch; margin-top: 11px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .20); }
 #rName { margin: 0; font: 500 20px/1.1 var(--font-display); }
-#res > div:first-child { display: flex; flex-direction: column; justify-content: center; }
+@media (min-aspect-ratio: 1/1) { #res > div:first-child { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; } #rRows li { justify-content: center; } }
 .rsb { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font: 500 11px/1 var(--font-body); letter-spacing: .02em; background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .30); }
 @supports (background: color-mix(in srgb, red 10%, transparent)) { .rsb { background: color-mix(in srgb, var(--st-c) 12%, transparent); border-color: color-mix(in srgb, var(--st-c) 50%, transparent); } }
 .rsb i { width: 8px; height: 8px; border-radius: 50%; background: var(--st-c); }

@@ -85,10 +85,12 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 
 /* Brand (the headline text and the numbers are gone: the Selvatica logo now sits in the filter panel) */
 #ui { position: absolute; inset: 0; pointer-events: none; z-index: 3; --ps: 1; --m: clamp(24px, 3.2vw, 72px); }   /* --m: the one side margin shared by the logo, both panels and the Request Information button */   /* above the plan renders (z-index 1 and 2), so the logo is never covered; --ps scales the two panels (set from script) */
-#brand { position: absolute; left: var(--m); top: max(24px, env(safe-area-inset-top, 0px)); width: clamp(84px, 8.5vw, 128px); height: auto; display: block; }
-#brand { transition: filter .8s ease; }
-#ui.white #brand { filter: brightness(0.16) contrast(1.1); }   /* the cream logo would vanish on the white plan */
-@media (max-aspect-ratio: 1/1) { #brand { width: 68px; left: max(18px, env(safe-area-inset-left, 0px)); } }
+#brand, #brandD { position: absolute; left: var(--m); top: max(24px, env(safe-area-inset-top, 0px)); width: clamp(88px, 9vw, 136px); height: auto; display: block; }
+#brand, #brandD { transition: opacity .8s ease; }
+#brandD { opacity: 0; }
+#ui.white #brand { opacity: 0; }   /* the white logo would vanish on the white plan: the black one takes over */
+#ui.white #brandD { opacity: 1; }
+@media (max-aspect-ratio: 1/1) { #brand, #brandD { width: 72px; left: max(18px, env(safe-area-inset-left, 0px)); } }
 
 /* The two glass panels: laid out on a 1600 x 900 canvas like the design, then scaled with --ps so they fit any window. Grey tones for now; the status colours are variables so they can be set later. */
 :root { --st-available: #eef0f3; --st-reserved: #aab1bc; --st-sold: #4f5661; }
@@ -343,7 +345,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 }
 
 /* ---- Screens added on top: the plan screen, the virtual tour bar, the rooftop labels, the request form ---- */
-#stage { --m: clamp(24px, 3.2vw, 72px); --ps: 1; --pt: max(88px, calc(50% - 345px * var(--ps))); --olive: #46541f; --olive-hi: #5a6b2a; --ink: #2b2118; }
+#stage { --m: clamp(24px, 3.2vw, 72px); --ps: 1; --pt: max(124px, calc(50% - 345px * var(--ps))); --olive: #46541f; --olive-hi: #5a6b2a; --ink: #2b2118; }
 .vid { transform-origin: 0 0; transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
 #v6, #v8 { transition: opacity .25s linear, transform .9s cubic-bezier(.4, 0, .2, 1); }
 #stage.ps .vid { transform: translate(var(--pdx, 0px), var(--pdy, 0px)) scale(var(--psc, 1)); }
@@ -521,7 +523,7 @@ button.rl:hover { filter: brightness(1.22); }
   <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
   <div id="shade" aria-hidden="true"></div>
   <div id="ui">
-    <img id="brand" src="logo_prive.png" alt="Privé Real Estate" draggable="false">
+    <img id="brand" src="logo_prime_white.png" alt="Prime Proptech AI" draggable="false"><img id="brandD" src="logo_prime_black.png" alt="" aria-hidden="true" draggable="false">
     <button id="fToggle" type="button" aria-expanded="false">Filters</button>
     <aside id="filters" class="panel" aria-label="Filters">
       <img id="logo" src="logo_selvatica.png" alt="Selvática Residences" draggable="false">

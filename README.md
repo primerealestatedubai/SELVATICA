@@ -57,7 +57,7 @@ Clips are encoded for scrubbing: H.264, no audio, keyframe every 6 frames, `-mov
 
 ## Editing without touching images
 
-**Unit data.** Open `site/units.json`: `types` (bedrooms, interior and exterior m², view, bay) for units 1 to 9, `price` (base USD per m² and the step per level), `reserved` and `sold` (unit numbers per level) and `override` (replaces the type of one unit on one level: level 30 unit 8 is 110 m², level 20 unit 5 is 80 m², both 2 bedrooms). Any unit not listed as reserved or sold is available. All values are **placeholders**.
+**Unit data.** Open `site/units.json`: `types` (bedrooms, interior and exterior m², view, bay) for units 1 to 9, `price` (base USD per m² and the step per level), `reserved` and `sold` (unit numbers per level) and `override` (replaces the type of one unit on one level: level 30 unit 8 is 110 m², level 20 unit 5 is 80 m², both 2 bedrooms). Any unit not listed as reserved or sold is available. All values are **placeholders**. Levels 1 to 5 (the podium) use the same plan, unit types and numbers (101 to 509) as levels 6 to 32.
 
 **Settings at the top of the script in `index.html`:**
 
@@ -86,7 +86,7 @@ Clips are encoded for scrubbing: H.264, no audio, keyframe every 6 frames, `-mov
 - `units.json` values (prices, areas, statuses, rental yield, layout type letters).
 - Gym and Wellness Center have no photo yet (the Gym label is not clickable; the Wellness Center label was removed).
 - Top-view area names come from the labelled amenity plans; their outlines were drawn by eye and may need nudging.
-- Floor plan: level 30 unit 8 (full walkthrough) and level 20 unit 5 (flight and the first four walkthrough clips, plan > entrance > living > dining > kitchen) open a plan; floors 1 to 5 show "Plan to follow".
+- Floor plan: level 30 unit 8 (full walkthrough) and level 20 unit 5 (flight and the first four walkthrough clips, plan > entrance > living > dining > kitchen) open a plan; levels 1 to 5 share the same placeholder plan and units as the other levels.
 - Floor plans, Available units and booking actions are not built yet (the side menu was removed).
 - Clip 8 is 720p enlarged to 1920x1080; upscale it to 1080p for full sharpness. The walkthrough is deliberately 720p.
 - The pool view (end of the scroll) is the last stop so far; more clips are to follow.

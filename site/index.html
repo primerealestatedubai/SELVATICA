@@ -100,7 +100,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 @media (max-aspect-ratio: 1/1) { #brand, #brandD { width: 72px; left: max(18px, env(safe-area-inset-left, 0px)); } }
 
 /* The two glass panels: laid out on a 1600 x 900 canvas like the design, then scaled with --ps so they fit any window. Grey tones for now; the status colours are variables so they can be set later. */
-:root { --st-available: #eef0f3; --st-reserved: #aab1bc; --st-sold: #4f5661; }
+:root { --st-available: #5fd07a; --st-reserved: #b4bbc6; --st-sold: #ee5b52; --st-av-lt: #3fa35c; }   /* status colours: green = available, grey = reserved, red = sold */
 .panel { box-sizing: border-box; position: absolute; top: max(96px, calc(50% - 346px * var(--ps))); pointer-events: auto; color: var(--cream); font-family: var(--font-body); border-radius: 16px;
   background: linear-gradient(180deg, rgba(92, 100, 112, .46), rgba(54, 60, 71, .40)); border: 1px solid rgba(255, 255, 255, .22);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 26px 60px rgba(var(--shade), .38);
@@ -108,7 +108,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   transform: scale(calc(var(--ps) * var(--k, 1))); transition: opacity .45s ease, transform .6s ease; }
 #ui.hide .panel { opacity: 0; pointer-events: none; transform: scale(calc(var(--ps) * var(--k, 1))) translateY(12px); }
 #filters { --k: 1.157; left: calc(var(--m) + 36px * var(--ps)); width: 365px; padding: 18px 22px 20px; transform-origin: 0 0; }
-#card { right: var(--m); top: max(56px, calc(50% - 390px * var(--ps))); width: 560px; padding: 16px 22px 18px; transform-origin: 100% 0; }
+#card { right: var(--m); top: max(56px, calc(50% - 345px * var(--ps))); width: 560px; padding: 16px 22px 18px; transform-origin: 100% 0; }
 .f-g { margin-top: 12px; }
 .f-g h4 { margin: 0 0 7px; font: 500 14px/1.2 var(--font-body); letter-spacing: .01em; color: var(--cream); }
 .f-chips { display: flex; gap: 7px; }
@@ -117,6 +117,8 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 .f-chip[aria-pressed="true"] { background: rgba(255, 255, 255, .34); border-color: rgba(255, 255, 255, .8); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
 .f-chip:disabled { opacity: .3; cursor: default; }
 .f-chip i { font-style: normal; opacity: .72; }
+[data-g="status"] .f-chip::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; vertical-align: -0.5px; background: var(--st-c); box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); }
+[data-g="status"] [data-v="available"] { --st-c: var(--st-available); } [data-g="status"] [data-v="reserved"] { --st-c: var(--st-reserved); } [data-g="status"] [data-v="sold"] { --st-c: var(--st-sold); }
 .f-chip.ic { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 3px; }
 .f-chip svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .f-floor { display: flex; gap: 7px; align-items: stretch; }
@@ -143,6 +145,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 .c-top h2 { margin: 0; font: 500 31px/1.1 var(--font-display); letter-spacing: .005em; padding: 0 22px 5px 0; border-bottom: 1px solid rgba(255, 255, 255, .55); }
 #cNum { font-variant-numeric: lining-nums tabular-nums; }
 #cNum.tick { animation: roll .16s cubic-bezier(.2, .9, .3, 1); display: inline-block; }
+#card.hd0 .c-top { display: none; }
 #cAvail { font: 500 14px/1 var(--font-body); color: #fff; padding-bottom: 7px; white-space: nowrap; }
 #cNote { margin: 14px 0 4px; font: 400 13px/1.6 var(--font-body); color: var(--cream-dim); max-width: 36ch; }
 #cNote b { display: block; margin-top: 10px; font: 500 10px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--cream-dim); }
@@ -167,18 +170,22 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 .u { transition: opacity .3s ease; }
 .u path { fill: rgba(244, 234, 214, .24); stroke: rgba(244, 234, 214, .94); stroke-width: 8; stroke-linejoin: round; transition: fill .25s ease, stroke .25s ease; }
 .u text { fill: var(--cream); font: 500 44px var(--font-body); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.u.sold path { fill: url(#hatch); stroke: rgba(244, 234, 214, .4); }
-.u.sold text { fill: rgba(244, 234, 214, .5); }
-.u.reserved path { fill: rgba(244, 234, 214, .10); stroke-dasharray: 26 16; stroke: rgba(244, 234, 214, .8); }
-.u.reserved text { fill: rgba(244, 234, 214, .78); }
+.u.available path { fill: rgba(95, 208, 122, .28); stroke: rgba(150, 232, 170, .95); }
+.u.sold path { fill: url(#hatch); stroke: rgba(255, 130, 120, .9); }
+.u.sold text { fill: rgba(255, 214, 208, .92); }
+.u.reserved path { fill: rgba(170, 177, 190, .30); stroke-dasharray: 26 16; stroke: rgba(212, 217, 226, .92); }
+.u.reserved text { fill: rgba(236, 239, 244, .9); }
 .u.dim { opacity: .28; }
 .u.sel path { fill: rgba(255, 255, 255, .56); stroke: #fff; }
-.u.sel text { fill: #1d242c; }
+.u.sel.available path { fill: rgba(95, 208, 122, .72); }
+.u.sel.reserved path { fill: rgba(190, 196, 208, .66); }
+.u.sel.sold path { fill: rgba(238, 91, 82, .62); }
+.u.sel text { fill: #101820; } .u.sel.sold text { fill: #fff; }
 .c-legend { display: flex; justify-content: center; gap: 18px; margin-top: 8px; font: 500 10px/1 var(--font-body); letter-spacing: .06em; color: var(--cream-dim); }
 .c-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(244, 234, 214, .9); background: rgba(244, 234, 214, .30); }
-.sw.rs { border-style: dashed; background: rgba(244, 234, 214, .10); }
-.sw.sd { border-color: rgba(244, 234, 214, .4); background: repeating-linear-gradient(135deg, rgba(244, 234, 214, .45) 0 1px, transparent 1px 3px); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid #96e8aa; background: rgba(95, 208, 122, .55); }
+.sw.rs { border: 1px dashed #d4d9e2; background: rgba(170, 177, 190, .5); }
+.sw.sd { border-color: #ff8278; background: repeating-linear-gradient(135deg, rgba(255, 150, 140, .75) 0 1.5px, rgba(229, 83, 75, .35) 1.5px 3px); }
 #uTable { margin-top: 10px; width: 100%; border-collapse: collapse; table-layout: fixed; font: 500 12.65px/1 var(--font-body); }
 #uTable th { text-align: left; font-weight: 500; color: var(--cream-dim); padding: 0 4px 8px; border-bottom: 1px solid rgba(255, 255, 255, .20); white-space: nowrap; }
 #uTable td { padding: 0 4px; height: 23px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -190,7 +197,10 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 .st::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--st-c); box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); }
 tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-reserved); } tr.sold { --st-c: var(--st-sold); }
 #res { display: grid; grid-template-columns: minmax(0, 1fr) 262px; gap: 18px; margin-top: 11px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .20); }
-#rName { margin: 0; font: 500 20px/1.1 var(--font-display); }
+#rName { margin: 0; font: 500 20px/1.1 var(--font-display); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rsb { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font: 500 11px/1 var(--font-body); letter-spacing: .02em; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .34); }
+.rsb i { width: 8px; height: 8px; border-radius: 50%; background: var(--st-c); }
+.rsb.available { --st-c: var(--st-available); } .rsb.reserved { --st-c: var(--st-reserved); } .rsb.sold { --st-c: var(--st-sold); }
 #rPrice { margin: 7px 0 0; font: 500 27px/1 var(--font-display); font-variant-numeric: lining-nums; }
 #rPpm { margin: 5px 0 0; font: 400 11px/1 var(--font-body); color: var(--cream-dim); }
 #rRows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
@@ -384,8 +394,8 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 .p-row { display: flex; align-items: center; gap: 22px; margin-top: 16px; }
 #pName { margin: 0; font: 500 56px/1 var(--font-display); letter-spacing: .005em; white-space: nowrap; }
 .p-pill { display: inline-flex; align-items: center; gap: 9px; padding: 9px 17px; border-radius: 999px; border: 1px solid rgba(43, 33, 24, .32); font: 500 15px/1 var(--font-body); background: rgba(255, 255, 255, .72); white-space: nowrap; }
-.p-pill i { width: 10px; height: 10px; border-radius: 50%; background: #5f7d25; }
-.p-pill.na i { background: #a3a3a3; }
+.p-pill i { width: 10px; height: 10px; border-radius: 50%; background: var(--st-av-lt); }
+.p-pill.reserved i { background: #a3a9b3; } .p-pill.sold i { background: #e0453c; }
 .p-tags { display: flex; gap: 14px; margin-top: 20px; }
 .p-tag { display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px 12px 18px; border-radius: 999px; border: 1px solid rgba(43, 33, 24, .4); font: 500 17px/1 var(--font-body); background: rgba(255, 255, 255, .72); pointer-events: none; cursor: default; white-space: nowrap; }
 .p-tag svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -404,8 +414,8 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #pbRows li svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 #pbRows li span { flex: 1; }
 #pbRows li b { font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
-#pbRows li b i { width: 10px; height: 10px; border-radius: 50%; background: #5f7d25; }
-#pbRows li b i.na { background: #a3a3a3; }
+#pbRows li b i { width: 10px; height: 10px; border-radius: 50%; background: var(--st-av-lt); }
+#pbRows li b i.reserved { background: #a3a9b3; } #pbRows li b i.sold { background: #e0453c; }
 #pbTour { position: relative; display: block; width: 100%; aspect-ratio: 16 / 5.3; margin-top: 14px; padding: 0; border-radius: 14px; overflow: hidden; border: 0; cursor: pointer; background: #3a2d22; color: #fff; }
 #pbTour img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
 #pbTour:hover img { transform: scale(1.04); }
@@ -906,7 +916,7 @@ button.rl:hover { filter: brightness(1.22); }
     var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", PLAN.vb.join(" ")); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Floor plan");
     var defs = '<defs><pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-      '<rect width="22" height="22" fill="rgba(110,118,130,.30)"/><rect width="5" height="22" fill="rgba(244,234,214,.34)"/></pattern></defs>';
+      '<rect width="22" height="22" fill="rgba(229,83,75,.30)"/><rect width="5" height="22" fill="rgba(255,150,140,.42)"/></pattern></defs>';
     var g = Object.keys(PLAN.units).sort(function (a, b) { return a - b; }).map(function (id) {
       var u = PLAN.units[id];
       return '<g class="u" id="u-' + id + '" data-u="' + id + '"><path d="' + u.d + '"/><text x="' + u.c[0] + '" y="' + u.c[1] + '">' + id + '</text><title>Unit ' + id + '</title></g>';
@@ -979,7 +989,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function renderRes(n) {
     var u = ULV[n][selUnit], can = canExplore(n, selUnit);
-    rName.textContent = "Residence " + u.num; rPrice.textContent = "USD " + fmt(u.price); rPpm.textContent = "USD " + fmt(u.ppm) + " / m²";
+    rName.innerHTML = "Residence " + u.num + '<span class="rsb ' + u.status + '"><i></i>' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span>"; rPrice.textContent = "USD " + fmt(u.price); rPpm.textContent = "USD " + fmt(u.ppm) + " / m²";
     rRows.innerHTML = "<li>" + ICON.bed + u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") + "</li><li>" + ICON.area + u.total + " m² Total Area</li><li>" + (u.view === "sea" ? ICON.sea + "Sea View" : ICON.city + "City View") + "</li><li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";
     exLbl.textContent = "Explore Residence " + u.num; exBtn.classList.toggle("na", !can); exBtn.setAttribute("aria-disabled", can ? "false" : "true"); exBtn.title = can ? "" : "Walkthrough coming soon";
   }
@@ -988,7 +998,7 @@ button.rl:hover { filter: brightness(1.22); }
     shownBand = b;
     var info = levelInfo(b), plan = info.plan && !!UD;
     cMap.classList.toggle("empty", !info.plan); cMap.closest(".c-mapwrap").classList.toggle("noplan", !info.plan);
-    cBody.hidden = !plan; cNote.hidden = plan || info.plan;
+    cBody.hidden = !plan; cNote.hidden = plan || info.plan; gid("card").classList.toggle("hd0", plan);
     if (!info.plan) { cPre.textContent = info.title; cNum.textContent = ""; cAvail.textContent = ""; cNote.innerHTML = info.text + "<b>" + info.foot + "</b>"; }
     else {
       cPre.textContent = "Level "; cNum.textContent = info.n;
@@ -1636,9 +1646,9 @@ button.rl:hover { filter: brightness(1.22); }
   function planUnit(lv) { var id = lv === 30 ? FLOOR_UNIT : FLOOR2_UNIT; return UD && ULV[lv] ? ULV[lv][id] : null; }
   function fillPlan(lv) {
     var u = planUnit(lv); if (!u) return; planNum = u.num;
-    var avail = u.status === "available", sea = u.view === "sea", st = avail ? "Available" : "Not available";
+    var avail = u.status === "available", sea = u.view === "sea", st = u.status.charAt(0).toUpperCase() + u.status.slice(1);
     gid("pName").textContent = gid("pbName").textContent = "Residence " + u.num;
-    gid("pAvail").className = "p-pill" + (avail ? "" : " na"); gid("pAvail").lastChild.textContent = st;
+    gid("pAvail").className = "p-pill" + (avail ? "" : " " + u.status); gid("pAvail").lastChild.textContent = st;
     gid("pLevel").textContent = "Level " + u.n; gid("pView").textContent = sea ? "Sea View" : "City View";
     gid("pViewIc").innerHTML = (sea ? IC.waves : IC.city).replace("<svg", '<svg width="22" height="22" style="display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"');
     gid("pViewTag").style.gap = "10px"; gid("pViewTag").style.display = "inline-flex";
@@ -1646,7 +1656,7 @@ button.rl:hover { filter: brightness(1.22); }
     gid("pbBeds").innerHTML = IC.bed + "<b>" + u.beds + "</b>" + (u.beds === 1 ? "Bedroom" : "Bedrooms");
     gid("pbArea").innerHTML = IC.area + "<b>" + u.total + " m²</b>Total Area";
     var rent = Math.round(u.price * (+u.yld) / 100 / 12 / 10) * 10;
-    var rows = [["bars", "Availability", '<i class="' + (avail ? "" : "na") + '"></i>' + st], [sea ? "waves" : "city", "Orientation", sea ? "Sea View" : "City View"], ["layers", "Floor", "Level " + u.n], ["plan", "Layout", "Type " + "ABCDEFGHI".charAt(u.id - 1)],
+    var rows = [["bars", "Availability", '<i class="' + (avail ? "" : u.status) + '"></i>' + st], [sea ? "waves" : "city", "Orientation", sea ? "Sea View" : "City View"], ["layers", "Floor", "Level " + u.n], ["plan", "Layout", "Type " + "ABCDEFGHI".charAt(u.id - 1)],
                 ["tag", "Price per m²", "USD " + fmt(u.ppm)], ["bars", "Estimated Rental Yield", u.yld + "% gross"], ["coins", "Estimated Monthly Rent", "USD " + fmt(rent)]];
     gid("pbRows").innerHTML = rows.map(function (r) { return "<li>" + IC[r[0]] + "<span>" + r[1] + "</span><b>" + r[2] + "</b></li>"; }).join("");
     gid("pbImg").src = lv === 30 ? "res30.webp" : "residence.webp";

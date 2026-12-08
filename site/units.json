@@ -10,63 +10,72 @@
    "interior": 95,
    "exterior": 15,
    "view": "sea",
-   "bay": 2
+   "bay": 2,
+   "baths": 2
   },
   "2": {
    "beds": 2,
    "interior": 88,
    "exterior": 10,
    "view": "sea",
-   "bay": 2
+   "bay": 2,
+   "baths": 2
   },
   "3": {
    "beds": 2,
    "interior": 94,
    "exterior": 10,
    "view": "sea",
-   "bay": 1
+   "bay": 1,
+   "baths": 2
   },
   "4": {
    "beds": 1,
    "interior": 66,
    "exterior": 6,
    "view": "sea",
-   "bay": 2
+   "bay": 2,
+   "baths": 1
   },
   "5": {
    "beds": 2,
    "interior": 86,
    "exterior": 10,
    "view": "city",
-   "bay": 1
+   "bay": 1,
+   "baths": 2
   },
   "6": {
    "beds": 3,
    "interior": 113,
    "exterior": 15,
    "view": "city",
-   "bay": 0
+   "bay": 0,
+   "baths": 3
   },
   "7": {
    "beds": 2,
    "interior": 92,
    "exterior": 12,
    "view": "city",
-   "bay": 0
+   "bay": 0,
+   "baths": 2
   },
   "8": {
    "beds": 3,
    "interior": 116,
    "exterior": 14,
    "view": "city",
-   "bay": 0
+   "bay": 0,
+   "baths": 3
   },
   "9": {
    "beds": 1,
    "interior": 72,
    "exterior": 6,
    "view": "city",
-   "bay": 1
+   "bay": 1,
+   "baths": 1
   }
  },
  "reserved": {
@@ -266,14 +275,16 @@
    "8": {
     "beds": 2,
     "interior": 98,
-    "exterior": 12
+    "exterior": 12,
+    "baths": 2
    }
   },
   "20": {
    "5": {
     "beds": 2,
     "interior": 72,
-    "exterior": 8
+    "exterior": 8,
+    "baths": 2
    }
   }
  }

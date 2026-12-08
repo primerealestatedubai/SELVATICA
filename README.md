@@ -15,6 +15,7 @@ cd site && python3 -m http.server 8765
 | --- | --- |
 | Front screen | Left glass box: the Selvática logo and the filters (availability, price, bedrooms, layout by total area, floor selector, orientation) with a **Matching Residences** button that shades the matching units on the building. Right glass box: the level card (plan, unit table, selected residence). Hover any level, or use the floor selector, to change the level. **Front / Left / Rear / Right** is a toggle only for now. **Request Information** (top right, on every screen) opens the contact form (it does not send anything yet). Unit data is placeholder data in `units.json`. |
 | **Explore Residence** (levels 30 and 20 only) | Flight into the unit, then the **plan screen**: the plan video moves left on white, title block (Residence number, Available pill, Level and View tags) and a details box on the right (price, price per m², bedrooms, area, rows, Enter Virtual Tour). Scrolling is locked here. **Back to Building** reverses the flight. |
+| **Purchase Command Center** (button under *Back to Building* on the plan screen, levels 30 and 20) | Full-screen page in the green of the request form: Prime logo and **Request Information** in the top bar. Left: the unit's 2D plan, price, price per m² and features (bedrooms, bathrooms, area, level, view) with **Back to Residence**. Middle: the payment plan (reservation USD 5,000, 10% down payment less the reservation, 20% during construction, 70% at handover) and the purchase options. **Mortgage**: equity contribution slider (20-80%), interest rate slider (3-9%), loan term (15 / 20 / 25 / 30 years), own capital and estimated monthly payment (standard annuity). **Cash Purchase**: developer payment plan or pay in full (placeholder 3% discount, `CASH_DISC` in the code). Right: rental potential (monthly and annual rent, gross yield), the living room picture, and **Submit an Offer** / **Get Personalized Proposal** (buttons only for now). Esc or Back to Residence returns to the plan. |
 | **Enter Virtual Tour** | The plan zooms to the front door by itself, then scrolling walks through the apartment. A bar at the bottom shows the rooms (Living Room, Dining Room, Kitchen, Master Bedroom, Bedroom 2 on level 20); the current room is highlighted and a click glides to it. **Back to Residence ... Overview** (under the logo) stays visible and returns to the plan screen. |
 | Rooftop corner view | Pool and Terrace labels (with leader lines) open a photo pop-up; the Gym label is shown but not clickable (no image yet). **Explore Main Level** / **Explore Upper Level** open the top view on that level. **Back to Building** is bottom left. |
 | Click the **rooftop** (top level) | Clip 1 pushes in to the top of the tower, clip 2 swings to the corner view of the rooftop amenities. **Back** (or Esc) plays it in reverse. |
@@ -29,6 +30,7 @@ cd site && python3 -m http.server 8765
 ```
 site/
   index.html          the whole page (HTML + CSS + JS in one file)
+  plan20.webp, plan30.webp  2D plans shown in the Purchase Command Center
   units.json          placeholder unit data: types (beds, areas, view), prices, reserved / sold units per level, and per-unit overrides (edit by hand)
   residence.webp, res30.webp, tb*.webp, area_*.webp, modal_bld.webp   images of the plan screen, the tour bar, the rooftop pop-ups and the request form
   building.webp       the front elevation of the tower (hover layer and hub picture)
@@ -87,7 +89,7 @@ Clips are encoded for scrubbing: H.264, no audio, keyframe every 6 frames, `-mov
 - Gym and Wellness Center have no photo yet (the Gym label is not clickable; the Wellness Center label was removed).
 - Top-view area names come from the labelled amenity plans; their outlines were drawn by eye and may need nudging.
 - Floor plan: level 30 unit 8 (full walkthrough) and level 20 unit 5 (flight and the first four walkthrough clips, plan > entrance > living > dining > kitchen) open a plan; levels 1 to 5 share the same placeholder plan and units as the other levels.
-- Floor plans, Available units and booking actions are not built yet (the side menu was removed).
+- Floor plans, Available units and booking actions are not built yet (the side menu was removed). In the Purchase Command Center, **Submit an Offer** and **Get Personalized Proposal** do nothing yet, and the payment percentages, reservation amount, cash discount and mortgage defaults are placeholders.
 - Clip 8 is 720p enlarged to 1920x1080; upscale it to 1080p for full sharpness. The walkthrough is deliberately 720p.
 - The pool view (end of the scroll) is the last stop so far; more clips are to follow.
 

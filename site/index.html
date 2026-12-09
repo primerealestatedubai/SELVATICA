@@ -307,6 +307,10 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #v8 { transition: opacity .25s linear; }
 #scrollCue { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom, 0px)); z-index: 4; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; opacity: 0; transition: opacity .5s ease; font: 500 10px/1 var(--font-body); letter-spacing: .3em; text-transform: uppercase; color: var(--cream); text-shadow: 0 1px 10px rgba(6, 11, 19, .6); }
 #scrollCue.on { opacity: 1; }
+#ldCue { position: absolute; left: 50%; bottom: max(34px, env(safe-area-inset-bottom, 0px)); z-index: 7; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 11px 20px 11px 16px; border-radius: 99px; background: rgba(20, 16, 12, .55); color: #fff; pointer-events: none; opacity: 0; transition: opacity .35s ease; font: 500 10px/1 var(--font-body); letter-spacing: .3em; text-transform: uppercase; }
+#ldCue.on { opacity: 1; }
+#ldCue::before { content: ""; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: ldspin .8s linear infinite; }
+@keyframes ldspin { to { transform: rotate(360deg); } }
 #scrollCue.dark { color: #2b2118; text-shadow: none; }
 #scrollCue.dark i { background: linear-gradient(180deg, rgba(43, 33, 24, 0), rgba(43, 33, 24, .9)); }
 #scrollCue i { display: block; width: 1px; height: 38px; background: linear-gradient(180deg, rgba(244, 234, 214, 0), rgba(244, 234, 214, .95)); transform-origin: top; animation: cue 1.8s ease-in-out infinite; }
@@ -672,12 +676,12 @@ button.rl:hover { filter: brightness(1.22); }
   <div id="xray" aria-hidden="true"></div>
   <svg id="availSvg" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="Availability of the units on each floor"></svg>
   <video id="v1" class="vid" src="stage1.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <video id="v2" class="vid" src="stage2.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <video id="v6" class="vid" src="stage7.mp4" muted playsinline preload="metadata" aria-hidden="true"></video>
-  <video id="v8" class="vid" src="stage14.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <video id="v5" class="vid" src="stage30_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <video id="v7" class="vid" src="stage20_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v2" class="vid" src="stage2.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="v6" class="vid" src="stage7.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="v8" class="vid" src="stage14.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="v5" class="vid" src="stage30_k15.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="v7" class="vid" src="stage20_k15.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <img id="planMain" class="plan" src="plan_main.webp" alt="Main floor of the rooftop amenities, seen from above" draggable="false">
   <img id="planTop" class="plan" src="plan_top.webp" alt="Top floor of the rooftop amenities, seen from above" draggable="false">
   <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
@@ -759,6 +763,7 @@ button.rl:hover { filter: brightness(1.22); }
   </div>
   <div id="tip" aria-hidden="true"><span class="n"></span><span class="t"></span></div>
   <div id="spotGlow" aria-hidden="true"></div>
+  <div id="ldCue" aria-hidden="true">Loading</div>
   <div id="scrollCue" aria-hidden="true"><span>Scroll</span><i></i></div>
   <div id="spotTip" aria-hidden="true"><span class="t">Click to explore</span></div>
 </div>
@@ -1236,11 +1241,40 @@ button.rl:hover { filter: brightness(1.22); }
   }
   var s1 = new Scrubber(v1), s2 = new Scrubber(v2);
 
+  // ---- Loading. Only clip 1 is fetched at once; the flight clips follow, then the walkthrough of the level on show, then the rest. Anything the visitor asks for sooner is fetched at once
+  //      (vload), and a flight never starts before its clip is in memory (seekTo waits for it), so a fresh page cannot stutter in the middle of a move. ----
+  var ldCue = document.getElementById("ldCue"), LDN = 0;
+  function vload(el) {                            // resolves once the whole clip is buffered (or the browser has stopped fetching it, or it failed / took far too long)
+    if (el.__ld) return el.__ld;
+    var wasNone = el.preload === "none"; el.preload = "auto";
+    el.__ld = new Promise(function (res) {
+      var t0 = Date.now(), lastEnd = 0, lastGrow = t0;
+      if (wasNone) { try { el.load(); } catch (e) {} el.addEventListener("loadeddata", function () { if (touchPrimed) primeVid(el); }, { once: true }); }
+      (function poll() {
+        var d = el.duration, e = 0; try { var b = el.buffered; e = b.length ? b.end(b.length - 1) : 0; } catch (x) {}
+        if (e > lastEnd + 0.05) { lastEnd = e; lastGrow = Date.now(); }
+        if ((d && e >= d - 0.3) || el.error || (el.readyState >= 3 && el.networkState === 1 && Date.now() - lastGrow > 1500) || Date.now() - t0 > 45000) return res();
+        setTimeout(poll, 100);
+      })();
+    });
+    return el.__ld;
+  }
+  function gate(el) {                             // like vload, and shows the small Loading pill if the wait is noticeable
+    var p = vload(el), tm = setTimeout(function () { tm = 0; LDN++; ldCue.classList.add("on"); }, 500);
+    return p.then(function () { if (tm) clearTimeout(tm); else if (--LDN <= 0) { LDN = 0; ldCue.classList.remove("on"); } });
+  }
+  var touchPrimed = false;
+  function primeVid(v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); }
+  var LOW = [v2, v3, v8, v6], lowOn = false, wFiles = 0;
+  function lowKick() { if (lowOn) return; lowOn = true; LOW.reduce(function (p, el) { return p.then(function () { return vload(el); }); }, Promise.resolve()); }
+  [v1, v5, v7].reduce(function (p, el) { return p.then(function () { return vload(el); }); }, Promise.resolve()).then(function () { setTimeout(lowKick, 12000); });
   function seekTo(el, t) {                        // resolves once the video really shows time t
-    return new Promise(function (res) {
-      if (Math.abs(el.currentTime - t) < 0.001 && !el.seeking) return res();
-      var f = function () { el.removeEventListener("seeked", f); res(); };
-      el.addEventListener("seeked", f); el.currentTime = t;
+    return gate(el).then(function () {
+      return new Promise(function (res) {
+        if (Math.abs(el.currentTime - t) < 0.001 && !el.seeking) return res();
+        var done = false, to = 0, f = function () { if (done) return; done = true; clearTimeout(to); el.removeEventListener("seeked", f); res(); };
+        to = setTimeout(f, 4000); el.addEventListener("seeked", f); try { el.currentTime = t; } catch (e) { f(); }
+      });
     });
   }
 
@@ -1527,6 +1561,7 @@ button.rl:hover { filter: brightness(1.22); }
       })();
     });
   }
+  var BACK20 = 1.45;                                // the way back to the building plays this much faster than the way in
   function backFloor20() {
     if (mode !== "floor") return;
     if (wLive && wLoops && wT > 0.996 && wTau / wTotal > 0.996) {   // finished: the last picture is the plan again, so go straight back
@@ -1541,7 +1576,7 @@ button.rl:hover { filter: brightness(1.22); }
     var fc = FC[flightLvl], v = fc.v, s7 = fc.s; v.pause(); var d = v.duration || fc.DUR, t0 = performance.now(); s7.want = d - 0.03;
     (function loop(now) {
       if (my !== token) return;
-      var u = Math.max(0, fc.T - (now - t0) / 1000), t = Math.min(posAt(fc.W, u), d - 0.03);
+      var u = Math.max(0, fc.T - (now - t0) / 1000 * BACK20), t = Math.min(posAt(fc.W, u), d - 0.03);
       v.style.opacity = 1; s7.seek(t); fx20(t);
       if (t * fc.K < 2.5 && !uiBack) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }
       if (u > 0) { requestAnimationFrame(loop); return; }
@@ -1557,7 +1592,7 @@ button.rl:hover { filter: brightness(1.22); }
   //      The clips sit one after another inside a few video files (WALK.segs), each also saved played backwards. A clip marked rev is a clip played backwards (the way back out of a room).
   //      The scroll sets a target position; the footage PLAYS towards it at a speed that follows the distance (never faster than W_RMAX), instead of jumping the video about with seeks,
   //      so it stays smooth however fast the visitor scrolls. Going forward uses the forward files, going back uses the backwards files, so both directions are plain playback. ----
-  var wFast = false, planGate = false, tour = false, curScr = "", wTele = false, wGoal = "";
+  var wStarve = false, wFast = false, planGate = false, tour = false, curScr = "", wTele = false, wGoal = "";
   var WALK_PX = 110;                                // scroll distance per second of footage
   var W_RMAX = 4;                                   // the fastest the footage ever plays while it catches up with the scroll
   var wItems = [], wTotal = 0, wT = 0, wTau = 0, wLive = false, wAct = null, wLoaded = false, wBack = false, wMoving = false, wTouchY = null, wReady = {};
@@ -1574,13 +1609,13 @@ button.rl:hover { filter: brightness(1.22); }
     function want(k, sg) { var key = k + sg; if (!seen[key]) { seen[key] = 1; order.push(key); } }
     items.forEach(function (it) { want(it.rev ? "R" : "F", it.seg); });
     wk.segs.forEach(function (sg, i) { want("F", i); want("R", i); });
-    var chain = Promise.resolve();
+    var chain = Promise.all([vload(v1), vload(lv === 30 ? v5 : v7)]);          // the flight comes first
     order.forEach(function (key) {
       chain = chain.then(function () {
         var el = (key.charAt(0) === "F" ? V : R)[+key.slice(1)], url = el.getAttribute("data-src");
         return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { el.src = URL.createObjectURL(bl); }, function () { el.src = url; }).then(function () {
           el.preload = "auto"; el.load();
-          return new Promise(function (res) { var done = function () { ready[key] = true; res(); }; if (el.readyState >= 2) return done(); el.addEventListener("loadeddata", done, { once: true }); el.addEventListener("error", res, { once: true }); });
+          return new Promise(function (res) { var done = function () { ready[key] = true; if (++wFiles >= 3) lowKick(); res(); }; if (el.readyState >= 2) return done(); el.addEventListener("loadeddata", done, { once: true }); el.addEventListener("error", res, { once: true }); });
         });
       });
     });
@@ -1647,6 +1682,8 @@ button.rl:hover { filter: brightness(1.22); }
     var tgt = Math.min(wT * wTotal, wLimit()), err = tgt - wTau, ad = Math.abs(err);
     if (ad > (wMoving ? 0.03 : 0.07)) { wMoving = true; wMove(err > 0 ? 1 : -1, ad); } else { wMoving = false; wIdle(); }
     if (wMoving || wAct) dirty = true;
+    var starve = mode === "floor" && !wMoving && !wTele && wT * wTotal > wLimit() + 0.05;    // the visitor is ahead of the footage that has arrived
+    if (starve !== wStarve) { wStarve = starve; ldCue.classList.toggle("on", starve || LDN > 0); }
     if (mode === "floor") {
       backBtn.classList.add("on"); scrollCue.classList.remove("on");    // the back button stays while the visitor scrolls through the apartment
       if (wFast && Math.abs(wT * wTotal - wTau) < 0.15) wFast = false;
@@ -2174,7 +2211,8 @@ button.rl:hover { filter: brightness(1.22); }
   backBtn.addEventListener("click", backClick);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "floor") { if (backBtn.classList.contains("on")) backClick(); } else if (mode === "spot") backSpot(); else back(); } });
   window.addEventListener("touchstart", function prime() { // iOS only lets a video decode after a touch
-    [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); });
+    touchPrimed = true;                          // clips not fetched yet are primed as soon as they arrive (priming one now would start downloading all of them at once)
+    [v1, v2, v3, v5, v6, v7, v8].filter(function (v) { return v.__ld || v.preload !== "none"; }).concat(WA).forEach(function (v) { primeVid(v); });
     window.removeEventListener("touchstart", prime);
   }, { passive: true, once: true });
   tower.addEventListener("load", function () { dirty = true; });

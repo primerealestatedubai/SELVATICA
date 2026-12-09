@@ -1650,7 +1650,7 @@ button.rl:hover { filter: brightness(1.22); }
   var wStarve = false, wFast = false, planGate = false, tour = false, curScr = "", wTele = false, wGoal = "";
   var WALK_PX = 110;                                // scroll distance per second of footage
   var W_FMAX = 3.5, W_GLIDE = 6;                 // a click on a room: the footage never plays faster than this (the decoder skips and stutters above it), and a longer way is covered by a fade to a place W_GLIDE seconds before the room
-  var W_INTRO_RATE = 1.5, wIntro = false, wPend = "", wRampT = 0, W_RMAX = 4;                                   // the fastest the footage ever plays while it catches up with the scroll
+  var W_INTRO_RATE = 3, wIntro = false, wPend = "", wRampT = 0, W_RMAX = 4;                                   // the fastest the footage ever plays while it catches up with the scroll
   var wItems = [], wTotal = 0, wT = 0, wTau = 0, wLive = false, wAct = null, wLoaded = false, wBack = false, wMoving = false, wTouchY = null, wReady = {};
   var WSTATE = {}, wLvl = 30, wLoops = true;        // per level: the clip list, its length, which files are loaded; wLoops: the walkthrough ends on the plan again (level 30), so the end of it is a place to leave from
   [30, 20].forEach(function (lv) { if (!WALKS[lv]) return; var items = [], tot = 0; WALKS[lv].items.forEach(function (it) { var d = it.b - it.a; items.push({ id: it.id, seg: it.seg, a: it.a, b: it.b, rev: !!it.rev, t0: tot, d: d }); tot += d; }); WSTATE[lv] = { items: items, total: tot, loaded: false, ready: {} }; });

@@ -478,10 +478,11 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
   transform: translateX(-50%) translateY(18px) scale(var(--ps)); transform-origin: 50% 100%; opacity: 0; pointer-events: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
   background: linear-gradient(180deg, rgba(168, 134, 108, .62), rgba(116, 88, 66, .68)); border: 1px solid rgba(255, 255, 255, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 14px 40px rgba(40, 24, 10, .34);
   -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); color: #fff6e8; font-family: var(--font-body); }
-#tbHint { position: absolute; left: 50%; bottom: calc(max(26px, env(safe-area-inset-bottom, 0px)) + 154px * var(--ps) + 14px); z-index: 4; transform: translateX(-50%) translateY(10px); white-space: nowrap; padding: 10px 22px; border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
+#tbHint, #spHint { position: absolute; left: 50%; bottom: calc(max(26px, env(safe-area-inset-bottom, 0px)) + 154px * var(--ps) + 14px); z-index: 4; transform: translateX(-50%) translateY(10px); white-space: nowrap; padding: 10px 22px; border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
   font: 500 clamp(13px, calc(16px * var(--ps)), 17px)/1 var(--font-body); letter-spacing: .08em; color: #fff; text-shadow: 0 1px 8px rgba(30, 18, 8, .55); background: rgba(52, 38, 26, .42); border: 1px solid rgba(255, 255, 255, .28);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 26px rgba(40, 24, 10, .25); }
-#tbHint.on { opacity: 1; transform: translateX(-50%); }
+#tbHint.on, #spHint.on { opacity: 1; transform: translateX(-50%); }
+#spHint { bottom: max(34px, env(safe-area-inset-bottom, 0px)); background: rgba(40, 30, 20, .52); }   /* the rooftop: bottom centre */
 #tbar.on { opacity: 1; transform: translateX(-50%) scale(var(--ps)); pointer-events: auto; }
 .tb { flex: none; width: 176px; padding: 0; background: none; border: 0; cursor: pointer; color: inherit; text-align: center; }
 .tb .im { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255, 255, 255, .25); transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
@@ -755,6 +756,7 @@ button.rl:hover { filter: brightness(1.22); }
   </div>
   <div id="tbar" aria-label="Virtual tour"></div>
   <div id="tbHint" aria-hidden="true">Select an area or scroll to explore</div>
+  <div id="spHint" aria-hidden="true">Scroll to explore</div>
   <div id="rscr">
     <svg id="rsvg" aria-hidden="true"></svg>
     <div id="rlabs"></div>
@@ -1295,6 +1297,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   function go() {                                 // forward: native playback, clip 1 then clip 2
     if (mode !== "hub") return;
+    vload(v6); vload(v8);                         // the terrace and pool clips are fetched while the camera flies up
     mode = "play"; atTop = false; var my = ++token;
     setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
     v1.pause(); v2.pause(); v1.playbackRate = v2.playbackRate = RATE;
@@ -2061,7 +2064,9 @@ button.rl:hover { filter: brightness(1.22); }
   function goSpot(pool) {
     if (mode !== "roof") return;
     mode = "spotpl"; var my = ++token; spotOn(false); backBtn.classList.remove("on"); cta.classList.remove("on");
-    var p8 = pool ? seekTo(v8, (v8.duration || 18) - 0.04) : null;                  // the pool view (the last picture of the footage) waits ready, out of sight
+    spotKind = pool ? "pool" : "terrace"; v8ok = false; scrollLive = false; poolView = false;
+    var p8 = pool ? seekTo(v8, (v8.duration || 18) - 0.04) : vload(v8).then(function () { return seekTo(v8, 0); });   // the pool view (the last picture of the footage) / the start of the scroll clip waits ready, out of sight
+    p8.then(function () { if (my === token) v8ok = true; });
     v6.pause(); v6.playbackRate = RATE6;
     seekTo(v6, 0).then(function () {
       if (my !== token) return;
@@ -2070,26 +2075,23 @@ button.rl:hover { filter: brightness(1.22); }
         if (my !== token) return;
         if (v6.currentTime < (pool ? (v6.duration || 5) * POOL_HALF : (v6.duration || 5) - 0.05) && !v6.ended) { dirty = true; requestAnimationFrame(loop); return; }
         v6.pause(); dirty = true; scrollT = scrollC = 0;
-        if (!pool) { mode = "spot"; backBtn.classList.add("on"); return; }
+        if (!pool) { mode = "spot"; backBtn.classList.add("on"); spHint.classList.add("on"); scrollStart(); return; }
         p8.then(function () {
           if (my !== token) return;
           v8.style.transition = "opacity .9s ease"; v8.style.opacity = 1; dirty = true;
           var fa = performance.now();
-          (function fade() { if (my !== token) return; dirty = true; if (performance.now() - fa < 950) { requestAnimationFrame(fade); return; } v8.style.transition = ""; poolView = true; mode = "spot"; backBtn.classList.add("on"); })();
+          (function fade() { if (my !== token) return; dirty = true; if (performance.now() - fa < 950) { requestAnimationFrame(fade); return; } v8.style.transition = ""; poolView = true; mode = "spot"; backBtn.classList.add("on"); spHint.classList.add("on"); scrollStart(); })();
         });
       })();
     });
   }
   function backSpot() {
     if (mode !== "spot") return;
-    mode = "spotpl"; var my = ++token; backBtn.classList.remove("on"); v6.pause();
+    mode = "spotpl"; var my = ++token; backBtn.classList.remove("on"); v6.pause(); spHint.classList.remove("on");
     scrollCue.classList.remove("on");
-    poolBack = scrollC > 0.004;
-    scrollT = scrollC > 0.5 ? 1 : 0;                // in the second half the picture is on its way back to the terrace view, so finish that way
-    (function settle() {                            // if the visitor has scrolled on, ease back to the terrace view first
+    scrollT = 0; poolBack = scrollC > 0.004;        // if the visitor has scrolled on, the picture first runs back to where the click left it, at a steady speed
+    (function settle() {
       if (my !== token) return;
-      if (scrollC > 0.5 && scrollC < 0.9985) { scrollT = 1; requestAnimationFrame(settle); return; }
-      if (scrollC >= 0.9985) { scrollC = scrollT = 0; }
       if (scrollC > 0.004) { scrollT = 0; requestAnimationFrame(settle); return; }
       scrollC = 0; poolBack = false; scrollLive = false; scrubbing = true;
       if (poolView) { poolView = false; v8.style.transition = "opacity .9s ease"; v8.style.opacity = 0; var fb0 = performance.now(); (function fo() { if (my !== token) return; dirty = true; if (performance.now() - fb0 < 950) { requestAnimationFrame(fo); return; } v8.style.transition = ""; reverse(true); })(); }   // dissolve back to the half-way terrace picture, then the camera rises to the corner view
@@ -2113,24 +2115,33 @@ button.rl:hover { filter: brightness(1.22); }
   }
 
   // ---- Terrace view: scrolling (wheel, touch drag or arrow keys) scrubs the next clip, so the camera turns to the pool ----
-  var SCROLL_PX = 8800;                            // wheel distance for the whole scroll: the clip (terrace, pool edge, turn to the sea: 18 s) forwards, then the same clip backwards to the start (36 s of picture)
+  // The terrace scrolls forwards through the long clip up to just before the pool; the pool view scrolls backwards from the view of the sea to the run in close to the pool.
+  var SPOT_END = { terrace: 7.0, pool: 9.0 };        // seconds in the 18 s clip where the scroll stops (terrace: from 0 forwards; pool: from the last picture backwards)
+  var SPOT_PX = 130;                                 // wheel distance per second of footage
+  var spotKind = "terrace", v8ok = false, scrollRun = false;
   var s8 = new Scrubber(v8), poolBack = false, scrollT = 0, scrollC = 0, scrollLive = false, touchY = null;
-  var scrollCue = document.getElementById("scrollCue");
-    function scrollTick() {
-    if (!scrollLive) return;
-    var d = v8.duration || 5, nowT = performance.now(), dt = Math.min(0.05, (nowT - (scrollTick.t || nowT)) / 1000); scrollTick.t = nowT;
-    if (poolBack) scrollC = Math.max(scrollT, scrollC - dt * RATE_POOL / (2 * d));   // the way back from the pool runs at the same steady speed
+  var scrollCue = document.getElementById("scrollCue"), spHint = document.getElementById("spHint");
+  function spotSpan() { var d = v8.duration || 18, a = spotKind === "pool" ? d - 0.04 : 0, b = SPOT_END[spotKind]; return { a: a, b: b, s: Math.abs(b - a) }; }
+  function scrollTick() {
+    if (!scrollLive) { scrollRun = false; return; }
+    var sp = spotSpan(), nowT = performance.now(), dt = Math.min(0.05, (nowT - (scrollTick.t || nowT)) / 1000); scrollTick.t = nowT;
+    if (poolBack) scrollC = Math.max(scrollT, scrollC - dt * RATE_POOL / sp.s);   // the way back runs at a steady speed
     else { scrollC += (scrollT - scrollC) * 0.14; if (Math.abs(scrollT - scrollC) < 0.0004) scrollC = scrollT; }
-    v8.style.opacity = scrollC > 0.002 ? 1 : 0;
-    if (scrollC > 0.002) { var pos = scrollC * 2, tt = pos <= 1 ? pos * d : (2 - pos) * d; s8.seek(Math.max(0, Math.min(tt, d - 0.04))); dirty = true; }   // first half: forwards to the view of the sea; second half: the same footage backwards to the start
+    v8.style.opacity = (poolView || scrollC > 0.002) ? 1 : 0;
+    if (scrollC !== scrollTick.c) { scrollTick.c = scrollC; s8.seek(Math.max(0, Math.min(sp.a + (sp.b - sp.a) * scrollC, (v8.duration || 18) - 0.04))); dirty = true; }
     requestAnimationFrame(scrollTick);
   }
-  function scrollBy(dq) { return false; }   // no scrolling on these views for now: the picture stays where the click took it
+  function scrollStart() { scrollT = scrollC = 0; poolBack = false; scrollTick.c = -1; scrollTick.t = 0; scrollLive = true; if (!scrollRun) { scrollRun = true; requestAnimationFrame(scrollTick); } }
+  function scrollBy(dq) {
+    if (mode !== "spot" || !scrollLive) return false;
+    if (!v8ok) { gate(v8); return false; }            // the clip is still arriving: the Loading pill shows meanwhile
+    scrollT = Math.max(0, Math.min(1, scrollT + dq)); return true;
+  }
   window.addEventListener("wheel", function (e) {
     if (mode !== "spot") return;
     e.preventDefault();
     var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-    scrollBy(dy / SCROLL_PX);
+    scrollBy(dy / (SPOT_PX * spotSpan().s));
   }, { passive: false, capture: true });
   window.addEventListener("touchstart", function (e) { touchY = e.touches.length ? e.touches[0].clientY : null; }, { passive: true });
   window.addEventListener("touchmove", function (e) {

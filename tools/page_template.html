@@ -1784,13 +1784,16 @@ button.rl:hover { filter: brightness(1.22); }
   function enterTour() {                             // the first clip (the plan zooms in to the front door) plays by itself, then the scroll takes over
     if (!planGate || mode !== "floor" || !wLive || !wItems.length) return;
     planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on"); tbHint.classList.add("on");
-    var ei = wLvl === 20 ? 1 : 0;                    // level 20: the first clip is the front door, the second carries on into the living room, which is where the tour stops (matching the picture in the box)
-    wFast = false; wT = (wItems[ei].t0 + wItems[ei].d) / wTotal;
+    wFast = false;
+    if (wLvl === 20) {                               // level 20: no front-door clips, the plan fades straight into the living room (where the first clips would have ended, matching the picture in the box)
+      var lp = wE("E02");
+      wTeleport(lp, 1, function () { if (Math.abs(wTau - lp) > 0.12) wT = lp / wTotal; });   // (if the footage has not arrived yet, it plays there as before)
+    } else wT = (wItems[0].t0 + wItems[0].d) / wTotal;
   }
   function wE(id) { for (var i = 0; i < wItems.length; i++) if (wItems[i].id === id) return wItems[i].t0 + wItems[i].d; return 0; }
   function wTeleport(pos, dir, then) {               // a fade to another place in the walkthrough: a still of the picture stays up, the footage is moved, the still fades out
     if (Math.abs(wTau - pos) < 0.12) { then(); return; }
-    var s = wSrc(wItemAt(pos, dir), dir, pos), src = wAct, c = wsnap;
+    var s = wSrc(wItemAt(pos, dir), dir, pos), src = wAct || wBase(), c = wsnap;   // (from the plan itself, nothing is playing yet: the flight's last picture is the still)
     if (!src || !wReady[wKey(s.el)]) { then(); return; }
     var w = src.videoWidth || 1280, h = src.videoHeight || 720;
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
@@ -1815,7 +1818,8 @@ button.rl:hover { filter: brightness(1.22); }
     mode = "wback"; backBtn.classList.remove("on");
     function rewind() { wT = 0; wBack = true; (function settle() { if (wTau > 0.06) { requestAnimationFrame(settle); return; } done(); })(); }
     var E1 = wItems[0].t0 + wItems[0].d;
-    if (wTau > E1 + 0.3) wTeleport(E1, -1, rewind); else rewind();
+    if (wLvl === 20) { if (wTau > 0.3) wTeleport(0, 1, rewind); else rewind(); }       // level 20: straight from where the visitor is to the plan, the front door is not visited
+    else if (wTau > E1 + 0.3) wTeleport(E1, -1, rewind); else rewind();
   }
   function backClick() {
     if (mode === "floor") { if (tour) backOverview(); else if (planGate) leavePlan(); else backFloor(); }

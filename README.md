@@ -13,6 +13,8 @@ cd site && python3 -m http.server 8765
 
 Only `stage1.mp4` is fetched at once. The two flight clips (`stage30_k15`, `stage20_k15`) come next, then the walkthrough files of the level on show (they wait for the flight clips), then the rooftop, terrace and pool clips. Anything the visitor asks for earlier is fetched immediately, and a flight, the rooftop move or the terrace/pool move never starts before its clip is fully buffered (a small "Loading" pill shows if that takes more than half a second), so a fresh page cannot stutter halfway through a move. In the tour a "Loading" pill also shows if the visitor scrolls ahead of the clips that have arrived. The way back from the level 20 unit plays 1.45 times faster than the way in (`BACK20`). `tools/apply_glitch.py` is the patch that added this to the template.
 
+The virtual tour bar has a hint pill above it (`#tbHint`): "Select an area or scroll to explore". It shows and hides together with the bar, on both levels.
+
 ## What the visitor can do
 
 | Step | What happens |

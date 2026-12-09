@@ -474,6 +474,10 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
   transform: translateX(-50%) translateY(18px) scale(var(--ps)); transform-origin: 50% 100%; opacity: 0; pointer-events: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
   background: linear-gradient(180deg, rgba(168, 134, 108, .62), rgba(116, 88, 66, .68)); border: 1px solid rgba(255, 255, 255, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 14px 40px rgba(40, 24, 10, .34);
   -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); color: #fff6e8; font-family: var(--font-body); }
+#tbHint { position: absolute; left: 50%; bottom: calc(max(26px, env(safe-area-inset-bottom, 0px)) + 154px * var(--ps) + 14px); z-index: 4; transform: translateX(-50%) translateY(10px); white-space: nowrap; padding: 10px 22px; border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
+  font: 500 clamp(13px, calc(16px * var(--ps)), 17px)/1 var(--font-body); letter-spacing: .08em; color: #fff; text-shadow: 0 1px 8px rgba(30, 18, 8, .55); background: rgba(52, 38, 26, .42); border: 1px solid rgba(255, 255, 255, .28);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 26px rgba(40, 24, 10, .25); }
+#tbHint.on { opacity: 1; transform: translateX(-50%); }
 #tbar.on { opacity: 1; transform: translateX(-50%) scale(var(--ps)); pointer-events: auto; }
 .tb { flex: none; width: 176px; padding: 0; background: none; border: 0; cursor: pointer; color: inherit; text-align: center; }
 .tb .im { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255, 255, 255, .25); transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
@@ -748,6 +752,7 @@ button.rl:hover { filter: brightness(1.22); }
     </aside>
   </div>
   <div id="tbar" aria-label="Virtual tour"></div>
+  <div id="tbHint" aria-hidden="true">Select an area or scroll to explore</div>
   <div id="rscr">
     <svg id="rsvg" aria-hidden="true"></svg>
     <div id="rlabs"></div>
@@ -1740,7 +1745,7 @@ button.rl:hover { filter: brightness(1.22); }
     bed: '<svg viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-2.5a3 3 0 0 0-3-3H10v5.5"/><circle cx="6.5" cy="11.5" r="1.8"/></svg>',
     area: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 9.5h6v-6M14.5 20.5v-6h6"/></svg>'
   };
-  var pscr = document.getElementById("pscr"), pbox = document.getElementById("pbox"), pTitle = document.getElementById("pTitle"), tbar = document.getElementById("tbar"), rscr = document.getElementById("rscr");
+  var pscr = document.getElementById("pscr"), pbox = document.getElementById("pbox"), pTitle = document.getElementById("pTitle"), tbar = document.getElementById("tbar"), tbHint = document.getElementById("tbHint"), rscr = document.getElementById("rscr");
   var planLeaving = false, curRoom = "", planNum = 0;
   function gid(i) { return document.getElementById(i); }
   function planUnit(lv) { var id = lv === 30 ? FLOOR_UNIT : FLOOR2_UNIT; return UD && ULV[lv] ? ULV[lv][id] : null; }
@@ -1773,7 +1778,7 @@ button.rl:hover { filter: brightness(1.22); }
   var planLv = 30;
   function showPlanScreen() { planGate = true; planCalc(); stage.classList.add("ps"); pscr.classList.add("on"); }
   function enterPlan(lv) {
-    planLv = lv; tour = false; planLeaving = false; curRoom = ""; fillPlan(lv); tourBuild(lv); tbar.classList.remove("on");
+    planLv = lv; tour = false; planLeaving = false; curRoom = ""; fillPlan(lv); tourBuild(lv); tbar.classList.remove("on"); tbHint.classList.remove("on");
     showPlanScreen();
   }
   function leavePlan() {                             // Back to Building: the plan grows back to the full picture, then the flight runs backwards
@@ -1782,7 +1787,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function enterTour() {                             // the first clip (the plan zooms in to the front door) plays by itself, then the scroll takes over
     if (!planGate || mode !== "floor" || !wLive || !wItems.length) return;
-    planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on");
+    planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on"); tbHint.classList.add("on");
     var ei = wLvl === 20 ? 1 : 0;                    // level 20: the first clip is the front door, the second carries on into the living room, which is where the tour stops (matching the picture in the box)
     wFast = false; wT = (wItems[ei].t0 + wItems[ei].d) / wTotal;
   }
@@ -1808,7 +1813,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function backOverview() {                          // Back to Residence overview: fade to the first picture of the apartment (the front door), then the flight back to the plan; nothing in between plays
     if (!tour || mode !== "floor" || wTele) return;
-    tour = false; tbar.classList.remove("on"); wFast = false; wGoal = "";
+    tour = false; tbar.classList.remove("on"); tbHint.classList.remove("on"); wFast = false; wGoal = "";
     function done() { wBack = false; wTau = 0; wT = 0; wHome(); mode = "floor"; showPlanScreen(); }
     if (wT > 0.996 && wTau / wTotal > 0.996) { wT = wTau = 0; done(); return; }
     mode = "wback"; backBtn.classList.remove("on");

@@ -15,6 +15,8 @@ Only `stage1.mp4` is fetched at once. The two flight clips (`stage30_k15`, `stag
 
 The virtual tour bar has a hint pill above it (`#tbHint`): "Select an area or scroll to explore". It shows and hides together with the bar, on both levels.
 
+Front screen: the menu box under the filters has three tabs (Rooftop, Social Area, Wellness; the Availability tab is gone) and is 20 % narrower than the filter box. The level card's map shows the north arrow, City View and Sea View bigger. On the rooftop, terrace and pool screens every pill and button (Pool / Gym / Terrace labels, Explore Main / Upper Level, Back, Show top view) uses the Request Information blue (`--blue` in the page's CSS). `tools/apply_blue.py` is the patch.
+
 ## What the visitor can do
 
 | Step | What happens |

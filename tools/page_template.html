@@ -93,14 +93,14 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 @media (max-aspect-ratio: 1/1) { #brand, #brandD { width: 72px; left: max(18px, env(safe-area-inset-left, 0px)); } }
 
 /* The two glass panels: laid out on a 1600 x 900 canvas like the design, then scaled with --ps so they fit any window. Grey tones for now; the status colours are variables so they can be set later. */
-:root { --st-available: #43b062; --st-reserved: #f0be32; --st-sold: #cc6577; --st-av-lt: #2e9d57; --st-rs-lt: #e6b012; --st-sd-lt: #bf5468; }   /* status colours: green = available, yellow = reserved, red = sold */
+:root { --st-available: #52c29a; --st-reserved: #f4cf5f; --st-sold: #c3c8ce; --st-av-lt: #2fa678; --st-rs-lt: #deb22c; --st-sd-lt: #9aa2ab; }   /* status colours: green = available, yellow = reserved, grey = sold */
 .panel { box-sizing: border-box; position: absolute; top: max(96px, calc(50% - 346px * var(--ps))); pointer-events: auto; color: var(--cream); font-family: var(--font-body); border-radius: 16px;
   background: linear-gradient(180deg, rgba(92, 100, 112, .46), rgba(54, 60, 71, .40)); border: 1px solid rgba(255, 255, 255, .22);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 26px 60px rgba(var(--shade), .38);
   -webkit-backdrop-filter: blur(20px) saturate(.8) brightness(.96); backdrop-filter: blur(20px) saturate(.8) brightness(.96);
   transform: scale(calc(var(--ps) * var(--k, 1))); transition: opacity .45s ease, transform .6s ease; }
 #ui.hide .panel { opacity: 0; pointer-events: none; transform: scale(calc(var(--ps) * var(--k, 1))) translateY(12px); }
-#filters { --k: 1.157; left: calc(35.2% - 458px * var(--ps)); width: 396px; padding: 18px 22px 20px; transform-origin: 0 0; }
+#filters { --k: 1.157; left: var(--m); width: 396px; padding: 18px 22px 20px; transform-origin: 0 0; }
 #card { right: var(--m); top: max(84px, calc(50% - 345px * var(--ps))); width: 560px; padding: 16px 22px 18px; transform-origin: 100% 0; }
 .f-g { margin-top: 12px; }
 .f-g h4 { margin: 0 0 7px; font: 500 15px/1.2 var(--font-body); letter-spacing: .01em; color: var(--cream); }
@@ -142,6 +142,12 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 #cLvl { position: absolute; z-index: 3; right: var(--m); width: calc(560px * var(--ps)); top: calc(max(84px, 50% - 345px * var(--ps)) - 50px * var(--ps)); box-sizing: border-box; text-align: center; pointer-events: none; color: var(--cream); font: 500 calc(34px * var(--ps)) / 1 var(--font-display); letter-spacing: .01em; font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 2px 18px rgba(10, 22, 40, .7), 0 0 3px rgba(10, 22, 40, .45); transition: opacity .45s ease; white-space: nowrap; }
 #ui.hide #cLvl { opacity: 0; }
 @media (max-aspect-ratio: 1/1) { #cLvl { display: none; } }
+#cLvl { display: flex; align-items: center; justify-content: center; gap: calc(22px * var(--ps)); }
+#cLvl .lv-arrow { pointer-events: auto; flex: none; width: calc(40px * var(--ps)); height: calc(40px * var(--ps)); border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--cream); background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 4px 14px rgba(10, 22, 40, .25); transition: background .2s ease; }
+#cLvl .lv-arrow:hover { background: rgba(255, 255, 255, .24); }
+#cLvl .lv-arrow:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#cLvl .lv-arrow svg { width: calc(16px * var(--ps)); height: calc(16px * var(--ps)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ui.hide #cLvl .lv-arrow { pointer-events: none; }
 #cAvail { font: 500 14px/1 var(--font-body); color: #fff; padding-bottom: 7px; white-space: nowrap; }
 #cNote { margin: 14px 0 4px; font: 400 13px/1.6 var(--font-body); color: var(--cream-dim); max-width: 36ch; }
 #cNote b { display: block; margin-top: 10px; font: 500 10px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--cream-dim); }
@@ -166,20 +172,20 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 .u { transition: opacity .3s ease; }
 .u path { fill: rgba(244, 234, 214, .24); stroke: rgba(244, 234, 214, .94); stroke-width: 8; stroke-linejoin: round; transition: fill .25s ease, stroke .25s ease; }
 .u text { fill: var(--cream); font: 500 44px var(--font-body); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.u.available path { fill: rgba(67, 176, 98, .24); stroke: rgba(92, 200, 120, .9); }
-.u.sold path { fill: rgba(204, 101, 119, .26); stroke: rgba(226, 132, 150, .9); }
-.u.sold text { fill: rgba(255, 228, 233, .92); }
-.u.reserved path { fill: rgba(240, 190, 50, .24); stroke: rgba(245, 205, 90, .9); }
+.u.available path { fill: rgba(82, 194, 154, .24); stroke: rgba(120, 214, 178, .9); }
+.u.sold path { fill: rgba(186, 192, 199, .26); stroke: rgba(214, 219, 225, .9); }
+.u.sold text { fill: rgba(240, 243, 246, .95); }
+.u.reserved path { fill: rgba(244, 207, 95, .24); stroke: rgba(248, 222, 140, .9); }
 .u.reserved text { fill: rgba(255, 244, 205, .95); }
 .u.dim { opacity: .28; }
 .u.sel path { fill: rgba(255, 255, 255, .56); stroke: #fff; }
-.u.sel.available path { fill: rgba(67, 176, 98, .55); stroke: #e4f6e9; }
-.u.sel.reserved path { fill: rgba(240, 190, 50, .55); stroke: #fff3c4; }
-.u.sel.sold path { fill: rgba(204, 101, 119, .58); stroke: #ffe4ea; }
-.u.sel text { fill: #0c1a14; } .u.sel.sold text { fill: #fff; }
-.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(92, 200, 120, .9); background: rgba(67, 176, 98, .4); }
-.sw.rs { border-color: rgba(245, 205, 90, .9); background: rgba(240, 190, 50, .4); }
-.sw.sd { border-color: rgba(226, 132, 150, .9); background: rgba(204, 101, 119, .45); }
+.u.sel.available path { fill: rgba(82, 194, 154, .55); stroke: #e3f7ef; }
+.u.sel.reserved path { fill: rgba(244, 207, 95, .55); stroke: #fff5d1; }
+.u.sel.sold path { fill: rgba(186, 192, 199, .58); stroke: #f2f4f6; }
+.u.sel text { fill: #0c1a14; } .u.sel.sold text { fill: #16222d; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(120, 214, 178, .9); background: rgba(82, 194, 154, .4); }
+.sw.rs { border-color: rgba(248, 222, 140, .9); background: rgba(244, 207, 95, .4); }
+.sw.sd { border-color: rgba(214, 219, 225, .9); background: rgba(186, 192, 199, .45); }
 #uTable { margin-top: 10px; width: 100%; border-collapse: collapse; table-layout: fixed; font: 500 13.65px/1 var(--font-body); }
 #uTable th { text-align: left; font-weight: 500; color: var(--cream-dim); padding: 0 4px 8px; border-bottom: 1px solid rgba(255, 255, 255, .20); white-space: nowrap; }
 #uTable td { padding: 0 4px; height: 24px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -190,7 +196,8 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 .st { display: inline-flex; align-items: center; gap: 6px; }
 .st::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--st-c); box-shadow: 0 0 0 1px rgba(255, 255, 255, .3); }
 tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-reserved); } tr.sold { --st-c: var(--st-sold); }
-#res { display: grid; grid-template-columns: minmax(0, 1fr) 306px; gap: 18px; align-items: stretch; margin-top: 11px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .20); }
+#res { display: grid; grid-template-columns: minmax(0, 1fr) 306px; gap: 12px; align-items: stretch; margin-top: 10px; padding: 10px 10px 10px 12px; border: 1px solid rgba(255, 255, 255, .30); border-radius: 16px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+#res #rRows li { white-space: nowrap; }
 #rName { margin: 0; font: 500 20px/1.1 var(--font-display); }
 @media (min-aspect-ratio: 1/1) { #res > div:first-child { display: flex; flex-direction: column; justify-content: center; } }
 .rsb { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font: 500 11px/1 var(--font-body); letter-spacing: .02em; background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .30); }
@@ -199,7 +206,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 .rsb.available { --st-c: var(--st-available); } .rsb.reserved { --st-c: var(--st-reserved); } .rsb.sold { --st-c: var(--st-sold); }
 #rPrice { margin: 7px 0 0; font: 500 27px/1 var(--font-display); font-variant-numeric: lining-nums; }
 #rPpm { margin: 5px 0 0; font: 400 11px/1 var(--font-body); color: var(--cream-dim); }
-#rRows { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 9px; }
+#rRows { list-style: none; margin: 9px 0 0; padding: 9px 0 0; border-top: 1px solid rgba(255, 255, 255, .28); display: grid; gap: 7px; }
 #rRows li { display: flex; align-items: center; gap: 11px; font: 400 14.5px/1.1 var(--font-body); }
 #rRows svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--cream); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 #exBtn { position: relative; display: block; width: 100%; min-height: 120px; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; border: 1px solid rgba(255, 255, 255, .34); background: #2a2f36; color: #fff; align-self: stretch; }
@@ -350,9 +357,9 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #stage.xr #availSvg rect.un { opacity: 1; }
 #stage:not(.xr) #availSvg rect.un { transition-delay: 0s, 0s; }
 #availSvg rect.ok { fill: rgb(236, 241, 248); fill-opacity: .27; stroke: rgba(255, 255, 255, .7); stroke-width: .7; }
-#availSvg rect.ok.av { fill: rgb(67, 176, 98); stroke: rgba(130, 215, 155, .85); }
-#availSvg rect.ok.rs { fill: rgb(240, 190, 50); stroke: rgba(248, 215, 110, .85); }
-#availSvg rect.ok.sd { fill: rgb(204, 101, 119); stroke: rgba(232, 150, 166, .85); }
+#availSvg rect.ok.av { fill: rgb(82, 194, 154); stroke: rgba(150, 222, 192, .85); }
+#availSvg rect.ok.rs { fill: rgb(244, 207, 95); stroke: rgba(250, 228, 150, .85); }
+#availSvg rect.ok.sd { fill: rgb(186, 192, 199); stroke: rgba(222, 226, 231, .85); }
 #availSvg .row:hover rect.ok { fill-opacity: .46; }
 #availSvg rect.off { display: none; }
 #availSvg .hit { fill: transparent; pointer-events: all; }
@@ -389,6 +396,23 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #stage[data-scr="roof"] #cta { display: none; }
 #ui:not(.hide) ~ #req { left: var(--m); right: auto; top: auto; bottom: max(26px, env(safe-area-inset-bottom, 0px)); }   /* the front screen: bottom left; every other screen keeps it at the top right */
 @media (max-aspect-ratio: 1/1) { #ui:not(.hide) ~ #req { left: auto; right: max(18px, env(safe-area-inset-right, 0px)); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); bottom: auto; } }
+
+/* The menu box under the filter box (front screen): Availability, Rooftop, Social Area, Wellness, and Request Information. The filter box and this box together are as tall as the level card (centerFilters). */
+#lnav { --k: 1.157; left: var(--m); width: 396px; padding: 12px 14px 14px; transform-origin: 0 0; }
+.ln-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+.ln-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 13px 2px 11px; border-radius: 12px; border: 1px solid transparent; background: none; color: var(--cream); font: 500 13px/1 var(--font-body); white-space: nowrap; cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+.ln-tab + .ln-tab::before { content: ""; position: absolute; left: -2px; top: 20%; bottom: 20%; width: 1px; background: rgba(255, 255, 255, .22); }
+.ln-tab[aria-pressed="true"]::before, .ln-tab[aria-pressed="true"] + .ln-tab::before { opacity: 0; }
+.ln-tab:hover { background: rgba(255, 255, 255, .10); }
+.ln-tab[aria-pressed="true"] { background: rgba(255, 255, 255, .34); border-color: rgba(255, 255, 255, .8); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.ln-tab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#lnReq { margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 10px; border-radius: 999px; cursor: pointer; font: 500 15.5px/1 var(--font-body); letter-spacing: .01em; color: #fff; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(54, 106, 172, .86), rgba(28, 68, 124, .88)); border: 1px solid rgba(190, 215, 245, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 4px 14px rgba(8, 22, 48, .28); }
+#lnReq svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ln-tab:focus-visible, #lnReq:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#rtBtn, #amBtn { display: none; }   /* replaced by the menu box */
+@media (min-aspect-ratio: 1/1) { #ui:not(.hide) ~ #req { opacity: 0; pointer-events: none; } }   /* the front screen uses the menu box's Request Information; every other screen keeps this one */
+@media (max-aspect-ratio: 1/1) { #lnav { display: none; } }
 #stage[data-scr="tour"] #back { left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 62px); }
 @media (max-aspect-ratio: 1/1) { #stage[data-scr="tour"] #back { left: var(--m); right: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); } }
 
@@ -644,7 +668,7 @@ button.rl:hover { filter: brightness(1.22); }
   <video id="v8" class="vid" src="stage14.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <video id="v5" class="vid" src="stage12.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <video id="v7" class="vid" src="stage20_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v7" class="vid" src="stage20b_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <img id="planMain" class="plan" src="plan_main.webp" alt="Main floor of the rooftop amenities, seen from above" draggable="false">
   <img id="planTop" class="plan" src="plan_top.webp" alt="Top floor of the rooftop amenities, seen from above" draggable="false">
   <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
@@ -670,7 +694,8 @@ button.rl:hover { filter: brightness(1.22); }
       <button id="matchBtn" type="button" aria-pressed="false" title="Show the availability of these residences on the building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3.5 3.5l17 17"/></svg><span id="matchN">View Options</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
       <button id="resetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>Reset Filters</button>
     </aside>
-    <div id="cLvl" aria-hidden="true"></div>
+    <nav id="lnav" class="panel" aria-label="Explore"><div class="ln-tabs"><button type="button" class="ln-tab" id="lnAvail" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="9" width="4" height="12"/><rect x="10" y="4" width="4" height="17"/><rect x="15" y="12" width="4" height="9"/><path d="M11.5 8h1M11.5 11h1M11.5 14h1M6.5 13h1M16.5 15h1"/></svg>Availability</button><button type="button" class="ln-tab" id="lnRoof" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Rooftop</button><button type="button" class="ln-tab" id="lnSocial" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 11A1.5 1.5 0 0 1 5 12.5V14h14v-1.5a1.5 1.5 0 0 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11Z"/><path d="M5 18v2M19 18v2"/></svg>Social Area</button><button type="button" class="ln-tab" id="lnWell" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19c-2.5-2-3.5-4.5-3.5-7S10 6.5 12 4.5c2 2 3.5 5 3.5 7.5s-1 5-3.5 7Z"/><path d="M12 19c-3.5 0-7-2-8.5-6 2.2-.6 4.3-.3 6 .8"/><path d="M12 19c3.5 0 7-2 8.5-6-2.2-.6-4.3-.3-6 .8"/></svg>Wellness</button></div><button type="button" id="lnReq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/></svg>Request Information</button></nav>
+    <div id="cLvl"><button type="button" class="lv-arrow" id="lvPrev" aria-label="Lower level"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5"/></svg></button><span id="cLvlT"></span><button type="button" class="lv-arrow" id="lvNext" aria-label="Higher level"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5"/></svg></button></div>
     <aside id="card" class="panel" aria-live="polite">
       <div class="c-top"><h2><span id="cPre">Level </span><b id="cNum" style="font-weight:inherit">&ndash;&ndash;</b></h2><span id="cAvail"></span></div>
       <p id="cNote" hidden></p>
@@ -761,7 +786,7 @@ button.rl:hover { filter: brightness(1.22); }
   <div class="pc-stage">
     <div class="pc-head"><h1 id="pcName">Residence</h1><div class="pc-ttl">Purchase Command Center</div></div>
     <section class="pc-card pc-l" aria-label="Residence">
-      <div class="pc-plan"><img id="pcPlan" src="plan20.webp" alt="Floor plan" draggable="false"></div>
+      <div class="pc-plan"><img id="pcPlan" src="plan20n.webp" alt="Floor plan" draggable="false"></div>
       <div class="pc-price" id="pcPrice"></div><div class="pc-ppm" id="pcPpm"></div>
       <ul class="pc-feat" id="pcFeat"></ul>
       <button class="pc-out" id="pcBack" type="button">&larr; Back to Residence</button>
@@ -1014,7 +1039,7 @@ button.rl:hover { filter: brightness(1.22); }
     shownBand = b;
     var info = levelInfo(b), plan = info.plan && !!UD;
     cMap.classList.toggle("empty", !info.plan); cMap.closest(".c-mapwrap").classList.toggle("noplan", !info.plan);
-    cBody.hidden = !plan; cNote.hidden = plan || info.plan; gid("cLvl").textContent = info.plan ? "Level " + info.n : info.title;
+    cBody.hidden = !plan; cNote.hidden = plan || info.plan; gid("cLvlT").textContent = info.plan ? "Level " + info.n : info.title;
     if (!info.plan) { cPre.textContent = info.title; cNum.textContent = ""; cAvail.textContent = ""; cNote.innerHTML = info.text + "<b>" + info.foot + "</b>"; }
     else {
       cPre.textContent = "Level "; cNum.textContent = info.n;
@@ -1075,6 +1100,8 @@ button.rl:hover { filter: brightness(1.22); }
   fLevel.addEventListener("change", function () { var n = +fLevel.value; if (n) goLevel(n); });
   document.getElementById("fPrev").addEventListener("click", function () { var n = shownBand ? levelInfo(shownBand).n : PLAN_FROM; goLevel(Math.max(PLAN_FROM, Math.min(PLAN_TO, n - 1))); });
   document.getElementById("fNext").addEventListener("click", function () { var n = shownBand ? levelInfo(shownBand).n : PLAN_FROM - 1; goLevel(Math.max(PLAN_FROM, Math.min(PLAN_TO, n + 1))); });
+  document.getElementById("lvPrev").addEventListener("click", function () { document.getElementById("fPrev").click(); });   // the arrows beside the level name above the card do the same as the floor selector's
+  document.getElementById("lvNext").addEventListener("click", function () { document.getElementById("fNext").click(); });
   document.getElementById("fToggle").addEventListener("click", function () { var o = document.getElementById("filters").classList.toggle("open"); this.setAttribute("aria-expanded", o ? "true" : "false"); });
   [].forEach.call(document.querySelectorAll("#viewsw button"), function (bt) {   // Front / Left / Rear / Right: only toggles for now
     bt.addEventListener("click", function () { [].forEach.call(document.querySelectorAll("#viewsw button"), function (o) { o.setAttribute("aria-pressed", o === bt ? "true" : "false"); }); });
@@ -1463,9 +1490,9 @@ button.rl:hover { filter: brightness(1.22); }
 
   // ---- Level 20, unit 5: ONE joined clip (stage20, 17 s, 720p): the push in from the whole tower to the middle facade, the pass through the glass into the living room, and the lift to the plan on white.
   //      There is no apartment walkthrough for this unit yet, so the flight stops on the plan. F20_R is the playback speed of every frame (same method as FLIGHT_R, tools/rate_table.py).
-  var F20_R = [6.9, 6.91, 6.91, 6.92, 6.94, 6.96, 6.97, 6.99, 7.01, 7.04, 7.07, 7.1, 7.13, 7.12, 7.03, 6.91, 6.74, 6.54, 6.35, 6.19, 6.07, 5.97, 5.88, 5.81, 5.72, 5.63, 5.56, 5.5, 5.45, 5.4, 5.37, 5.36, 5.35, 5.34, 5.36, 5.38, 5.41, 5.44, 5.47, 5.5, 5.51, 5.54, 5.55, 5.56, 5.59, 5.63, 5.7, 5.8, 5.92, 6.06, 6.21, 6.34, 6.45, 6.54, 6.59, 6.63, 6.67, 6.71, 6.75, 6.79, 6.84, 6.88, 6.93, 6.97, 7.0, 7.01, 7.03, 7.04, 7.06, 7.1, 7.14, 7.21, 7.28, 7.36, 7.45, 7.54, 7.61, 7.67, 7.71, 7.75, 7.78, 7.81, 7.86, 7.9, 7.95, 8.0, 8.06, 8.12, 8.2, 8.32, 8.48, 8.68, 8.98, 9.47, 10.04, 10.59, 11.1, 11.56, 11.91, 12.0, 11.97, 11.84, 11.61, 11.26, 10.84, 10.33, 9.79, 9.27, 8.78, 8.34, 7.91, 7.53, 7.17, 6.84, 6.53, 6.24, 5.96, 5.69, 5.43, 5.17, 4.93, 4.7, 4.48, 4.27, 4.06, 3.87, 3.67, 3.48, 3.3, 3.12, 2.96, 2.8, 2.65, 2.5, 2.37, 2.24, 2.12, 2.01, 1.92, 1.85, 1.77, 1.71, 1.67, 1.64, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.69, 1.93, 2.3, 2.87, 3.59, 4.54, 5.54, 6.38, 7.1, 7.8, 8.64, 9.51, 10.34, 11.06, 11.63, 11.93, 12.0, 12.0, 12.0, 11.87, 11.37, 10.57, 9.61, 8.52, 7.4, 6.38, 5.56, 4.93, 4.4, 3.97, 3.6, 3.29, 3.01, 2.76, 2.54, 2.37, 2.21, 2.07, 1.95, 1.85, 1.76, 1.7, 1.65, 1.62, 1.6, 1.6, 1.61, 1.61, 1.62, 1.63, 1.65, 1.67, 1.7, 1.73, 1.78, 1.83, 1.87, 1.92, 1.94, 1.96, 1.98, 1.99, 2.0, 2.02, 2.06, 2.11, 2.17, 2.26, 2.37, 2.5, 2.66, 2.84, 3.05, 3.28, 3.51, 3.78, 4.06, 4.32, 4.55, 4.71, 4.83, 4.88, 4.87, 4.86, 4.84, 4.83, 4.82, 4.8, 4.8, 4.79, 4.78, 4.78, 4.77, 4.77, 4.77];
+  var F20_R = [8.26, 8.26, 8.26, 8.27, 8.28, 8.29, 8.3, 8.32, 8.33, 8.36, 8.37, 8.4, 8.41, 8.34, 8.26, 8.03, 7.88, 7.54, 7.38, 7.11, 7.01, 6.83, 6.74, 6.6, 6.51, 6.35, 6.28, 6.14, 6.09, 5.99, 5.95, 5.89, 5.87, 5.84, 5.83, 5.84, 5.84, 5.86, 5.86, 5.87, 5.87, 5.87, 5.87, 5.88, 5.89, 5.94, 5.99, 6.12, 6.21, 6.4, 6.5, 6.68, 6.76, 6.88, 6.92, 6.99, 7.03, 7.11, 7.15, 7.25, 7.3, 7.41, 7.47, 7.58, 7.63, 7.72, 7.76, 7.85, 7.9, 8.02, 8.08, 8.24, 8.33, 8.52, 8.62, 8.79, 8.87, 9.0, 9.06, 9.16, 9.2, 9.29, 9.34, 9.44, 9.48, 9.59, 9.63, 9.74, 9.81, 10.01, 10.14, 10.47, 10.7, 11.16, 11.36, 11.71, 11.84, 11.83, 11.68, 11.21, 10.92, 10.24, 9.87, 9.19, 8.87, 8.3, 8.03, 7.52, 7.27, 6.8, 6.58, 6.15, 5.94, 5.55, 5.36, 5.0, 4.83, 4.49, 4.33, 4.01, 3.85, 3.55, 3.4, 3.13, 2.99, 2.75, 2.63, 2.42, 2.32, 2.14, 2.05, 1.9, 1.83, 1.73, 1.69, 1.63, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.69, 1.75, 1.9, 2.02, 2.42, 2.73, 3.63, 4.22, 5.81, 6.84, 8.95, 9.88, 11.08, 11.51, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 11.33, 10.71, 9.14, 8.25, 6.48, 5.65, 4.4, 3.93, 3.21, 2.92, 2.41, 2.21, 1.92, 1.82, 1.67, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.63, 1.7, 1.75, 1.9, 2.0, 2.24, 2.39, 2.73, 2.92, 3.38, 3.64, 4.26, 4.56, 5.09, 5.32, 5.65, 5.74, 5.76, 5.75, 5.74, 5.74, 5.73, 5.72, 5.72, 5.71, 5.71, 5.71, 5.7, 5.7];
   var F20K = 1.5;                                   // stage20_k15.mp4 is the 17 s flight with two of every three frames kept (11.3 s), so the flight takes 3.3 s instead of 5; F20_R is its speed per frame, and the times below are still seconds of the ORIGINAL 17 s (video time x F20K)
-  var F20_T2 = 288 / 24, F20_WHITE = F20_T2 + 1.4, F20_PLAIN = F20_T2 + 2.2, F20_MASK = 3.0;   // where the lift starts, where the background has gone white, where the picture's edges are plain
+  var F20_T2 = 288 / 24, F20_WHITE = F20_T2 + 3.25, F20_PLAIN = F20_T2 + 3.5, F20_MASK = 3.0;   // where the lift starts, where the background has gone white, where the picture's edges are plain
   var F20_W = wallOf(F20_R), F20_T = F20_W[F20_W.length - 1], s7 = new Scrubber(v7);
   function fx20(t) {                                // the picture's scale, the side fade and the logo colour for this moment of the clip
     t *= F20K; var p = Math.min(0.25, t / TOTAL); P = p; setScale(p);
@@ -1646,12 +1673,12 @@ button.rl:hover { filter: brightness(1.22); }
 
 
   // ---- The plan screen (title, details box, Enter Virtual Tour), the tour bar, the rooftop labels and the request form ----
-  var PLANBOX = { 30: [0.089, 0.090, 0.975, 0.9986], 20: [0.158, 0.117, 0.898, 0.906] };   // where the plan sits inside the video frame (fractions), measured on the last picture of each flight
+  var PLANBOX = { 30: [0.089, 0.090, 0.975, 0.9986], 20: [0.037, 0.101, 0.99, 0.984] };   // where the plan sits inside the video frame (fractions), measured on the last picture of each flight
   var ROOMS = {                                           // the tour bar: the thumbnails, the clip that ends on each room, and which room each clip belongs to
     30: { list: [["living", "Living Room", "tb30_living.webp", "C01"], ["dining", "Dining Room", "tb30_dining.webp", "C03"], ["kitchen", "Kitchen", "tb30_kitchen.webp", "C05"], ["master", "Master Bedroom", "tb30_master.webp", "C08"]], sub: [["closet", "Closet", "tb30_closet.webp"], ["washroom", "Washroom", "tb30_wash.webp"]],
           of: { C01: "living", C02: "dining", C03: "dining", C04: "dining", C05: "kitchen", C06: "living", C07: "living", C08: "master", C09: "master", C10: "closet", C11: "closet", C12: "washroom", C13: "washroom", C14: "living", C19: "living", C20: "living" } },
-    20: { list: [["living", "Living Room", "tb20_living.webp", "E02"], ["dining", "Dining Room", "tb20_dining.webp", "E03"], ["kitchen", "Kitchen", "tb20_kitchen.webp", "E04"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]], sub: [["closet", "Closet", "tb20_closet.webp"], ["washroom", "Washroom", "tb20_wash.webp"]],
-          of: { E01: "living", E02: "living", E03: "dining", E04: "kitchen", E05: "dining", E06: "master", E07: "master", E08: "closet", E09: "closet", E10: "washroom", E11: "washroom", E14: "master", E15: "dining", E16: "bed2", E17: "dining", E18: "living", E19: "living", E20: "living" } }
+    20: { list: [["living", "Living Room", "tb20n_living.webp", "E01"], ["dining", "Dining Room", "tb20n_dining.webp", "E02"], ["kitchen", "Kitchen", "tb20n_kitchen.webp", "E03"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]], sub: [["closet", "Closet", "tb20_closet.webp"], ["washroom", "Washroom", "tb20_wash.webp"]],
+          of: { E01: "living", E02: "dining", E03: "kitchen", E04: "living", E05: "living", E06: "master", E07: "master", E08: "closet", E09: "closet", E10: "washroom", E11: "washroom", E14: "master", E15: "living", E16: "bed2", E17: "living", E18: "living", E19: "kitchen", E20: "dining", E21: "living", E22: "living" } }
   };
   var IC = {
     layers: '<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>',
@@ -1707,7 +1734,7 @@ button.rl:hover { filter: brightness(1.22); }
   function enterTour() {                             // the first clip (the plan zooms in to the front door) plays by itself, then the scroll takes over
     if (!planGate || mode !== "floor" || !wLive || !wItems.length) return;
     planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on");
-    var ei = wLvl === 20 ? 1 : 0;                    // level 20: the first clip is the front door, the second carries on into the living room, which is where the tour stops (matching the picture in the box)
+    var ei = 0;   // the first clip (the plan zooms into the apartment and lands in the living room) plays by itself, which is where the tour stops
     wFast = false; wT = (wItems[ei].t0 + wItems[ei].d) / wTotal;
   }
   function wE(id) { for (var i = 0; i < wItems.length; i++) if (wItems[i].id === id) return wItems[i].t0 + wItems[i].d; return 0; }
@@ -1756,7 +1783,7 @@ button.rl:hover { filter: brightness(1.22); }
   var ROUTES = {
     30: { living: { to: "C01", direct: [0, "C01"] }, dining: { to: "C03", hub: "C01", direct: [0, "C05"] }, kitchen: { to: "C05", hub: "C06", direct: ["C03", "C06"] },
           master: { to: "C08", hub: "C06", hub2: "C09", direct: ["C05", "C10"] }, closet: { to: "C10", hub: "C09", direct: ["C08", "C11"] }, washroom: { to: "C12", hub: "C11", direct: ["C10", "C13"] } },
-    20: { living: { to: "E02", direct: [0, "E02"] }, dining: { to: "E03", hub: "E02", direct: [0, "E04"] }, kitchen: { to: "E04", hub: "E03", direct: ["E03", "E05"] },
+    20: { living: { to: "E01", direct: [0, "E01"] }, dining: { to: "E02", hub: "E01", direct: [0, "E03"] }, kitchen: { to: "E03", hub: "E02", direct: ["E02", "E04"] },
           master: { to: "E06", hub: "E05", hub2: "E07", direct: ["E04", "E09"] }, closet: { to: "E08", hub: "E07", direct: ["E06", "E09"] }, washroom: { to: "E10", hub: "E09", direct: ["E08", "E11"] },
           bed2: { to: "E16", hub: "E15", direct: ["E15", "E17"] } }
   };
@@ -1847,19 +1874,23 @@ button.rl:hover { filter: brightness(1.22); }
     if (innerWidth > 760) k = Math.min(1, (innerWidth - 32) / c.offsetWidth, (innerHeight - 32) / c.offsetHeight);
     modal.style.setProperty("--mk", k.toFixed(4));
   }
-  function centerFilters() {                       // the filter box is shorter than the level card: centred on the card's middle line (landscape only)
-    var f = gid("filters"), c = gid("card"), ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, k = 1.157;
-    if (innerWidth / innerHeight < 1) { f.style.top = ""; return; }
-    if (!gid("cBody").hidden && c.offsetHeight > 300) centerFilters.ref = c.offsetHeight;   // the full level card is the reference, so the box does not jump on the short rooftop / podium cards
-    var ch = centerFilters.ref || 695;
-    f.style.top = Math.max(60, c.offsetTop + (ch * ps - f.offsetHeight * ps * k) / 2).toFixed(1) + "px";
+  function centerFilters() {                       // the filter box and the menu box under it together match the level card: top to top, bottom to bottom (landscape only)
+    var f = gid("filters"), n = gid("lnav"), c = gid("card"), ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, K = 1.157, G = 14;
+    if (innerWidth / innerHeight < 1) { f.style.top = ""; n.style.top = ""; f.style.removeProperty("--k"); n.style.removeProperty("--k"); f.style.width = n.style.width = ""; return; }
+    if (!gid("cBody").hidden && c.offsetHeight > 300) centerFilters.ref = c.offsetHeight;   // the full level card is the reference, so the boxes do not jump on the short rooftop / podium cards
+    var ch = centerFilters.ref || 695, k = Math.min(K, (ch - G) / (f.offsetHeight + n.offsetHeight));   // both boxes share one scale, so the pair fits the card's height
+    f.style.setProperty("--k", k.toFixed(4)); n.style.setProperty("--k", k.toFixed(4)); f.style.width = n.style.width = (560 / k).toFixed(1) + "px";   // and as wide on screen as the level card (560 px at the panel scale), mirrored on the left margin
+    f.style.top = c.offsetTop.toFixed(1) + "px"; n.style.top = (c.offsetTop + (f.offsetHeight * k + G) * ps).toFixed(1) + "px";
   }
   window.addEventListener("resize", centerFilters); centerFilters(); setTimeout(centerFilters, 400);
-  if (window.ResizeObserver) { new ResizeObserver(centerFilters).observe(gid("card")); new ResizeObserver(centerFilters).observe(gid("filters")); }
+  if (window.ResizeObserver) { new ResizeObserver(centerFilters).observe(gid("card")); new ResizeObserver(centerFilters).observe(gid("filters")); new ResizeObserver(centerFilters).observe(gid("lnav")); }
   function placeNav() { var r = gid("req"); stage.style.setProperty("--reqw", r.offsetWidth + "px"); stage.style.setProperty("--rtw", gid("rtBtn").offsetWidth + "px"); }
   window.addEventListener("resize", placeNav); placeNav(); setTimeout(placeNav, 600);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeNav);
-  gid("rtBtn").addEventListener("click", function () { if (mode !== "hub") return; if (availOn) availSet(false); go(); });   // the rooftop, same as clicking the top of the tower
+  gid("rtBtn").addEventListener("click", function () { if (mode !== "hub") return; if (availOn) availSet(false); go(); });
+  gid("lnRoof").addEventListener("click", function () { gid("rtBtn").click(); });   // the menu box: Rooftop flies to the rooftop, Request Information opens the form
+  gid("lnReq").addEventListener("click", function () { gid("req").click(); });
+  gid("lnAvail").addEventListener("click", function () { if (mode === "hub") goLevel(shownBand ? levelInfo(shownBand).n : DEFAULT_LEVEL); });   // Availability: the building and level card (this screen); Social Area and Wellness are not connected yet   // the rooftop, same as clicking the top of the tower
   window.addEventListener("resize", fitModal);
   gid("req").addEventListener("click", function () { fitModal(); modal.classList.add("on"); modal.setAttribute("aria-hidden", "false"); });
   [].forEach.call(gid("mOpts").children, function (b) { b.addEventListener("click", function () { [].forEach.call(gid("mOpts").children, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); }); });
@@ -1877,7 +1908,7 @@ button.rl:hover { filter: brightness(1.22); }
     var u = planUnit(lv); if (!u) return; PC_U = u;
     var sea = u.view === "sea", P = u.price;
     gid("pcName").textContent = "Residence " + u.num;
-    gid("pcPlan").src = lv === 30 ? "plan30.webp" : "plan20.webp"; gid("pcLiv").src = lv === 30 ? "res30.webp" : "residence.webp";
+    gid("pcPlan").src = lv === 30 ? "plan30.webp" : "plan20n.webp"; gid("pcLiv").src = lv === 30 ? "res30.webp" : "residence.webp";
     gid("pcPrice").textContent = usd(P); gid("pcPpm").textContent = usd(u.ppm) + " / m²";
     var F = [[PCI.bed, u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms")], [PCI.bath, (u.baths || u.beds) + (((u.baths || u.beds) === 1) ? " Bathroom" : " Bathrooms")], [PCI.area, u.total + " m²"], [PCI.layers, "Level " + u.n], [sea ? PCI.waves : PCI.city, sea ? "Sea View" : "City View"]];
     gid("pcFeat").innerHTML = F.map(function (f) { return "<li>" + f[0] + "<span>" + f[1] + "</span></li>"; }).join("");

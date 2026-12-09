@@ -32,7 +32,7 @@ site/
   index.html          the whole page (HTML + CSS + JS in one file)
   plan20.webp (level 20), plan20n.webp (level 30, the big floor plan), plan30.webp (old level 30 plan, no longer used)  2D plans shown in the Purchase Command Center
   units.json          placeholder unit data: types (beds, areas, view), prices, reserved / sold units per level, and per-unit overrides (edit by hand)
-  residence.webp, res30.webp, tb*.webp, area_*.webp, modal_bld.webp   images of the plan screen, the tour bar, the rooftop pop-ups and the request form
+  residence.webp (default living room, levels without a walkthrough), res30.webp (level 30 living room), res20.webp (level 20 living room), tb*.webp, area_*.webp, modal_bld.webp   images of the Explore Residence box, the plan screen, the tour bar, the rooftop pop-ups and the request form
   building.webp       the front elevation of the tower (hover layer and hub picture)
   logo_prive.png      Privé Real Estate logo (top left)
   logo_selvatica.png  Selvática Residences logo (headline block)

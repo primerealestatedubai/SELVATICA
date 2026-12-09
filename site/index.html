@@ -956,7 +956,7 @@ button.rl:hover { filter: brightness(1.22); }
   var UD = null, ULV = {}, ALLU = [];              // units.json (placeholder unit data), the units by level, and all of them in one list
   var cNum = document.getElementById("cNum"), cPre = document.getElementById("cPre"), cAvail = document.getElementById("cAvail"), cNote = document.getElementById("cNote"), cBody = document.getElementById("cBody");
   var cMap = document.getElementById("cMap"), uRows = document.getElementById("uRows"), rName = document.getElementById("rName"), rPrice = document.getElementById("rPrice"), rPpm = document.getElementById("rPpm"), rRows = document.getElementById("rRows");
-  var exBtn = document.getElementById("exBtn"), exLbl = document.getElementById("exLbl"), fLevel = document.getElementById("fLevel"), matchN = document.getElementById("matchN");
+  var exBtn = document.getElementById("exBtn"), exImg = exBtn.querySelector("img"), exLbl = document.getElementById("exLbl"), fLevel = document.getElementById("fLevel"), matchN = document.getElementById("matchN");
   var shownBand = null, planSvg = null, planPop = function () {}, selUnit = 0, selLevel = 0, pinBand = null, lockUntil = 0;
   function locked() { return performance.now() < lockUntil; }          // a click on a floor holds it for a second, so the pointer can cross other floors on its way to the boxes at the sides
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
@@ -1041,6 +1041,7 @@ button.rl:hover { filter: brightness(1.22); }
     var u = ULV[n][selUnit], can = canExplore(n, selUnit);
     rName.textContent = "Residence " + u.num; rPrice.textContent = "USD " + fmt(u.price); rPpm.textContent = "USD " + fmt(u.ppm) + " / m²";
     rRows.innerHTML = "<li>" + ICON.bed + u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") + "</li><li>" + ICON.area + u.total + " m² Total Area</li><li>" + (u.view === "sea" ? ICON.sea + "Sea View" : ICON.city + "City View") + "</li><li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";
+    exImg.src = n === 30 ? "res30.webp" : n === 20 ? "res20.webp" : "residence.webp";   // the living room of that level (level 30 and level 20 each have their own; the other levels keep the first picture)
     exLbl.textContent = "Explore Residence " + u.num; exBtn.classList.toggle("na", !can); exBtn.setAttribute("aria-disabled", can ? "false" : "true"); exBtn.title = can ? "" : "Walkthrough coming soon";
   }
 
@@ -1721,7 +1722,7 @@ button.rl:hover { filter: brightness(1.22); }
     var rows = [["bars", "Availability", '<i class="' + (avail ? "" : u.status) + '"></i>' + st], [sea ? "waves" : "city", "Orientation", sea ? "Sea View" : "City View"], ["layers", "Floor", "Level " + u.n], ["plan", "Layout", "Type " + "ABCDEFGHI".charAt(u.id - 1)],
                 ["tag", "Price per m²", "USD " + fmt(u.ppm)], ["bars", "Estimated Rental Yield", u.yld + "% gross"], ["coins", "Estimated Monthly Rent", "USD " + fmt(rent)]];
     gid("pbRows").innerHTML = rows.map(function (r) { return "<li>" + IC[r[0]] + "<span>" + r[1] + "</span><b>" + r[2] + "</b></li>"; }).join("");
-    gid("pbImg").src = lv === 30 ? "res30.webp" : "residence.webp";
+    gid("pbImg").src = lv === 30 ? "res30.webp" : "res20.webp";
   }
   function planCalc() {                              // the plan video is moved left and made a little smaller, so the white page has room for the details box on the right
     var w = stage.clientWidth, h = stage.clientHeight, bw = IMG_W * S, bh = IMG_H * S, B = PLANBOX[planLv] || PLANBOX[30], ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, port = w / h < 1;
@@ -1920,7 +1921,7 @@ button.rl:hover { filter: brightness(1.22); }
     var u = planUnit(lv); if (!u) return; PC_U = u;
     var sea = u.view === "sea", P = u.price;
     gid("pcName").textContent = "Residence " + u.num;
-    gid("pcPlan").src = lv === 30 ? "plan20n.webp" : "plan20.webp"; gid("pcLiv").src = lv === 30 ? "res30.webp" : "residence.webp";
+    gid("pcPlan").src = lv === 30 ? "plan20n.webp" : "plan20.webp"; gid("pcLiv").src = lv === 30 ? "res30.webp" : "res20.webp";
     gid("pcPrice").textContent = usd(P); gid("pcPpm").textContent = usd(u.ppm) + " / m²";
     var F = [[PCI.bed, u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms")], [PCI.bath, (u.baths || u.beds) + (((u.baths || u.beds) === 1) ? " Bathroom" : " Bathrooms")], [PCI.area, u.total + " m²"], [PCI.layers, "Level " + u.n], [sea ? PCI.waves : PCI.city, sea ? "Sea View" : "City View"]];
     gid("pcFeat").innerHTML = F.map(function (f) { return "<li>" + f[0] + "<span>" + f[1] + "</span></li>"; }).join("");

@@ -1938,7 +1938,7 @@ button.rl:hover { filter: brightness(1.22); }
     f.style.removeProperty("--gv"); n.style.removeProperty("--gv");
     var ch = centerFilters.ref || 695, k = Math.min(K, (ch - G) / (f.offsetHeight + n.offsetHeight));   // both boxes share one scale, so the pair fits the card's height
     f.style.setProperty("--k", k.toFixed(4)); n.style.setProperty("--k", k.toFixed(4)); f.style.width = n.style.width = (426 / k).toFixed(1) + "px";   // both boxes are 20 % narrower (426 against 532 px at the panel scale)
-      f.style.left = n.style.left = "calc(var(--m) + 37px * var(--ps))";   // and 7 % of their width (37 px at the panel scale) closer to the building (10 % was a little too much)   // 5 % narrower on screen than the level card (532 against 560 px at the panel scale): it looked wider than the card
+      f.style.left = n.style.left = "calc(var(--m) + 101px * var(--ps))";   // +64 px at the panel scale: another 15 % of the box width to the right, 101 px in all   // and 7 % of their width (37 px at the panel scale) closer to the building (10 % was a little too much)   // 5 % narrower on screen than the level card (532 against 560 px at the panel scale): it looked wider than the card
     if (k >= K - 1e-6) {                              // room to spare: give it back as more space around the options (bigger chips, taller rows), so the pair still fills the card's height
       var lo = 1, hi = 2.4, mid, i;
       for (i = 0; i < 9; i++) { mid = (lo + hi) / 2; f.style.setProperty("--gv", mid.toFixed(3)); n.style.setProperty("--gv", mid.toFixed(3)); if ((f.offsetHeight + n.offsetHeight) * k > ch - G) hi = mid; else lo = mid; }

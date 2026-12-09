@@ -880,6 +880,8 @@ button.rl:hover { filter: brightness(1.22); }
   var WV = WSETS[30].V, WR = WSETS[30].R;
   var wsnap = document.createElement("canvas"); wsnap.id = "wsnap"; wsnap.className = "vid"; wsnap.setAttribute("aria-hidden", "true");   // a still of the picture being left: it fades away over the new one when the tour jumps
   (function () { var l = WSETS[20].R.length ? WSETS[20].R : WSETS[30].R, e = l[l.length - 1]; if (e) e.parentNode.insertBefore(wsnap, e.nextSibling); })();
+  var vintro = document.createElement("video"); vintro.id = "vintro"; vintro.className = "vid"; vintro.muted = true; vintro.setAttribute("muted", ""); vintro.setAttribute("playsinline", ""); vintro.playsInline = true; vintro.preload = "none"; vintro.setAttribute("aria-hidden", "true");   // level 20: the plan flies into the living room (the building flight's lift, played backwards) when the tour starts
+  vintro.setAttribute("data-src", "plan_living20.mp4"); vintro.style.zIndex = 1; if (wsnap.parentNode) wsnap.parentNode.insertBefore(vintro, wsnap.nextSibling);
   var WA = WSETS[30].V.concat(WSETS[30].R, WSETS[20].V, WSETS[20].R);
   var S = 1, OX = 0, OY = 0, current = null, lastX = 0, lastY = 0, raf = 0, lastBuzz = 0;
 
@@ -904,7 +906,7 @@ button.rl:hover { filter: brightness(1.22); }
     lastFade = fade; [tower, v1, v2].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v7, v8, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v8, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -1594,7 +1596,8 @@ button.rl:hover { filter: brightness(1.22); }
   //      so it stays smooth however fast the visitor scrolls. Going forward uses the forward files, going back uses the backwards files, so both directions are plain playback. ----
   var wStarve = false, wFast = false, planGate = false, tour = false, curScr = "", wTele = false, wGoal = "";
   var WALK_PX = 110;                                // scroll distance per second of footage
-  var W_RMAX = 4;                                   // the fastest the footage ever plays while it catches up with the scroll
+  var W_FMAX = 3.5, W_GLIDE = 6;                 // a click on a room: the footage never plays faster than this (the decoder skips and stutters above it), and a longer way is covered by a fade to a place W_GLIDE seconds before the room
+  var wIntro = false, wPend = "", wRampT = 0, W_RMAX = 4;                                   // the fastest the footage ever plays while it catches up with the scroll
   var wItems = [], wTotal = 0, wT = 0, wTau = 0, wLive = false, wAct = null, wLoaded = false, wBack = false, wMoving = false, wTouchY = null, wReady = {};
   var WSTATE = {}, wLvl = 30, wLoops = true;        // per level: the clip list, its length, which files are loaded; wLoops: the walkthrough ends on the plan again (level 30), so the end of it is a place to leave from
   [30, 20].forEach(function (lv) { if (!WALKS[lv]) return; var items = [], tot = 0; WALKS[lv].items.forEach(function (it) { var d = it.b - it.a; items.push({ id: it.id, seg: it.seg, a: it.a, b: it.b, rev: !!it.rev, t0: tot, d: d }); tot += d; }); WSTATE[lv] = { items: items, total: tot, loaded: false, ready: {} }; });
@@ -1610,6 +1613,10 @@ button.rl:hover { filter: brightness(1.22); }
     items.forEach(function (it) { want(it.rev ? "R" : "F", it.seg); });
     wk.segs.forEach(function (sg, i) { want("F", i); want("R", i); });
     var chain = Promise.all([vload(v1), vload(lv === 30 ? v5 : v7)]);          // the flight comes first
+    if (lv === 20) chain = chain.then(function () {
+      var url = vintro.getAttribute("data-src");
+      return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { vintro.src = URL.createObjectURL(bl); }, function () { vintro.src = url; }).then(function () { vintro.preload = "auto"; vintro.load(); });
+    });
     order.forEach(function (key) {
       chain = chain.then(function () {
         var el = (key.charAt(0) === "F" ? V : R)[+key.slice(1)], url = el.getAttribute("data-src");
@@ -1653,8 +1660,10 @@ button.rl:hover { filter: brightness(1.22); }
       if (!wAt(el, s.t)) { el.pause(); wSeek(el, s.t); if (wAct) wAct.pause(); return; }   // wait for it to land; the last picture stays up meanwhile
       wShow(el);
     } else if (Math.abs(el.currentTime - s.t) > 0.35 + 0.12 * el.playbackRate) { el.pause(); wSeek(el, s.t); return; }
-    var cap = wBack ? 4.5 : wFast ? Math.min(9, 5.5 + 0.35 * ad) : Math.min(W_RMAX, 2.2 + 0.6 * wTau);          // gentle at the very start, full speed after a few seconds
+    var cap = wBack ? 4.5 : wFast ? Math.min(W_FMAX, 5.5 + 0.35 * ad) : Math.min(W_RMAX, 2.2 + 0.6 * wTau);          // gentle at the very start, full speed after a few seconds
     var rate = wFast && !wBack ? Math.max(1.3, Math.min(cap, 3 * ad)) : Math.max(0.15, Math.min(cap, 2.4 * ad));
+    if (el.paused) wRampT = performance.now();         // a click on a room starts gently and speeds up (a video asked to start at full speed from a stop stalls, then jumps)
+    if (wFast && !wBack) rate = Math.min(rate, 1.3 + 6 * (performance.now() - wRampT) / 1000);
     if (Math.abs(el.playbackRate - rate) > 0.03) el.playbackRate = rate;
     if (el.paused && !el.ended) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); }   // (play() on a video that has run to its end would start it again from 0)
     var et = el.ended && el.duration ? el.duration : el.currentTime, tF = s.kind === "F" ? et : wDur(it.seg) - et, u = it.rev ? it.b - tF : tF - it.a;
@@ -1784,9 +1793,28 @@ button.rl:hover { filter: brightness(1.22); }
     if (!planGate || mode !== "floor" || !wLive || !wItems.length) return;
     planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on"); tbHint.classList.add("on");
     wFast = false;
-    if (wLvl === 20) {                               // level 20: no front-door clips, the plan fades straight into the living room (where the first clips would have ended, matching the picture in the box)
+    if (wLvl === 20) {                               // level 20: no front-door clips; the plan flies into the living room (its own clip), and the footage waits there on the same picture
       var lp = wE("E02");
-      wTeleport(lp, 1, function () { if (Math.abs(wTau - lp) > 0.12) wT = lp / wTotal; });   // (if the footage has not arrived yet, it plays there as before)
+      if (vintro.readyState >= 2 && vintro.duration) {
+        var s = wSrc(wItemAt(lp, 1), 1, lp), t0 = performance.now(), fin = false;
+        wTele = true; wIntro = true; wPend = ""; wTau = lp; wT = lp / wTotal; wAct && wAct.pause();
+        try { vintro.currentTime = 0; } catch (e) {}
+        vintro.style.opacity = 1; dirty = true;
+        var pr = vintro.play(); if (pr && pr.catch) pr.catch(function () {});
+        (function run() {
+          var end = vintro.ended || vintro.currentTime >= vintro.duration - 0.05;
+          if (!end && performance.now() - t0 < 12000) { dirty = true; requestAnimationFrame(run); return; }
+          vintro.pause();                             // the last picture stays up until the walkthrough footage is on the very same frame
+          (function land() {
+            if (wAt(s.el, s.t) || performance.now() - t0 > 16000) {
+              wShow(s.el); dirty = true;
+              requestAnimationFrame(function () { requestAnimationFrame(function () { vintro.style.opacity = 0; dirty = true; wTele = false; wIntro = false; if (wPend) { var pr2 = wPend; wPend = ""; jumpRoom(pr2); } }); });
+              return;
+            }
+            wPark(s); dirty = true; requestAnimationFrame(land);
+          })();
+        })();
+      } else wTeleport(lp, 1, function () { if (Math.abs(wTau - lp) > 0.12) wT = lp / wTotal; });   // (clip not loaded yet: the old fade)
     } else wT = (wItems[0].t0 + wItems[0].d) / wTotal;
   }
   function wE(id) { for (var i = 0; i < wItems.length; i++) if (wItems[i].id === id) return wItems[i].t0 + wItems[i].d; return 0; }
@@ -1850,11 +1878,13 @@ button.rl:hover { filter: brightness(1.22); }
     return { tp: hub, to: to };
   }
   function jumpRoom(r) {                             // a click on a room: the quickest way there (never the whole walk); only the scroll plays the walk through
-    if (wTele || !tour) return;
+    if (!tour) return;
+    if (wIntro) { wPend = r; return; }               // a click while the plan is still flying into the living room: go there as soon as it has arrived
+    if (wTele) return;
     var rt = wRoute(r); if (!rt) return;
     wGoal = r; setSub(subOf(r));
     function go() { if (Math.abs(rt.to - wTau) > 0.05) { wFast = true; wT = rt.to / wTotal; } else wGoal = ""; }
-    if (rt.tp === null) { go(); return; }
+    if (rt.tp === null) { var d = rt.to - wTau; if (Math.abs(d) > W_GLIDE + 2.1) wTeleport(rt.to - (d > 0 ? 1 : -1) * W_GLIDE, d > 0 ? 1 : -1, go); else go(); return; }
     wTeleport(rt.tp, rt.to >= rt.tp ? 1 : -1, go);
   }
   tbar.addEventListener("click", function (e) {
@@ -1934,7 +1964,7 @@ button.rl:hover { filter: brightness(1.22); }
     if (innerWidth / innerHeight < 1) { f.style.top = ""; n.style.top = ""; f.style.removeProperty("--k"); n.style.removeProperty("--k"); f.style.removeProperty("--gv"); n.style.removeProperty("--gv"); f.style.width = n.style.width = ""; f.style.left = n.style.left = ""; return; }
     if (!gid("cBody").hidden && c.offsetHeight > 300) centerFilters.ref = c.offsetHeight;   // the full level card is the reference, so the boxes do not jump on the short rooftop / podium cards
     f.style.removeProperty("--gv"); n.style.removeProperty("--gv");
-    var ch = centerFilters.ref || 695, k = Math.min(K, (ch - G) / (f.offsetHeight + n.offsetHeight));   // both boxes share one scale, so the pair fits the card's height
+    var ch = (centerFilters.ref || 695) * 0.84, k = Math.min(K, (ch - G) / (f.offsetHeight + n.offsetHeight));   // both boxes share one scale, so the pair fits the card's height
     f.style.setProperty("--k", k.toFixed(4)); n.style.setProperty("--k", k.toFixed(4)); f.style.width = n.style.width = (426 / k).toFixed(1) + "px";   // both boxes are 20 % narrower (426 against 532 px at the panel scale)
       f.style.left = n.style.left = "calc(var(--m) + 101px * var(--ps))";   // +64 px at the panel scale: another 15 % of the box width to the right, 101 px in all   // and 7 % of their width (37 px at the panel scale) closer to the building (10 % was a little too much)   // 5 % narrower on screen than the level card (532 against 560 px at the panel scale): it looked wider than the card
     if (k >= K - 1e-6) {                              // room to spare: give it back as more space around the options (bigger chips, taller rows), so the pair still fills the card's height
@@ -1942,7 +1972,8 @@ button.rl:hover { filter: brightness(1.22); }
       for (i = 0; i < 9; i++) { mid = (lo + hi) / 2; f.style.setProperty("--gv", mid.toFixed(3)); n.style.setProperty("--gv", mid.toFixed(3)); if ((f.offsetHeight + n.offsetHeight) * k > ch - G) hi = mid; else lo = mid; }
       f.style.setProperty("--gv", lo.toFixed(3)); n.style.setProperty("--gv", lo.toFixed(3));
     }
-    f.style.top = c.offsetTop.toFixed(1) + "px"; n.style.top = (c.offsetTop + (f.offsetHeight * k + G) * ps).toFixed(1) + "px";
+    var t0 = c.offsetTop + ((centerFilters.ref || 695) - ((f.offsetHeight + n.offsetHeight) * k + G)) * ps / 2;   // the pair is 16 % shorter than the level card (the card is the main box) and centred on it, same gap above and below
+    f.style.top = t0.toFixed(1) + "px"; n.style.top = (t0 + (f.offsetHeight * k + G) * ps).toFixed(1) + "px";
   }
   window.addEventListener("resize", centerFilters); centerFilters(); setTimeout(centerFilters, 400);
   if (window.ResizeObserver) { new ResizeObserver(centerFilters).observe(gid("card")); new ResizeObserver(centerFilters).observe(gid("filters")); new ResizeObserver(centerFilters).observe(gid("lnav")); }

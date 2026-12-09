@@ -8,16 +8,14 @@ enc=['-an','-c:v','libx264','-preset','slow','-crf',CRF,'-g','6','-keyint_min','
 def sh(*a): subprocess.run(a,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 def nbf(p):
     o=subprocess.run(['ffprobe','-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=nb_read_frames','-of','csv=p=0',p],capture_output=True,text=True); return int(o.stdout.strip())
-def read(p):
-    cap=cv2.VideoCapture(p); fr=[]
-    while True:
-        ok,f=cap.read()
-        if not ok: break
-        fr.append(f)
-    return fr
+def read(p):                                           # decoded by ffmpeg (not cv2, whose colour conversion added a green tint to the white background)
+    raw=subprocess.run(['ffmpeg','-v','error','-i',p,'-f','rawvideo','-pix_fmt','bgr24','-'],capture_output=True).stdout
+    return list(np.frombuffer(raw,np.uint8).reshape(-1,1080,1920,3).copy())
+def readc(p):                                         # the Topaz upscales of some clips carry black padding (2 columns left, 4 right): cut it off and scale back to 1920 x 1080
+    return [cv2.resize(f[:,2:1916],(1920,1080),interpolation=cv2.INTER_LANCZOS4) for f in read(p)]
 def write(frames,out):
     h,w=frames[0].shape[:2]
-    pr=subprocess.Popen(['ffmpeg','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{w}x{h}','-r',str(FPS),'-i','-']+enc+[out],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    pr=subprocess.Popen(['ffmpeg','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+bitexact,format=yuv420p']+enc+[out],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     for f in frames: pr.stdin.write(f.tobytes())
     pr.stdin.close(); assert pr.wait()==0
 def faststart(p):
@@ -28,7 +26,7 @@ def tmp(n): return W+'/web20d/'+n
 os.makedirs(W+'/web20d',exist_ok=True)
 which=sys.argv[1]
 if which=='seg0':
-    clips=[read(N+'/U%d_%s.mp4'%(i,n)) for i,n in [(1,'plan_living'),(2,'living_balcony'),(3,'session2'),(4,'kitchen_panleft'),(5,'panright_hall')]]
+    clips=[(readc if i in (1,2) else read)(N+'/U%d_%s.mp4'%(i,n)) for i,n in [(1,'plan_living'),(2,'living_balcony'),(3,'session2'),(4,'kitchen_panleft'),(5,'panright_hall')]]
     c2,c3=clips[1],clips[2]
     K=6                                              # blend the last K frames of clip 2 toward clip 3's first frame
     for k in range(K):
@@ -40,10 +38,10 @@ if which=='seg0':
     print('seg0 frames',len(frames),lens)
     json.dump(lens,open(W+'/web20d/seg0_lens.json','w'))
 elif which=='seg1':
-    fr=read(N+'/U6_master.mp4')[1:]; head=tmp('E06new.mp4'); write(fr,head); faststart(head)
+    fr=readc(N+'/U6_master.mp4')[1:]; head=tmp('E06new.mp4'); write(fr,head); faststart(head)
     tail=tmp('old_tail.mp4'); sh('ffmpeg','-y','-ss','6.0','-i',SITE+'/walk20_2.mp4','-c','copy',tail)
     with open(tmp('seg1.txt'),'w') as f: f.write("file '%s'\nfile '%s'\n"%(head,tail))
     out=tmp('walk20_2.mp4'); sh('ffmpeg','-y','-f','concat','-safe','0','-i',tmp('seg1.txt'),'-c','copy','-movflags','+faststart',out)
     print('seg1 frames',nbf(out),'head',len(fr),'tail',nbf(tail)); reverse(out,tmp('walk20_2r.mp4'))
 elif which=='seg2':
-    fr=read(N+'/U7_bedroom2.mp4')[1:]; out=tmp('walk20_3.mp4'); write(fr,out); faststart(out); reverse(out,tmp('walk20_3r.mp4')); print('seg2 frames',len(fr))
+    fr=readc(N+'/U7_bedroom2.mp4')[1:]; out=tmp('walk20_3.mp4'); write(fr,out); faststart(out); reverse(out,tmp('walk20_3r.mp4')); print('seg2 frames',len(fr))

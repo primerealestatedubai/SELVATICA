@@ -667,9 +667,8 @@ button.rl:hover { filter: brightness(1.22); }
   <video id="v6" class="vid" src="stage7.mp4" muted playsinline preload="metadata" aria-hidden="true"></video>
   <video id="v8" class="vid" src="stage14.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <video id="v5" class="vid" src="stage12.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v5" class="vid" src="stage30_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <video id="v7" class="vid" src="stage20_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <video id="v9" class="vid" src="stage20b_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <img id="planMain" class="plan" src="plan_main.webp" alt="Main floor of the rooftop amenities, seen from above" draggable="false">
   <img id="planTop" class="plan" src="plan_top.webp" alt="Top floor of the rooftop amenities, seen from above" draggable="false">
   <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
@@ -850,7 +849,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   var stage = document.getElementById("stage"), tower = document.getElementById("tower");
   var availSvg = document.getElementById("availSvg");
-  var v8 = document.getElementById("v8"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v9 = document.getElementById("v9"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
+  var v8 = document.getElementById("v8"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
   var v1 = document.getElementById("v1"), v2 = document.getElementById("v2"), sideL = document.getElementById("sideL"), sideR = document.getElementById("sideR");
   var glass = document.getElementById("glass");
   var WALKS = { 30: /*WALKDATA*/null, 20: /*WALKDATA20*/null }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
@@ -861,7 +860,7 @@ button.rl:hover { filter: brightness(1.22); }
       wk.segs.forEach(function (sg, i) {          // stacked just above the flight clip of that unit; the files load only once someone opens the unit
         var el = document.createElement("video"); el.className = "vid"; el.id = "w" + lv + kind + i; el.muted = true; el.preload = "none"; el.setAttribute("playsinline", ""); el.setAttribute("aria-hidden", "true");
         el.setAttribute("data-src", kind === "F" ? sg.file : sg.rfile); el.setAttribute("data-key", kind + i);
-        var list = kind === "F" ? set.V : set.R, after = list.length ? list[list.length - 1] : (kind === "F" ? (lv === 20 ? v7 : v9) : set.V[set.V.length - 1]); after.parentNode.insertBefore(el, after.nextSibling); list.push(el);
+        var list = kind === "F" ? set.V : set.R, after = list.length ? list[list.length - 1] : (kind === "F" ? (lv === 20 ? v7 : v5) : set.V[set.V.length - 1]); after.parentNode.insertBefore(el, after.nextSibling); list.push(el);
       });
     });
   });
@@ -892,7 +891,7 @@ button.rl:hover { filter: brightness(1.22); }
     lastFade = fade; [tower, v1, v2].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v7, v9, v8, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v8, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -1068,7 +1067,7 @@ button.rl:hover { filter: brightness(1.22); }
   uRows.addEventListener("pointerleave", function () { planPop(0); });
   exBtn.addEventListener("click", function () {
     if (!shownBand || exBtn.classList.contains("na")) return;
-    var n = levelInfo(shownBand).n; if (n === FLOOR2_LEVEL) goFloor20(20); else if (n === FLOOR_LEVEL) goFloor20(30);
+    var n = levelInfo(shownBand).n; if (n === FLOOR2_LEVEL) goFloor20(20); else if (n === FLOOR_LEVEL) goFloor();
   });
 
   // The filters: chips toggle options (any of the chosen ones inside a group, all groups together). A chip that would leave no residence is greyed out.
@@ -1414,15 +1413,15 @@ button.rl:hover { filter: brightness(1.22); }
   //      E1 zoom out into the 110 m2 plan on white. One video, no hand-offs between the three, so the move never pauses. ----
   // stage12 is four pieces joined end to end (14.75 s): the push to the facade close-up and the push in on the window (T1), the pass through the glass into the living room (T1 to T2),
   // and the lift out of the room to the plan on white (T2 to the end). They are generated at normal speed and played faster here.
-  var T1 = 175 / 24, T2 = 251 / 24;                 // where the pass through the glass starts, and where the lift to the plan starts (seconds in the file)
-  var WHITE_AT = T2 + 1.3;                          // the background has gone white from here (the logo turns dark)
-  var PLAIN_AT = T2 + 2.0;                          // and the picture's edges are plain white from here (the side strips just continue it)
+  var T1 = 96 / 24, T2 = 8.041666666666666;                 // where the pass through the glass starts, and where the lift to the plan starts (seconds in the file)
+  var WHITE_AT = 10.208333333333332;                          // the background has gone white from here (the logo turns dark)
+  var PLAIN_AT = 10.375;                          // and the picture's edges are plain white from here (the side strips just continue it)
   // The flight plays clip 1 (the push-in to the tower top) and then stage12 one after the other. Each of those clips starts and ends slowly, and the camera nearly stops where they meet,
   // so a fixed playback speed made the flight pause. FLIGHT_R holds a playback speed for every frame (measured from how fast the picture really moves, see tools/rate_table.py):
   // slow stretches are played faster and fast ones slower, so the camera feels steady, with a soft start and landing. The flight takes about 3.9 s.
-  var FLIGHT_R = { r1: [9.17,8.14,7.17,6.29,5.5,4.79,4.28,3.95,3.75,3.65,3.6,3.59,3.6,3.63,3.68,3.77,3.88,4.02,4.21,4.43,4.72,5.06,5.45,5.89,6.36,6.83,7.35,7.91,8.48,9.04,9.57,10.08,10.55,10.98,11.36,11.65,11.85,11.96,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0], r5: [12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,11.93,11.68,11.27,10.73,10.09,9.39,8.66,8.0,7.35,6.63,6.04,5.56,5.17,4.86,4.6,4.39,4.23,4.1,4.08,4.08,4.04,4.02,4.03,4.05,4.08,4.08,4.1,4.2,4.31,4.46,4.63,4.82,5.04,5.3,5.59,5.93,6.35,6.86,7.53,8.23,8.95,9.66,10.36,11.01,11.61,11.87,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,11.95,11.95,11.93,11.9,11.63,11.34,11.01,10.66,10.28,9.91,9.49,9.19,8.89,8.73,8.44,8.15,7.87,7.61,7.36,7.12,6.8,6.58,6.37,6.27,6.07,5.88,5.7,5.53,5.36,5.2,4.98,4.82,4.68,4.62,4.49,4.37,4.25,4.14,4.03,3.92,3.77,3.69,3.6,3.57,3.49,3.42,3.35,3.28,3.21,3.15,3.04,2.98,2.91,2.89,2.83,2.77,2.71,2.66,2.61,2.56,2.48,2.44,2.41,2.43,2.4,2.38,2.36,2.33,2.32,2.33,2.33,2.41,2.52,2.69,2.93,3.19,3.47,3.76,4.02,4.25,4.44,4.57,4.68,4.63,4.58,4.53,4.48,4.43,4.37,4.23,4.13,4.02,3.96,3.83,3.71,3.59,3.48,3.37,3.27,3.15,3.08,3.02,2.99,2.92,2.85,2.8,2.73,2.67,2.6,2.52,2.48,2.46,2.48,2.48,2.49,2.5,2.52,2.53,2.53,2.48,2.45,2.41,2.36,2.27,2.19,2.12,2.08,2.06,2.07,2.1,2.22,2.39,2.61,2.65,2.65,2.62,2.53,2.43,2.29,2.08,2.01,2.01,2.23,2.67,3.3,4.12,5.16,6.45,8.02,9.41,10.67,11.71,12.0,12.0,12.0,12.0,12.0,12.0,12.0,11.98,11.84,11.59,11.25,10.82,10.32,9.75,9.24,8.68,8.11,7.47,6.9,6.38,5.88,5.42,4.98,4.53,4.17,3.83,3.57,3.27,3.0,2.76,2.56,2.38,2.23,2.08,1.99,1.93,1.92,1.91,1.91,1.93,1.96,2.01,2.06,2.09,2.16,2.23,2.33,2.4,2.48,2.56,2.63,2.7,2.76,2.77,2.82,2.85,2.93,2.96,3.0,3.03,3.06,3.1,3.14,3.13,3.17,3.22,3.31,3.37,3.44,3.51,3.6,3.69,3.8,3.85,3.98,4.13,4.34,4.53,4.74,4.96,5.21,5.47,5.76,5.97,6.31,6.68,7.15,7.6,8.05,8.48,8.88,9.25,9.57,9.67,9.71,9.7,9.71,9.71,9.71,9.71,9.7,9.7] };
+  var FLIGHT_R = { r1: [7.08, 6.18, 5.36, 4.62, 3.98, 3.41, 3.04, 2.81, 2.66, 2.59, 2.56, 2.55, 2.56, 2.58, 2.61, 2.67, 2.75, 2.85, 2.98, 3.14, 3.34, 3.58, 3.86, 4.17, 4.49, 4.83, 5.2, 5.59, 5.99, 6.38, 6.78, 7.2, 7.63, 8.06, 8.48, 8.88, 9.25, 9.57, 9.88, 10.17, 10.45, 10.72, 10.98, 11.22, 11.42, 11.59, 11.75, 11.87, 11.95, 11.99, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0], r5: [12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 11.93, 11.82, 11.44, 11.06, 10.52, 10.05, 9.5, 9.07, 8.56, 8.21, 7.82, 7.71, 7.52, 7.52, 7.44, 7.51, 7.45, 7.56, 7.5, 7.6, 7.55, 7.65, 7.6, 7.67, 7.55, 7.57, 7.42, 7.41, 7.24, 7.19, 7.0, 6.97, 6.82, 6.82, 6.7, 6.75, 6.7, 6.85, 6.92, 7.19, 7.39, 7.83, 8.2, 8.79, 9.31, 9.91, 10.39, 10.92, 11.29, 11.68, 11.83, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 11.83, 11.68, 11.26, 10.9, 10.37, 9.91, 9.32, 8.8, 8.18, 7.74, 7.21, 6.9, 6.48, 6.21, 5.83, 5.6, 5.26, 5.05, 4.74, 4.55, 4.28, 4.1, 3.84, 3.68, 3.44, 3.28, 3.07, 2.92, 2.72, 2.58, 2.39, 2.27, 2.12, 2.01, 1.89, 1.82, 1.74, 1.7, 1.65, 1.63, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.62, 1.67, 1.75, 1.86, 2.01, 2.24, 2.55, 3.04, 3.66, 4.52, 5.46, 6.55, 7.68, 8.92, 9.98, 10.96, 11.52, 11.96, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 11.94, 11.61, 10.83, 9.96, 8.85, 7.79, 6.66, 5.67, 4.7, 3.91, 3.24, 2.78, 2.42, 2.17, 1.97, 1.84, 1.73, 1.67, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.62, 1.64, 1.7, 1.76, 1.87, 1.99, 2.16, 2.37, 2.66, 2.99, 3.47, 3.95, 4.49, 4.98, 5.51, 5.95, 6.39, 6.69, 6.92, 6.92, 6.92, 6.91, 6.91, 6.91, 6.91, 6.9, 6.9, 6.9] };
   var s5 = new Scrubber(v5);
-  function fdur() { return v5.duration || 14.75; }
+  function fdur() { return v5.duration || 11.375; }
   function rateAt(arr, t) { var x = Math.max(0, Math.min(arr.length - 1, t * 24)), i = Math.floor(x), j = Math.min(arr.length - 1, i + 1); return arr[i] + (arr[j] - arr[i]) * (x - i); }
   function wallOf(arr) { var w = [0], i; for (i = 0; i < arr.length; i++) w.push(w[i] + 1 / (24 * arr[i])); return w; }   // wall-clock seconds at the start of each frame
   var FW1 = wallOf(FLIGHT_R.r1), FW5 = wallOf(FLIGHT_R.r5), FLIGHT_T = FW1[FW1.length - 1] + FW5[FW5.length - 1];
@@ -1432,7 +1431,7 @@ button.rl:hover { filter: brightness(1.22); }
   var flightLvl = 30;
   function goFloor() {
     if (mode !== "hub") return;
-    flightLvl = 30; stage.style.setProperty("--wbg", "#ffffff");
+    flightLvl = 30; stage.style.setProperty("--wbg", "#fefefe");
     mode = "play"; atTop = false; var my = ++token; wUse(30); wLoad(30);
     setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
     v1.pause(); v5.pause(); v1.playbackRate = FLIGHT_R.r1[0]; v5.playbackRate = FLIGHT_R.r5[0];
@@ -1458,7 +1457,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function backFloor() {
     if (mode !== "floor") return;
-    if (flightLvl === 20 || flightLvl === 30) { backFloor20(); return; }   // both levels use the joined clip now
+    if (flightLvl === 20) { backFloor20(); return; }
     if (wLive && wLoops && wT > 0.996 && wTau / wTotal > 0.996) {   // finished: the last picture is the plan again, so go straight back
       wT = wTau = 0; wHome();
     } else if (wLive && (wT > 0 || wTau > 0.05)) {  // somewhere in the walkthrough: ease back to the plan first, then reverse the flight
@@ -1490,13 +1489,12 @@ button.rl:hover { filter: brightness(1.22); }
   }
 
   // ---- Level 20 (unit 5, stage20_k15) and level 30 (unit 8, stage20b_k15, the new floor plan): each ONE joined clip: the push in from the whole tower to the middle facade, the pass through the glass into the living room, and the lift to the plan on white.
-  //      FC[level].R is the playback speed of every frame (same method as FLIGHT_R, tools/rate_table.py).
+  //      There is no apartment walkthrough for this unit yet, so the flight stops on the plan. F20_R is the playback speed of every frame (same method as FLIGHT_R, tools/rate_table.py).
   var F20_T2 = 288 / 24;                            // where the lift starts in both clips (seconds of the original 17 s)
   var FC = {                                        // per level: v = the clip, R = its speed per frame, K = the clip has two of every three frames kept (video time x K = seconds of the original), WHITE = the background has gone white, PLAIN = the picture's edges are plain, MASK = side fade until
-    20: { v: v7, R: [6.9, 6.91, 6.91, 6.92, 6.94, 6.96, 6.97, 6.99, 7.01, 7.04, 7.07, 7.1, 7.13, 7.12, 7.03, 6.91, 6.74, 6.54, 6.35, 6.19, 6.07, 5.97, 5.88, 5.81, 5.72, 5.63, 5.56, 5.5, 5.45, 5.4, 5.37, 5.36, 5.35, 5.34, 5.36, 5.38, 5.41, 5.44, 5.47, 5.5, 5.51, 5.54, 5.55, 5.56, 5.59, 5.63, 5.7, 5.8, 5.92, 6.06, 6.21, 6.34, 6.45, 6.54, 6.59, 6.63, 6.67, 6.71, 6.75, 6.79, 6.84, 6.88, 6.93, 6.97, 7.0, 7.01, 7.03, 7.04, 7.06, 7.1, 7.14, 7.21, 7.28, 7.36, 7.45, 7.54, 7.61, 7.67, 7.71, 7.75, 7.78, 7.81, 7.86, 7.9, 7.95, 8.0, 8.06, 8.12, 8.2, 8.32, 8.48, 8.68, 8.98, 9.47, 10.04, 10.59, 11.1, 11.56, 11.91, 12.0, 11.97, 11.84, 11.61, 11.26, 10.84, 10.33, 9.79, 9.27, 8.78, 8.34, 7.91, 7.53, 7.17, 6.84, 6.53, 6.24, 5.96, 5.69, 5.43, 5.17, 4.93, 4.7, 4.48, 4.27, 4.06, 3.87, 3.67, 3.48, 3.3, 3.12, 2.96, 2.8, 2.65, 2.5, 2.37, 2.24, 2.12, 2.01, 1.92, 1.85, 1.77, 1.71, 1.67, 1.64, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.69, 1.93, 2.3, 2.87, 3.59, 4.54, 5.54, 6.38, 7.1, 7.8, 8.64, 9.51, 10.34, 11.06, 11.63, 11.93, 12.0, 12.0, 12.0, 11.87, 11.37, 10.57, 9.61, 8.52, 7.4, 6.38, 5.56, 4.93, 4.4, 3.97, 3.6, 3.29, 3.01, 2.76, 2.54, 2.37, 2.21, 2.07, 1.95, 1.85, 1.76, 1.7, 1.65, 1.62, 1.6, 1.6, 1.61, 1.61, 1.62, 1.63, 1.65, 1.67, 1.7, 1.73, 1.78, 1.83, 1.87, 1.92, 1.94, 1.96, 1.98, 1.99, 2.0, 2.02, 2.06, 2.11, 2.17, 2.26, 2.37, 2.5, 2.66, 2.84, 3.05, 3.28, 3.51, 3.78, 4.06, 4.32, 4.55, 4.71, 4.83, 4.88, 4.87, 4.86, 4.84, 4.83, 4.82, 4.8, 4.8, 4.79, 4.78, 4.78, 4.77, 4.77, 4.77], K: 1.5, WHITE: F20_T2 + 1.4, PLAIN: F20_T2 + 2.2, MASK: 3.0, DUR: 11.34 },
-    30: { v: v9, R: [8.26, 8.26, 8.26, 8.27, 8.28, 8.29, 8.3, 8.32, 8.33, 8.36, 8.37, 8.4, 8.41, 8.34, 8.26, 8.03, 7.88, 7.54, 7.38, 7.11, 7.01, 6.83, 6.74, 6.6, 6.51, 6.35, 6.28, 6.14, 6.09, 5.99, 5.95, 5.89, 5.87, 5.84, 5.83, 5.84, 5.84, 5.86, 5.86, 5.87, 5.87, 5.87, 5.87, 5.88, 5.89, 5.94, 5.99, 6.12, 6.21, 6.4, 6.5, 6.68, 6.76, 6.88, 6.92, 6.99, 7.03, 7.11, 7.15, 7.25, 7.3, 7.41, 7.47, 7.58, 7.63, 7.72, 7.76, 7.85, 7.9, 8.02, 8.08, 8.24, 8.33, 8.52, 8.62, 8.79, 8.87, 9.0, 9.06, 9.16, 9.2, 9.29, 9.34, 9.44, 9.48, 9.59, 9.63, 9.74, 9.81, 10.01, 10.14, 10.47, 10.7, 11.16, 11.36, 11.71, 11.84, 11.83, 11.68, 11.21, 10.92, 10.24, 9.87, 9.19, 8.87, 8.3, 8.03, 7.52, 7.27, 6.8, 6.58, 6.15, 5.94, 5.55, 5.36, 5.0, 4.83, 4.49, 4.33, 4.01, 3.85, 3.55, 3.4, 3.13, 2.99, 2.75, 2.63, 2.42, 2.32, 2.14, 2.05, 1.9, 1.83, 1.73, 1.69, 1.63, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.69, 1.75, 1.9, 2.02, 2.42, 2.73, 3.63, 4.22, 5.81, 6.84, 8.95, 9.88, 11.08, 11.51, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 11.33, 10.71, 9.14, 8.25, 6.48, 5.65, 4.4, 3.93, 3.21, 2.92, 2.41, 2.21, 1.92, 1.82, 1.67, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.63, 1.7, 1.75, 1.9, 2.0, 2.24, 2.39, 2.73, 2.92, 3.38, 3.64, 4.26, 4.56, 5.09, 5.32, 5.65, 5.74, 5.76, 5.75, 5.74, 5.74, 5.73, 5.72, 5.72, 5.71, 5.71, 5.71, 5.7, 5.7], K: 1.5, WHITE: F20_T2 + 3.25, PLAIN: F20_T2 + 3.5, MASK: 3.0, DUR: 11.375 }
+    20: { v: v7, R: [6.9, 6.91, 6.91, 6.92, 6.94, 6.96, 6.97, 6.99, 7.01, 7.04, 7.07, 7.1, 7.13, 7.12, 7.03, 6.91, 6.74, 6.54, 6.35, 6.19, 6.07, 5.97, 5.88, 5.81, 5.72, 5.63, 5.56, 5.5, 5.45, 5.4, 5.37, 5.36, 5.35, 5.34, 5.36, 5.38, 5.41, 5.44, 5.47, 5.5, 5.51, 5.54, 5.55, 5.56, 5.59, 5.63, 5.7, 5.8, 5.92, 6.06, 6.21, 6.34, 6.45, 6.54, 6.59, 6.63, 6.67, 6.71, 6.75, 6.79, 6.84, 6.88, 6.93, 6.97, 7.0, 7.01, 7.03, 7.04, 7.06, 7.1, 7.14, 7.21, 7.28, 7.36, 7.45, 7.54, 7.61, 7.67, 7.71, 7.75, 7.78, 7.81, 7.86, 7.9, 7.95, 8.0, 8.06, 8.12, 8.2, 8.32, 8.48, 8.68, 8.98, 9.47, 10.04, 10.59, 11.1, 11.56, 11.91, 12.0, 11.97, 11.84, 11.61, 11.26, 10.84, 10.33, 9.79, 9.27, 8.78, 8.34, 7.91, 7.53, 7.17, 6.84, 6.53, 6.24, 5.96, 5.69, 5.43, 5.17, 4.93, 4.7, 4.48, 4.27, 4.06, 3.87, 3.67, 3.48, 3.3, 3.12, 2.96, 2.8, 2.65, 2.5, 2.37, 2.24, 2.12, 2.01, 1.92, 1.85, 1.77, 1.71, 1.67, 1.64, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.69, 1.93, 2.3, 2.87, 3.59, 4.54, 5.54, 6.38, 7.1, 7.8, 8.64, 9.51, 10.34, 11.06, 11.63, 11.93, 12.0, 12.0, 12.0, 11.87, 11.37, 10.57, 9.61, 8.52, 7.4, 6.38, 5.56, 4.93, 4.4, 3.97, 3.6, 3.29, 3.01, 2.76, 2.54, 2.37, 2.21, 2.07, 1.95, 1.85, 1.76, 1.7, 1.65, 1.62, 1.6, 1.6, 1.61, 1.61, 1.62, 1.63, 1.65, 1.67, 1.7, 1.73, 1.78, 1.83, 1.87, 1.92, 1.94, 1.96, 1.98, 1.99, 2.0, 2.02, 2.06, 2.11, 2.17, 2.26, 2.37, 2.5, 2.66, 2.84, 3.05, 3.28, 3.51, 3.78, 4.06, 4.32, 4.55, 4.71, 4.83, 4.88, 4.87, 4.86, 4.84, 4.83, 4.82, 4.8, 4.8, 4.79, 4.78, 4.78, 4.77, 4.77, 4.77], K: 1.5, WHITE: F20_T2 + 1.4, PLAIN: F20_T2 + 2.2, MASK: 3.0, DUR: 11.34 }
   };
-  [20, 30].forEach(function (lv) { var f = FC[lv]; f.W = wallOf(f.R); f.T = f.W[f.W.length - 1]; f.s = new Scrubber(f.v); });
+  [20].forEach(function (lv) { var f = FC[lv]; f.W = wallOf(f.R); f.T = f.W[f.W.length - 1]; f.s = new Scrubber(f.v); });
   function fx20(t) {
     var fc = FC[flightLvl], v = fc.v;                                // the picture's scale, the side fade and the logo colour for this moment of the clip
     t *= fc.K; var p = Math.min(0.25, t / TOTAL); P = p; setScale(p);
@@ -1557,7 +1555,7 @@ button.rl:hover { filter: brightness(1.22); }
   [30, 20].forEach(function (lv) { if (!WALKS[lv]) return; var items = [], tot = 0; WALKS[lv].items.forEach(function (it) { var d = it.b - it.a; items.push({ id: it.id, seg: it.seg, a: it.a, b: it.b, rev: !!it.rev, t0: tot, d: d }); tot += d; }); WSTATE[lv] = { items: items, total: tot, loaded: false, ready: {} }; });
   function wUse(lv) { var st = WSTATE[lv]; if (!st) return; WALK = WALKS[lv]; WV = WSETS[lv].V; WR = WSETS[lv].R; wItems = st.items; wTotal = st.total; wReady = st.ready; wLvl = lv; wLoops = lv === 30 || lv === 20; }
   wUse(30);
-  function wBase() { return wLvl === 20 ? v7 : v9; }       // the flight clip whose last picture is the plan
+  function wBase() { return wLvl === 20 ? v7 : v5; }       // the flight clip whose last picture is the plan
   function wDur(seg) { return WALK.segs[seg].frames / 24; }
   function wKey(el) { return el.getAttribute("data-key"); }
   function wLoad(lv) {                              // fetch the files one after another, in the order the visitor will need them, and keep them in memory so that no seek ever waits for the network
@@ -2124,8 +2122,8 @@ button.rl:hover { filter: brightness(1.22); }
     var w = stage.clientWidth, h = stage.clientHeight, W = IMG_W * S;
     if (OX <= 0.5) { sideL.style.display = sideR.style.display = "none"; return; }
     sideL.style.display = sideR.style.display = "block";
-    var srcEl = atTop ? tower : (+v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : +v9.style.opacity > 0 ? v9 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
-    var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * FC[20].K > FC[20].PLAIN) || (srcEl === v9 && v9.currentTime * FC[30].K > FC[30].PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
+    var srcEl = atTop ? tower : (+v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
+    var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * FC[20].K > FC[20].PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
     var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(OX) + pad + FP + 3;   // strips reach past the window edge and under the picture's faded edge
     [[sideL, -pad, OX + pad, OX + pad], [sideR, OX + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
       var c = a[0], ctx = c.getContext("2d");
@@ -2147,7 +2145,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   function tick() {
     if (availOn && (mode !== "hub" || !atTop)) availSet(false);   // leaving the building view (the rooftop, a unit's plan) always leaves this view too
-    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v9, v8].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
+    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
     if (dirty) { drawSides(); dirty = false; }
     syncScr();
     requestAnimationFrame(tick);
@@ -2166,7 +2164,7 @@ button.rl:hover { filter: brightness(1.22); }
   backBtn.addEventListener("click", backClick);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "floor") { if (backBtn.classList.contains("on")) backClick(); } else if (mode === "spot") backSpot(); else back(); } });
   window.addEventListener("touchstart", function prime() { // iOS only lets a video decode after a touch
-    [v1, v2, v3, v5, v6, v7, v9, v8].concat(WA).forEach(function (v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); });
+    [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); });
     window.removeEventListener("touchstart", prime);
   }, { passive: true, once: true });
   tower.addEventListener("load", function () { dirty = true; });

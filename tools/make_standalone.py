@@ -8,8 +8,8 @@ head='''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Selvática Residences</title>
-<meta name="description" content="Selvática Residences by Privé Real Estate: hover each level of the tower, open the rooftop amenities, the terrace, or walk through a furnished apartment by scrolling.">
+<title>Prime PropTech AI</title>
+<meta name="description" content="Hover each level of the tower, open the rooftop amenities, the terrace, or walk through a furnished apartment by scrolling.">
 <meta name="theme-color" content="#0b1a28">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

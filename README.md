@@ -17,6 +17,8 @@ The virtual tour bar has a hint pill above it (`#tbHint`): "Select an area or sc
 
 Front screen: the menu box under the filters has three tabs (Rooftop, Social Area, Wellness; the Availability tab is gone) and is 20 % narrower than the filter box. The level card's map shows the north arrow, City View and Sea View bigger. On the rooftop, terrace and pool screens every pill and button (Pool / Gym / Terrace labels, Explore Main / Upper Level, Back, Show top view) uses the Request Information blue (`--blue` in the page's CSS). `tools/apply_blue.py` is the patch.
 
+Update: the Availability tab is back in the lower left menu box; the Availability filter group (Available / Reserved / Sold) is gone from the filter box. Both left boxes are 20 % narrower (426 px at the panel scale), type and controls are bigger, and the pair still fills the level card's height. All olive green in the interface (buttons, headings, form, Purchase Command Center, pop-ups, plan and tour screens) is now blue; only the status colours (green = Available, yellow = Reserved, grey = Sold on the unit map, table and pills) stay. `tools/apply_v2.py` is the patch.
+
 ## What the visitor can do
 
 | Step | What happens |

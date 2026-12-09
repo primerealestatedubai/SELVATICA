@@ -1883,7 +1883,7 @@ button.rl:hover { filter: brightness(1.22); }
     if (innerWidth / innerHeight < 1) { f.style.top = ""; n.style.top = ""; f.style.removeProperty("--k"); n.style.removeProperty("--k"); f.style.width = n.style.width = ""; return; }
     if (!gid("cBody").hidden && c.offsetHeight > 300) centerFilters.ref = c.offsetHeight;   // the full level card is the reference, so the boxes do not jump on the short rooftop / podium cards
     var ch = centerFilters.ref || 695, k = Math.min(K, (ch - G) / (f.offsetHeight + n.offsetHeight));   // both boxes share one scale, so the pair fits the card's height
-    f.style.setProperty("--k", k.toFixed(4)); n.style.setProperty("--k", k.toFixed(4)); f.style.width = n.style.width = (560 / k).toFixed(1) + "px";   // and as wide on screen as the level card (560 px at the panel scale), mirrored on the left margin
+    f.style.setProperty("--k", k.toFixed(4)); n.style.setProperty("--k", k.toFixed(4)); f.style.width = n.style.width = (532 / k).toFixed(1) + "px";   // 5 % narrower on screen than the level card (532 against 560 px at the panel scale): it looked wider than the card
     f.style.top = c.offsetTop.toFixed(1) + "px"; n.style.top = (c.offsetTop + (f.offsetHeight * k + G) * ps).toFixed(1) + "px";
   }
   window.addEventListener("resize", centerFilters); centerFilters(); setTimeout(centerFilters, 400);

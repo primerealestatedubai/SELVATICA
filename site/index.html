@@ -493,6 +493,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 .tb.on span { opacity: 1; }
 .tb:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 14px; }
 #tbar:not(.sub) .tb.sm, #tbar:not(.sub) .tb-cv { display: none; } #tbar.sub .tb.mn { display: none; }
+#tbar[data-sg="master"] .tb.sm[data-g="kitchen"], #tbar[data-sg="kitchen"] .tb.sm[data-g="master"] { display: none; }
 .tb-cv { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px 13px 15px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .14); color: inherit; font: 500 15px/1 var(--font-body); cursor: pointer; white-space: nowrap; transition: background .2s ease; }
 .tb-cv:hover { background: rgba(255, 255, 255, .26); } .tb-cv svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .tb-cv:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 #wsnap { transition: opacity .45s ease; z-index: 1; }
@@ -875,7 +876,7 @@ button.rl:hover { filter: brightness(1.22); }
   var v8 = document.getElementById("v8"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
   var v1 = document.getElementById("v1"), v2 = document.getElementById("v2"), sideL = document.getElementById("sideL"), sideR = document.getElementById("sideR");
   var glass = document.getElementById("glass");
-  var WALKS = { 30: {"segs":[{"file":"walk20b_1.mp4","rfile":"walk20b_1r.mp4","frames":817,"dur":34.0417},{"file":"walk20b_2.mp4","rfile":"walk20b_2r.mp4","frames":840,"dur":35.0},{"file":"walk20b_3.mp4","rfile":"walk20b_3r.mp4","frames":192,"dur":8.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":7.0417},{"id":"E02","seg":0,"a":7.0417,"b":13.0417},{"id":"E03","seg":0,"a":13.0417,"b":21.0417},{"id":"E04","seg":0,"a":21.0417,"b":28.0417},{"id":"E05","seg":0,"a":28.0417,"b":34.0417},{"id":"E06","seg":1,"a":0.0,"b":8.0},{"id":"E07","seg":1,"a":8.0,"b":16.0},{"id":"E08","seg":1,"a":16.0,"b":24.0},{"id":"E09","seg":1,"a":16.0,"b":23.9583,"rev":true},{"id":"E10","seg":1,"a":24.0,"b":32.0},{"id":"E11","seg":1,"a":24.0,"b":31.9583,"rev":true},{"id":"E14","seg":1,"a":8.0,"b":15.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":7.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":28.0417,"b":34.0,"rev":true},{"id":"E19","seg":0,"a":21.0417,"b":28.0,"rev":true},{"id":"E20","seg":0,"a":13.0417,"b":21.0,"rev":true},{"id":"E21","seg":0,"a":7.0417,"b":13.0,"rev":true},{"id":"E22","seg":0,"a":0.0,"b":7.0,"rev":true}]}, 20: {"segs":[{"file":"walk20_1.mp4","rfile":"walk20_1r.mp4","frames":719,"dur":29.9583},{"file":"walk20_2.mp4","rfile":"walk20_2r.mp4","frames":792,"dur":33.0},{"file":"walk20_3.mp4","rfile":"walk20_3r.mp4","frames":192,"dur":8.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":6.9583},{"id":"E02","seg":0,"a":6.9583,"b":13.9583},{"id":"E03","seg":0,"a":13.9583,"b":21.9583},{"id":"E04","seg":0,"a":21.9583,"b":29.9583},{"id":"E05","seg":0,"a":21.9583,"b":29.9166,"rev":true},{"id":"E06","seg":1,"a":0.0,"b":6.0},{"id":"E07","seg":1,"a":6.0,"b":14.0},{"id":"E08","seg":1,"a":14.0,"b":22.0},{"id":"E09","seg":1,"a":14.0,"b":21.9583,"rev":true},{"id":"E10","seg":1,"a":22.0,"b":30.0},{"id":"E11","seg":1,"a":22.0,"b":29.9583,"rev":true},{"id":"E14","seg":1,"a":6.0,"b":13.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":5.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":13.9583,"b":21.9166,"rev":true},{"id":"E19","seg":0,"a":6.9583,"b":13.9166,"rev":true},{"id":"E20","seg":0,"a":0.0,"b":6.9166,"rev":true}]} }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
+  var WALKS = { 30: {"segs":[{"file":"walk20b_1.mp4","rfile":"walk20b_1r.mp4","frames":817,"dur":34.0417},{"file":"walk20b_2.mp4","rfile":"walk20b_2r.mp4","frames":840,"dur":35.0},{"file":"walk20b_3.mp4","rfile":"walk20b_3r.mp4","frames":192,"dur":8.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":7.0417},{"id":"E02","seg":0,"a":7.0417,"b":13.0417},{"id":"E03","seg":0,"a":13.0417,"b":21.0417},{"id":"E04","seg":0,"a":21.0417,"b":28.0417},{"id":"E05","seg":0,"a":28.0417,"b":34.0417},{"id":"E06","seg":1,"a":0.0,"b":8.0},{"id":"E07","seg":1,"a":8.0,"b":16.0},{"id":"E08","seg":1,"a":16.0,"b":24.0},{"id":"E09","seg":1,"a":16.0,"b":23.9583,"rev":true},{"id":"E10","seg":1,"a":24.0,"b":32.0},{"id":"E11","seg":1,"a":24.0,"b":31.9583,"rev":true},{"id":"E14","seg":1,"a":8.0,"b":15.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":7.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":28.0417,"b":34.0,"rev":true},{"id":"E19","seg":0,"a":21.0417,"b":28.0,"rev":true},{"id":"E20","seg":0,"a":13.0417,"b":21.0,"rev":true},{"id":"E21","seg":0,"a":7.0417,"b":13.0,"rev":true},{"id":"E22","seg":0,"a":0.0,"b":7.0,"rev":true}]}, 20: {"segs":[{"file":"walk20_1.mp4","rfile":"walk20_1r.mp4","frames":719,"dur":29.9583},{"file":"walk20_2.mp4","rfile":"walk20_2r.mp4","frames":792,"dur":33.0},{"file":"walk20_3.mp4","rfile":"walk20_3r.mp4","frames":192,"dur":8.0},{"file":"walk20_4.mp4","rfile":"walk20_4r.mp4","frames":144,"dur":6.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":6.9583},{"id":"E02","seg":0,"a":6.9583,"b":13.9583},{"id":"E03","seg":0,"a":13.9583,"b":21.9583},{"id":"E04","seg":0,"a":21.9583,"b":29.9583},{"id":"K1","seg":3,"a":0.0,"b":6.0},{"id":"K2","seg":3,"a":0.0,"b":5.9583,"rev":true},{"id":"E05","seg":0,"a":21.9583,"b":29.9166,"rev":true},{"id":"E06","seg":1,"a":0.0,"b":6.0},{"id":"E07","seg":1,"a":6.0,"b":14.0},{"id":"E08","seg":1,"a":14.0,"b":22.0},{"id":"E09","seg":1,"a":14.0,"b":21.9583,"rev":true},{"id":"E10","seg":1,"a":22.0,"b":30.0},{"id":"E11","seg":1,"a":22.0,"b":29.9583,"rev":true},{"id":"E14","seg":1,"a":6.0,"b":13.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":5.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":13.9583,"b":21.9166,"rev":true},{"id":"E19","seg":0,"a":6.9583,"b":13.9166,"rev":true},{"id":"E20","seg":0,"a":0.0,"b":6.9166,"rev":true}]} }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
   var WSETS = {};                                 // per level: the forward videos (V) and the same files played backwards (R)
   [30, 20].forEach(function (lv) {
     var set = WSETS[lv] = { V: [], R: [] }, wk = WALKS[lv]; if (!wk) return;
@@ -1662,9 +1663,9 @@ button.rl:hover { filter: brightness(1.22); }
     if (wAct !== el) {                              // another file takes over: the look-ahead has normally parked it on the right frame already
       if (!wAt(el, s.t)) { el.pause(); wSeek(el, s.t); if (wAct) wAct.pause(); return; }   // wait for it to land; the last picture stays up meanwhile
       wShow(el);
-    } else if (Math.abs(el.currentTime - s.t) > 0.35) { el.pause(); wSeek(el, s.t); return; }
-    var cap = wBack ? 4.5 : wFast ? 9 : Math.min(W_RMAX, 2.2 + 0.6 * wTau);          // gentle at the very start, full speed after a few seconds
-    var rate = Math.max(0.15, Math.min(cap, 2.4 * ad));
+    } else if (Math.abs(el.currentTime - s.t) > 0.35 + 0.12 * el.playbackRate) { el.pause(); wSeek(el, s.t); return; }
+    var cap = wBack ? 4.5 : wFast ? Math.min(9, 5.5 + 0.35 * ad) : Math.min(W_RMAX, 2.2 + 0.6 * wTau);          // gentle at the very start, full speed after a few seconds
+    var rate = wFast && !wBack ? Math.max(1.3, Math.min(cap, 3 * ad)) : Math.max(0.15, Math.min(cap, 2.4 * ad));
     if (Math.abs(el.playbackRate - rate) > 0.03) el.playbackRate = rate;
     if (el.paused && !el.ended) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); }   // (play() on a video that has run to its end would start it again from 0)
     var et = el.ended && el.duration ? el.duration : el.currentTime, tF = s.kind === "F" ? et : wDur(it.seg) - et, u = it.rev ? it.b - tF : tF - it.a;
@@ -1696,7 +1697,7 @@ button.rl:hover { filter: brightness(1.22); }
     if (starve !== wStarve) { wStarve = starve; ldCue.classList.toggle("on", starve || LDN > 0); }
     if (mode === "floor") {
       backBtn.classList.add("on"); scrollCue.classList.remove("on");    // the back button stays while the visitor scrolls through the apartment
-      if (wFast && Math.abs(wT * wTotal - wTau) < 0.15) wFast = false;
+      if (wFast && Math.abs(wT * wTotal - wTau) < 0.035) wFast = false;      // (it used to switch off 0.15 s early, which made the last stretch creep at 0.2x)
       if (!wFast && wGoal && !wTele && Math.abs(wT * wTotal - wTau) < 0.06) wGoal = "";
       tourSync();
     }
@@ -1734,10 +1735,10 @@ button.rl:hover { filter: brightness(1.22); }
   // ---- The plan screen (title, details box, Enter Virtual Tour), the tour bar, the rooftop labels and the request form ----
   var PLANBOX = { 30: [0.037, 0.101, 0.99, 0.984], 20: [0.158, 0.117, 0.898, 0.906] };   // where the plan sits inside the video frame (fractions), measured on the last picture of each flight
   var ROOMS = {                                           // the tour bar: the thumbnails, the clip that ends on each room, and which room each clip belongs to
-    30: { list: [["living", "Living Room", "tb20n_living.webp", "E01"], ["dining", "Dining Room", "tb20n_dining.webp", "E02"], ["kitchen", "Kitchen", "tb20n_kitchen.webp", "E03"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]], sub: [["closet", "Closet", "tb20_closet.webp"], ["washroom", "Washroom", "tb20_wash.webp"]],
+    30: { list: [["living", "Living Room", "tb20n_living.webp", "E01"], ["dining", "Dining Room", "tb20n_dining.webp", "E02"], ["kitchen", "Kitchen", "tb20n_kitchen.webp", "E03"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]], sub: [["closet", "Closet", "tb20_closet.webp", "master"], ["washroom", "Washroom", "tb20_wash.webp", "master"]],
           of: { E01: "living", E02: "dining", E03: "kitchen", E04: "living", E05: "living", E06: "master", E07: "master", E08: "closet", E09: "closet", E10: "washroom", E11: "washroom", E14: "master", E15: "living", E16: "bed2", E17: "living", E18: "living", E19: "kitchen", E20: "dining", E21: "living", E22: "living" } },
-    20: { list: [["living", "Living Room", "tb20_living.webp", "E02"], ["dining", "Dining Room", "tb20_dining.webp", "E03"], ["kitchen", "Kitchen", "tb20_kitchen.webp", "E04"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]], sub: [["closet", "Closet", "tb20_closet.webp"], ["washroom", "Washroom", "tb20_wash.webp"]],
-          of: { E01: "living", E02: "living", E03: "dining", E04: "kitchen", E05: "dining", E06: "master", E07: "master", E08: "closet", E09: "closet", E10: "washroom", E11: "washroom", E14: "master", E15: "dining", E16: "bed2", E17: "dining", E18: "living", E19: "living", E20: "living" } }
+    20: { list: [["living", "Living Room", "tb20_living.webp", "E02"], ["dining", "Dining Room", "tb20_dining.webp", "E03"], ["kitchen", "Kitchen", "tb20_kitchen.webp", "E04"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]], sub: [["kitchen", "Kitchen", "tb20_kitchen.webp", "kitchen"], ["island", "Island View", "tb20_island.webp", "kitchen"], ["closet", "Closet", "tb20_closet.webp", "master"], ["washroom", "Washroom", "tb20_wash.webp", "master"]],
+          of: { K1: "island", K2: "kitchen", E01: "living", E02: "living", E03: "dining", E04: "kitchen", E05: "dining", E06: "master", E07: "master", E08: "closet", E09: "closet", E10: "washroom", E11: "washroom", E14: "master", E15: "dining", E16: "bed2", E17: "dining", E18: "living", E19: "living", E20: "living" } }
   };
   var IC = {
     layers: '<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>',
@@ -1837,18 +1838,19 @@ button.rl:hover { filter: brightness(1.22); }
   function tourBuild(lv) {
     var R = ROOMS[lv], u = planUnit(lv), h = '<button type="button" class="tb-cv"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>Complete View</button>';
     R.list.forEach(function (r) { h += '<button type="button" class="tb mn" data-r="' + r[0] + '"><span class="im"><img src="' + r[2] + '" alt="" draggable="false"></span><span>' + r[1] + "</span></button>"; });
-    R.sub.forEach(function (r) { h += '<button type="button" class="tb sm" data-r="' + r[0] + '"><span class="im"><img src="' + r[2] + '" alt="" draggable="false"></span><span>' + r[1] + "</span></button>"; });
+    R.sub.forEach(function (r) { h += '<button type="button" class="tb sm" data-g="' + (r[3] || 'master') + '" data-r="' + r[0] + '"><span class="im"><img src="' + r[2] + '" alt="" draggable="false"></span><span>' + r[1] + "</span></button>"; });
     h += '<i class="tb-sep"></i><div class="tb-info"><em>' + (u ? u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") : "") + "</em><b>" + (u ? u.total + " m²" : "") + "</b></div>";
     tbar.innerHTML = h; setSub(false); wGoal = "";
   }
-  function setSub(b) { tbar.classList.toggle("sub", !!b); }
+  function setSub(b) { tbar.classList.toggle("sub", !!b); tbar.setAttribute("data-sg", b || ""); }
+  function subOf(r) { return r === "master" || r === "closet" || r === "washroom" ? "master" : wLvl === 20 && (r === "kitchen" || r === "island") ? "kitchen" : false; }   // which sub bar a room belongs to
   // where a click on a room takes the footage: the target, a range from which it simply runs there, and the place to fade to when the visitor is elsewhere
   var ROUTES = {
     30: { living: { to: "E01", direct: [0, "E01"] }, dining: { to: "E02", hub: "E01", direct: [0, "E03"] }, kitchen: { to: "E03", hub: "E02", direct: ["E02", "E04"] },
           master: { to: "E06", hub: "E05", hub2: "E07", direct: ["E04", "E09"] }, closet: { to: "E08", hub: "E07", direct: ["E06", "E09"] }, washroom: { to: "E10", hub: "E09", direct: ["E08", "E11"] },
           bed2: { to: "E16", hub: "E15", direct: ["E15", "E17"] } },
-    20: { living: { to: "E02", direct: [0, "E02"] }, dining: { to: "E03", hub: "E02", direct: [0, "E04"] }, kitchen: { to: "E04", hub: "E03", direct: ["E03", "E05"] },
-          master: { to: "E06", hub: "E05", hub2: "E07", direct: ["E04", "E09"] }, closet: { to: "E08", hub: "E07", direct: ["E06", "E09"] }, washroom: { to: "E10", hub: "E09", direct: ["E08", "E11"] },
+    20: { living: { to: "E02", direct: [0, "E02"] }, dining: { to: "E03", hub: "E02", direct: [0, "E04"] }, kitchen: { to: "E04", hub: "E03", direct: ["E03", "K2"] }, island: { to: "K1", hub: "E04", direct: ["E03", "K2"] },
+          master: { to: "E06", hub: "E05", hub2: "E07", direct: ["K2", "E09"] }, closet: { to: "E08", hub: "E07", direct: ["E06", "E09"] }, washroom: { to: "E10", hub: "E09", direct: ["E08", "E11"] },
           bed2: { to: "E16", hub: "E15", direct: ["E15", "E17"] } }
   };
   function wRoute(r) {
@@ -1861,7 +1863,7 @@ button.rl:hover { filter: brightness(1.22); }
   function jumpRoom(r) {                             // a click on a room: the quickest way there (never the whole walk); only the scroll plays the walk through
     if (wTele || !tour) return;
     var rt = wRoute(r); if (!rt) return;
-    wGoal = r; setSub(r === "master" || r === "closet" || r === "washroom");
+    wGoal = r; setSub(subOf(r));
     function go() { if (Math.abs(rt.to - wTau) > 0.05) { wFast = true; wT = rt.to / wTotal; } else wGoal = ""; }
     if (rt.tp === null) { go(); return; }
     wTeleport(rt.tp, rt.to >= rt.tp ? 1 : -1, go);
@@ -1875,7 +1877,7 @@ button.rl:hover { filter: brightness(1.22); }
     if (!tour) return;
     var it = wItems[wItemAt(Math.max(0, wTau - 0.04), 1)], r = wGoal ? wGoal : (it ? ROOMS[wLvl].of[it.id] : "");
     if (r && r !== curRoom) {
-      curRoom = r; setSub(r === "master" || r === "closet" || r === "washroom");
+      curRoom = r; setSub(subOf(r));
       [].forEach.call(tbar.children, function (b) { if (b.classList.contains("tb")) b.classList.toggle("on", b.getAttribute("data-r") === r); });
     }
   }

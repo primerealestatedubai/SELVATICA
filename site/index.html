@@ -677,7 +677,8 @@ button.rl:hover { filter: brightness(1.22); }
   <video id="v8" class="vid" src="stage14.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <video id="v5" class="vid" src="stage12.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <video id="v7" class="vid" src="stage20b_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v7" class="vid" src="stage20_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="v9" class="vid" src="stage20b_k15.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
   <img id="planMain" class="plan" src="plan_main.webp" alt="Main floor of the rooftop amenities, seen from above" draggable="false">
   <img id="planTop" class="plan" src="plan_top.webp" alt="Top floor of the rooftop amenities, seen from above" draggable="false">
   <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
@@ -795,7 +796,7 @@ button.rl:hover { filter: brightness(1.22); }
   <div class="pc-stage">
     <div class="pc-head"><h1 id="pcName">Residence</h1><div class="pc-ttl">Purchase Command Center</div></div>
     <section class="pc-card pc-l" aria-label="Residence">
-      <div class="pc-plan"><img id="pcPlan" src="plan20n.webp" alt="Floor plan" draggable="false"></div>
+      <div class="pc-plan"><img id="pcPlan" src="plan20.webp" alt="Floor plan" draggable="false"></div>
       <div class="pc-price" id="pcPrice"></div><div class="pc-ppm" id="pcPpm"></div>
       <ul class="pc-feat" id="pcFeat"></ul>
       <button class="pc-out" id="pcBack" type="button">&larr; Back to Residence</button>
@@ -858,10 +859,10 @@ button.rl:hover { filter: brightness(1.22); }
 
   var stage = document.getElementById("stage"), tower = document.getElementById("tower");
   var availSvg = document.getElementById("availSvg");
-  var v8 = document.getElementById("v8"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
+  var v8 = document.getElementById("v8"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v9 = document.getElementById("v9"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
   var v1 = document.getElementById("v1"), v2 = document.getElementById("v2"), sideL = document.getElementById("sideL"), sideR = document.getElementById("sideR");
   var glass = document.getElementById("glass");
-  var WALKS = { 30: {"segs":[{"file":"walk1.mp4","rfile":"walk1r.mp4","frames":719,"dur":29.9583},{"file":"walk2.mp4","rfile":"walk2r.mp4","frames":1035,"dur":43.125},{"file":"walk3.mp4","rfile":"walk3r.mp4","frames":297,"dur":12.375}],"items":[{"id":"C01","seg":0,"a":0.0,"b":6.9583},{"id":"C02","seg":0,"a":6.9583,"b":10.9583},{"id":"C03","seg":0,"a":10.9583,"b":17.9583},{"id":"C04","seg":0,"a":17.9583,"b":23.9583},{"id":"C05","seg":0,"a":23.9583,"b":29.9583},{"id":"C06","seg":1,"a":0.0,"b":6.0},{"id":"C07","seg":1,"a":6.0,"b":11.0},{"id":"C08","seg":1,"a":11.0,"b":20.0},{"id":"C09","seg":1,"a":20.0,"b":25.0},{"id":"C10","seg":1,"a":25.0,"b":30.0},{"id":"C11","seg":1,"a":25.0,"b":29.9583,"rev":true},{"id":"C12","seg":1,"a":30.0,"b":35.0},{"id":"C13","seg":1,"a":30.0,"b":34.9583,"rev":true},{"id":"C14","seg":1,"a":35.0,"b":43.125},{"id":"C19","seg":2,"a":0.0,"b":7.0},{"id":"C20","seg":2,"a":7.0,"b":12.375}]}, 20: {"segs":[{"file":"walk20b_1.mp4","rfile":"walk20b_1r.mp4","frames":817,"dur":34.0417},{"file":"walk20b_2.mp4","rfile":"walk20b_2r.mp4","frames":840,"dur":35.0},{"file":"walk20b_3.mp4","rfile":"walk20b_3r.mp4","frames":192,"dur":8.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":7.0417},{"id":"E02","seg":0,"a":7.0417,"b":13.0417},{"id":"E03","seg":0,"a":13.0417,"b":21.0417},{"id":"E04","seg":0,"a":21.0417,"b":28.0417},{"id":"E05","seg":0,"a":28.0417,"b":34.0417},{"id":"E06","seg":1,"a":0.0,"b":8.0},{"id":"E07","seg":1,"a":8.0,"b":16.0},{"id":"E08","seg":1,"a":16.0,"b":24.0},{"id":"E09","seg":1,"a":16.0,"b":23.9583,"rev":true},{"id":"E10","seg":1,"a":24.0,"b":32.0},{"id":"E11","seg":1,"a":24.0,"b":31.9583,"rev":true},{"id":"E14","seg":1,"a":8.0,"b":15.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":7.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":28.0417,"b":34.0,"rev":true},{"id":"E19","seg":0,"a":21.0417,"b":28.0,"rev":true},{"id":"E20","seg":0,"a":13.0417,"b":21.0,"rev":true},{"id":"E21","seg":0,"a":7.0417,"b":13.0,"rev":true},{"id":"E22","seg":0,"a":0.0,"b":7.0,"rev":true}]} }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
+  var WALKS = { 30: {"segs":[{"file":"walk20b_1.mp4","rfile":"walk20b_1r.mp4","frames":817,"dur":34.0417},{"file":"walk20b_2.mp4","rfile":"walk20b_2r.mp4","frames":840,"dur":35.0},{"file":"walk20b_3.mp4","rfile":"walk20b_3r.mp4","frames":192,"dur":8.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":7.0417},{"id":"E02","seg":0,"a":7.0417,"b":13.0417},{"id":"E03","seg":0,"a":13.0417,"b":21.0417},{"id":"E04","seg":0,"a":21.0417,"b":28.0417},{"id":"E05","seg":0,"a":28.0417,"b":34.0417},{"id":"E06","seg":1,"a":0.0,"b":8.0},{"id":"E07","seg":1,"a":8.0,"b":16.0},{"id":"E08","seg":1,"a":16.0,"b":24.0},{"id":"E09","seg":1,"a":16.0,"b":23.9583,"rev":true},{"id":"E10","seg":1,"a":24.0,"b":32.0},{"id":"E11","seg":1,"a":24.0,"b":31.9583,"rev":true},{"id":"E14","seg":1,"a":8.0,"b":15.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":7.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":28.0417,"b":34.0,"rev":true},{"id":"E19","seg":0,"a":21.0417,"b":28.0,"rev":true},{"id":"E20","seg":0,"a":13.0417,"b":21.0,"rev":true},{"id":"E21","seg":0,"a":7.0417,"b":13.0,"rev":true},{"id":"E22","seg":0,"a":0.0,"b":7.0,"rev":true}]}, 20: {"segs":[{"file":"walk20_1.mp4","rfile":"walk20_1r.mp4","frames":719,"dur":29.9583},{"file":"walk20_2.mp4","rfile":"walk20_2r.mp4","frames":792,"dur":33.0},{"file":"walk20_3.mp4","rfile":"walk20_3r.mp4","frames":192,"dur":8.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":6.9583},{"id":"E02","seg":0,"a":6.9583,"b":13.9583},{"id":"E03","seg":0,"a":13.9583,"b":21.9583},{"id":"E04","seg":0,"a":21.9583,"b":29.9583},{"id":"E05","seg":0,"a":21.9583,"b":29.9166,"rev":true},{"id":"E06","seg":1,"a":0.0,"b":6.0},{"id":"E07","seg":1,"a":6.0,"b":14.0},{"id":"E08","seg":1,"a":14.0,"b":22.0},{"id":"E09","seg":1,"a":14.0,"b":21.9583,"rev":true},{"id":"E10","seg":1,"a":22.0,"b":30.0},{"id":"E11","seg":1,"a":22.0,"b":29.9583,"rev":true},{"id":"E14","seg":1,"a":6.0,"b":13.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":5.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":13.9583,"b":21.9166,"rev":true},{"id":"E19","seg":0,"a":6.9583,"b":13.9166,"rev":true},{"id":"E20","seg":0,"a":0.0,"b":6.9166,"rev":true}]} }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
   var WSETS = {};                                 // per level: the forward videos (V) and the same files played backwards (R)
   [30, 20].forEach(function (lv) {
     var set = WSETS[lv] = { V: [], R: [] }, wk = WALKS[lv]; if (!wk) return;
@@ -869,7 +870,7 @@ button.rl:hover { filter: brightness(1.22); }
       wk.segs.forEach(function (sg, i) {          // stacked just above the flight clip of that unit; the files load only once someone opens the unit
         var el = document.createElement("video"); el.className = "vid"; el.id = "w" + lv + kind + i; el.muted = true; el.preload = "none"; el.setAttribute("playsinline", ""); el.setAttribute("aria-hidden", "true");
         el.setAttribute("data-src", kind === "F" ? sg.file : sg.rfile); el.setAttribute("data-key", kind + i);
-        var list = kind === "F" ? set.V : set.R, after = list.length ? list[list.length - 1] : (kind === "F" ? (lv === 20 ? v7 : v5) : set.V[set.V.length - 1]); after.parentNode.insertBefore(el, after.nextSibling); list.push(el);
+        var list = kind === "F" ? set.V : set.R, after = list.length ? list[list.length - 1] : (kind === "F" ? (lv === 20 ? v7 : v9) : set.V[set.V.length - 1]); after.parentNode.insertBefore(el, after.nextSibling); list.push(el);
       });
     });
   });
@@ -900,7 +901,7 @@ button.rl:hover { filter: brightness(1.22); }
     lastFade = fade; [tower, v1, v2].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v7, v8, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v9, v8, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -1076,7 +1077,7 @@ button.rl:hover { filter: brightness(1.22); }
   uRows.addEventListener("pointerleave", function () { planPop(0); });
   exBtn.addEventListener("click", function () {
     if (!shownBand || exBtn.classList.contains("na")) return;
-    var n = levelInfo(shownBand).n; if (n === FLOOR2_LEVEL) goFloor20(); else if (n === FLOOR_LEVEL) goFloor();
+    var n = levelInfo(shownBand).n; if (n === FLOOR2_LEVEL) goFloor20(20); else if (n === FLOOR_LEVEL) goFloor20(30);
   });
 
   // The filters: chips toggle options (any of the chosen ones inside a group, all groups together). A chip that would leave no residence is greyed out.
@@ -1466,7 +1467,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function backFloor() {
     if (mode !== "floor") return;
-    if (flightLvl === 20) { backFloor20(); return; }
+    if (flightLvl === 20 || flightLvl === 30) { backFloor20(); return; }   // both levels use the joined clip now
     if (wLive && wLoops && wT > 0.996 && wTau / wTotal > 0.996) {   // finished: the last picture is the plan again, so go straight back
       wT = wTau = 0; wHome();
     } else if (wLive && (wT > 0 || wTau > 0.05)) {  // somewhere in the walkthrough: ease back to the plan first, then reverse the flight
@@ -1497,30 +1498,33 @@ button.rl:hover { filter: brightness(1.22); }
     })(t0);
   }
 
-  // ---- Level 20, unit 5: ONE joined clip (stage20, 17 s, 720p): the push in from the whole tower to the middle facade, the pass through the glass into the living room, and the lift to the plan on white.
-  //      There is no apartment walkthrough for this unit yet, so the flight stops on the plan. F20_R is the playback speed of every frame (same method as FLIGHT_R, tools/rate_table.py).
-  var F20_R = [8.26, 8.26, 8.26, 8.27, 8.28, 8.29, 8.3, 8.32, 8.33, 8.36, 8.37, 8.4, 8.41, 8.34, 8.26, 8.03, 7.88, 7.54, 7.38, 7.11, 7.01, 6.83, 6.74, 6.6, 6.51, 6.35, 6.28, 6.14, 6.09, 5.99, 5.95, 5.89, 5.87, 5.84, 5.83, 5.84, 5.84, 5.86, 5.86, 5.87, 5.87, 5.87, 5.87, 5.88, 5.89, 5.94, 5.99, 6.12, 6.21, 6.4, 6.5, 6.68, 6.76, 6.88, 6.92, 6.99, 7.03, 7.11, 7.15, 7.25, 7.3, 7.41, 7.47, 7.58, 7.63, 7.72, 7.76, 7.85, 7.9, 8.02, 8.08, 8.24, 8.33, 8.52, 8.62, 8.79, 8.87, 9.0, 9.06, 9.16, 9.2, 9.29, 9.34, 9.44, 9.48, 9.59, 9.63, 9.74, 9.81, 10.01, 10.14, 10.47, 10.7, 11.16, 11.36, 11.71, 11.84, 11.83, 11.68, 11.21, 10.92, 10.24, 9.87, 9.19, 8.87, 8.3, 8.03, 7.52, 7.27, 6.8, 6.58, 6.15, 5.94, 5.55, 5.36, 5.0, 4.83, 4.49, 4.33, 4.01, 3.85, 3.55, 3.4, 3.13, 2.99, 2.75, 2.63, 2.42, 2.32, 2.14, 2.05, 1.9, 1.83, 1.73, 1.69, 1.63, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.69, 1.75, 1.9, 2.02, 2.42, 2.73, 3.63, 4.22, 5.81, 6.84, 8.95, 9.88, 11.08, 11.51, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 11.33, 10.71, 9.14, 8.25, 6.48, 5.65, 4.4, 3.93, 3.21, 2.92, 2.41, 2.21, 1.92, 1.82, 1.67, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.63, 1.7, 1.75, 1.9, 2.0, 2.24, 2.39, 2.73, 2.92, 3.38, 3.64, 4.26, 4.56, 5.09, 5.32, 5.65, 5.74, 5.76, 5.75, 5.74, 5.74, 5.73, 5.72, 5.72, 5.71, 5.71, 5.71, 5.7, 5.7];
-  var F20K = 1.5;                                   // stage20_k15.mp4 is the 17 s flight with two of every three frames kept (11.3 s), so the flight takes 3.3 s instead of 5; F20_R is its speed per frame, and the times below are still seconds of the ORIGINAL 17 s (video time x F20K)
-  var F20_T2 = 288 / 24, F20_WHITE = F20_T2 + 3.25, F20_PLAIN = F20_T2 + 3.5, F20_MASK = 3.0;   // where the lift starts, where the background has gone white, where the picture's edges are plain
-  var F20_W = wallOf(F20_R), F20_T = F20_W[F20_W.length - 1], s7 = new Scrubber(v7);
-  function fx20(t) {                                // the picture's scale, the side fade and the logo colour for this moment of the clip
-    t *= F20K; var p = Math.min(0.25, t / TOTAL); P = p; setScale(p);
-    var m = t < F20_MASK ? lastFade : "none"; v7.style.webkitMaskImage = m; v7.style.maskImage = m;
-    setWhite(t > F20_WHITE); dirty = true;
+  // ---- Level 20 (unit 5, stage20_k15) and level 30 (unit 8, stage20b_k15, the new floor plan): each ONE joined clip: the push in from the whole tower to the middle facade, the pass through the glass into the living room, and the lift to the plan on white.
+  //      FC[level].R is the playback speed of every frame (same method as FLIGHT_R, tools/rate_table.py).
+  var F20_T2 = 288 / 24;                            // where the lift starts in both clips (seconds of the original 17 s)
+  var FC = {                                        // per level: v = the clip, R = its speed per frame, K = the clip has two of every three frames kept (video time x K = seconds of the original), WHITE = the background has gone white, PLAIN = the picture's edges are plain, MASK = side fade until
+    20: { v: v7, R: [6.9, 6.91, 6.91, 6.92, 6.94, 6.96, 6.97, 6.99, 7.01, 7.04, 7.07, 7.1, 7.13, 7.12, 7.03, 6.91, 6.74, 6.54, 6.35, 6.19, 6.07, 5.97, 5.88, 5.81, 5.72, 5.63, 5.56, 5.5, 5.45, 5.4, 5.37, 5.36, 5.35, 5.34, 5.36, 5.38, 5.41, 5.44, 5.47, 5.5, 5.51, 5.54, 5.55, 5.56, 5.59, 5.63, 5.7, 5.8, 5.92, 6.06, 6.21, 6.34, 6.45, 6.54, 6.59, 6.63, 6.67, 6.71, 6.75, 6.79, 6.84, 6.88, 6.93, 6.97, 7.0, 7.01, 7.03, 7.04, 7.06, 7.1, 7.14, 7.21, 7.28, 7.36, 7.45, 7.54, 7.61, 7.67, 7.71, 7.75, 7.78, 7.81, 7.86, 7.9, 7.95, 8.0, 8.06, 8.12, 8.2, 8.32, 8.48, 8.68, 8.98, 9.47, 10.04, 10.59, 11.1, 11.56, 11.91, 12.0, 11.97, 11.84, 11.61, 11.26, 10.84, 10.33, 9.79, 9.27, 8.78, 8.34, 7.91, 7.53, 7.17, 6.84, 6.53, 6.24, 5.96, 5.69, 5.43, 5.17, 4.93, 4.7, 4.48, 4.27, 4.06, 3.87, 3.67, 3.48, 3.3, 3.12, 2.96, 2.8, 2.65, 2.5, 2.37, 2.24, 2.12, 2.01, 1.92, 1.85, 1.77, 1.71, 1.67, 1.64, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.69, 1.93, 2.3, 2.87, 3.59, 4.54, 5.54, 6.38, 7.1, 7.8, 8.64, 9.51, 10.34, 11.06, 11.63, 11.93, 12.0, 12.0, 12.0, 11.87, 11.37, 10.57, 9.61, 8.52, 7.4, 6.38, 5.56, 4.93, 4.4, 3.97, 3.6, 3.29, 3.01, 2.76, 2.54, 2.37, 2.21, 2.07, 1.95, 1.85, 1.76, 1.7, 1.65, 1.62, 1.6, 1.6, 1.61, 1.61, 1.62, 1.63, 1.65, 1.67, 1.7, 1.73, 1.78, 1.83, 1.87, 1.92, 1.94, 1.96, 1.98, 1.99, 2.0, 2.02, 2.06, 2.11, 2.17, 2.26, 2.37, 2.5, 2.66, 2.84, 3.05, 3.28, 3.51, 3.78, 4.06, 4.32, 4.55, 4.71, 4.83, 4.88, 4.87, 4.86, 4.84, 4.83, 4.82, 4.8, 4.8, 4.79, 4.78, 4.78, 4.77, 4.77, 4.77], K: 1.5, WHITE: F20_T2 + 1.4, PLAIN: F20_T2 + 2.2, MASK: 3.0, DUR: 11.34 },
+    30: { v: v9, R: [8.26, 8.26, 8.26, 8.27, 8.28, 8.29, 8.3, 8.32, 8.33, 8.36, 8.37, 8.4, 8.41, 8.34, 8.26, 8.03, 7.88, 7.54, 7.38, 7.11, 7.01, 6.83, 6.74, 6.6, 6.51, 6.35, 6.28, 6.14, 6.09, 5.99, 5.95, 5.89, 5.87, 5.84, 5.83, 5.84, 5.84, 5.86, 5.86, 5.87, 5.87, 5.87, 5.87, 5.88, 5.89, 5.94, 5.99, 6.12, 6.21, 6.4, 6.5, 6.68, 6.76, 6.88, 6.92, 6.99, 7.03, 7.11, 7.15, 7.25, 7.3, 7.41, 7.47, 7.58, 7.63, 7.72, 7.76, 7.85, 7.9, 8.02, 8.08, 8.24, 8.33, 8.52, 8.62, 8.79, 8.87, 9.0, 9.06, 9.16, 9.2, 9.29, 9.34, 9.44, 9.48, 9.59, 9.63, 9.74, 9.81, 10.01, 10.14, 10.47, 10.7, 11.16, 11.36, 11.71, 11.84, 11.83, 11.68, 11.21, 10.92, 10.24, 9.87, 9.19, 8.87, 8.3, 8.03, 7.52, 7.27, 6.8, 6.58, 6.15, 5.94, 5.55, 5.36, 5.0, 4.83, 4.49, 4.33, 4.01, 3.85, 3.55, 3.4, 3.13, 2.99, 2.75, 2.63, 2.42, 2.32, 2.14, 2.05, 1.9, 1.83, 1.73, 1.69, 1.63, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.69, 1.75, 1.9, 2.02, 2.42, 2.73, 3.63, 4.22, 5.81, 6.84, 8.95, 9.88, 11.08, 11.51, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 11.33, 10.71, 9.14, 8.25, 6.48, 5.65, 4.4, 3.93, 3.21, 2.92, 2.41, 2.21, 1.92, 1.82, 1.67, 1.62, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.61, 1.63, 1.7, 1.75, 1.9, 2.0, 2.24, 2.39, 2.73, 2.92, 3.38, 3.64, 4.26, 4.56, 5.09, 5.32, 5.65, 5.74, 5.76, 5.75, 5.74, 5.74, 5.73, 5.72, 5.72, 5.71, 5.71, 5.71, 5.7, 5.7], K: 1.5, WHITE: F20_T2 + 3.25, PLAIN: F20_T2 + 3.5, MASK: 3.0, DUR: 11.375 }
+  };
+  [20, 30].forEach(function (lv) { var f = FC[lv]; f.W = wallOf(f.R); f.T = f.W[f.W.length - 1]; f.s = new Scrubber(f.v); });
+  function fx20(t) {
+    var fc = FC[flightLvl], v = fc.v;                                // the picture's scale, the side fade and the logo colour for this moment of the clip
+    t *= fc.K; var p = Math.min(0.25, t / TOTAL); P = p; setScale(p);
+    var m = t < fc.MASK ? lastFade : "none"; v.style.webkitMaskImage = m; v.style.maskImage = m;
+    setWhite(t > fc.WHITE); dirty = true;
   }
-  function goFloor20() {
+  function goFloor20(lv) {
     if (mode !== "hub") return;
-    flightLvl = 20; stage.style.setProperty("--wbg", "#fefefe"); wUse(20); wLoad(20); mode = "play"; atTop = false; var my = ++token;
+    flightLvl = lv; var fc = FC[lv], v = fc.v; stage.style.setProperty("--wbg", "#fefefe"); wUse(lv); wLoad(lv); mode = "play"; atTop = false; var my = ++token;
     setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
-    v7.pause(); v7.playbackRate = F20_R[0];
-    seekTo(v7, 0).then(function () {
+    v.pause(); v.playbackRate = fc.R[0];
+    seekTo(v, 0).then(function () {
       if (my !== token) return;
-      fx20(0); v7.style.opacity = 1; var pr = v7.play(); if (pr && pr.catch) pr.catch(function () {});
+      fx20(0); v.style.opacity = 1; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
       (function loop() {
         if (my !== token) return;
-        var t = v7.currentTime; v7.playbackRate = rateAt(F20_R, t); fx20(t);
-        if (t < (v7.duration || 11.34) - 0.04 && !v7.ended) { requestAnimationFrame(loop); return; }
-        v7.pause(); mode = "floor"; backBtn.classList.add("on"); wStart(); enterPlan(20);
+        var t = v.currentTime; v.playbackRate = rateAt(fc.R, t); fx20(t);
+        if (t < (v.duration || fc.DUR) - 0.04 && !v.ended) { requestAnimationFrame(loop); return; }
+        v.pause(); mode = "floor"; backBtn.classList.add("on"); wStart(); enterPlan(lv);
       })();
     });
   }
@@ -1535,16 +1539,16 @@ button.rl:hover { filter: brightness(1.22); }
     }
     wLive = false; wCue(false);
     mode = "play"; var my = ++token, uiBack = false; scrubbing = true; backBtn.classList.remove("on");
-    v7.pause(); var d = v7.duration || 11.34, t0 = performance.now(); s7.want = d - 0.03;
+    var fc = FC[flightLvl], v = fc.v, s7 = fc.s; v.pause(); var d = v.duration || fc.DUR, t0 = performance.now(); s7.want = d - 0.03;
     (function loop(now) {
       if (my !== token) return;
-      var u = Math.max(0, F20_T - (now - t0) / 1000), t = Math.min(posAt(F20_W, u), d - 0.03);
-      v7.style.opacity = 1; s7.seek(t); fx20(t);
-      if (t * F20K < 2.5 && !uiBack) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }
+      var u = Math.max(0, fc.T - (now - t0) / 1000), t = Math.min(posAt(fc.W, u), d - 0.03);
+      v.style.opacity = 1; s7.seek(t); fx20(t);
+      if (t * fc.K < 2.5 && !uiBack) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }
       if (u > 0) { requestAnimationFrame(loop); return; }
-      seekTo(v7, 0).then(function () {
+      seekTo(v, 0).then(function () {
         if (my !== token) return;
-        scrubbing = false; v7.style.opacity = 0; setWhite(false); mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
+        scrubbing = false; v.style.opacity = 0; setWhite(false); mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
       });
     })(t0);
   }
@@ -1562,7 +1566,7 @@ button.rl:hover { filter: brightness(1.22); }
   [30, 20].forEach(function (lv) { if (!WALKS[lv]) return; var items = [], tot = 0; WALKS[lv].items.forEach(function (it) { var d = it.b - it.a; items.push({ id: it.id, seg: it.seg, a: it.a, b: it.b, rev: !!it.rev, t0: tot, d: d }); tot += d; }); WSTATE[lv] = { items: items, total: tot, loaded: false, ready: {} }; });
   function wUse(lv) { var st = WSTATE[lv]; if (!st) return; WALK = WALKS[lv]; WV = WSETS[lv].V; WR = WSETS[lv].R; wItems = st.items; wTotal = st.total; wReady = st.ready; wLvl = lv; wLoops = lv === 30 || lv === 20; }
   wUse(30);
-  function wBase() { return wLvl === 20 ? v7 : v5; }       // the flight clip whose last picture is the plan
+  function wBase() { return wLvl === 20 ? v7 : v9; }       // the flight clip whose last picture is the plan
   function wDur(seg) { return WALK.segs[seg].frames / 24; }
   function wKey(el) { return el.getAttribute("data-key"); }
   function wLoad(lv) {                              // fetch the files one after another, in the order the visitor will need them, and keep them in memory so that no seek ever waits for the network
@@ -1682,12 +1686,12 @@ button.rl:hover { filter: brightness(1.22); }
 
 
   // ---- The plan screen (title, details box, Enter Virtual Tour), the tour bar, the rooftop labels and the request form ----
-  var PLANBOX = { 30: [0.089, 0.090, 0.975, 0.9986], 20: [0.037, 0.101, 0.99, 0.984] };   // where the plan sits inside the video frame (fractions), measured on the last picture of each flight
+  var PLANBOX = { 30: [0.037, 0.101, 0.99, 0.984], 20: [0.158, 0.117, 0.898, 0.906] };   // where the plan sits inside the video frame (fractions), measured on the last picture of each flight
   var ROOMS = {                                           // the tour bar: the thumbnails, the clip that ends on each room, and which room each clip belongs to
-    30: { list: [["living", "Living Room", "tb30_living.webp", "C01"], ["dining", "Dining Room", "tb30_dining.webp", "C03"], ["kitchen", "Kitchen", "tb30_kitchen.webp", "C05"], ["master", "Master Bedroom", "tb30_master.webp", "C08"]], sub: [["closet", "Closet", "tb30_closet.webp"], ["washroom", "Washroom", "tb30_wash.webp"]],
-          of: { C01: "living", C02: "dining", C03: "dining", C04: "dining", C05: "kitchen", C06: "living", C07: "living", C08: "master", C09: "master", C10: "closet", C11: "closet", C12: "washroom", C13: "washroom", C14: "living", C19: "living", C20: "living" } },
-    20: { list: [["living", "Living Room", "tb20n_living.webp", "E01"], ["dining", "Dining Room", "tb20n_dining.webp", "E02"], ["kitchen", "Kitchen", "tb20n_kitchen.webp", "E03"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]], sub: [["closet", "Closet", "tb20_closet.webp"], ["washroom", "Washroom", "tb20_wash.webp"]],
-          of: { E01: "living", E02: "dining", E03: "kitchen", E04: "living", E05: "living", E06: "master", E07: "master", E08: "closet", E09: "closet", E10: "washroom", E11: "washroom", E14: "master", E15: "living", E16: "bed2", E17: "living", E18: "living", E19: "kitchen", E20: "dining", E21: "living", E22: "living" } }
+    30: { list: [["living", "Living Room", "tb20n_living.webp", "E01"], ["dining", "Dining Room", "tb20n_dining.webp", "E02"], ["kitchen", "Kitchen", "tb20n_kitchen.webp", "E03"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]], sub: [["closet", "Closet", "tb20_closet.webp"], ["washroom", "Washroom", "tb20_wash.webp"]],
+          of: { E01: "living", E02: "dining", E03: "kitchen", E04: "living", E05: "living", E06: "master", E07: "master", E08: "closet", E09: "closet", E10: "washroom", E11: "washroom", E14: "master", E15: "living", E16: "bed2", E17: "living", E18: "living", E19: "kitchen", E20: "dining", E21: "living", E22: "living" } },
+    20: { list: [["living", "Living Room", "tb20_living.webp", "E02"], ["dining", "Dining Room", "tb20_dining.webp", "E03"], ["kitchen", "Kitchen", "tb20_kitchen.webp", "E04"], ["master", "Master Bedroom", "tb20_master.webp", "E06"], ["bed2", "Bedroom 2", "tb20_bed2.webp", "E16"]], sub: [["closet", "Closet", "tb20_closet.webp"], ["washroom", "Washroom", "tb20_wash.webp"]],
+          of: { E01: "living", E02: "living", E03: "dining", E04: "kitchen", E05: "dining", E06: "master", E07: "master", E08: "closet", E09: "closet", E10: "washroom", E11: "washroom", E14: "master", E15: "dining", E16: "bed2", E17: "dining", E18: "living", E19: "living", E20: "living" } }
   };
   var IC = {
     layers: '<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>',
@@ -1743,7 +1747,7 @@ button.rl:hover { filter: brightness(1.22); }
   function enterTour() {                             // the first clip (the plan zooms in to the front door) plays by itself, then the scroll takes over
     if (!planGate || mode !== "floor" || !wLive || !wItems.length) return;
     planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on");
-    var ei = 0;   // the first clip (the plan zooms into the apartment and lands in the living room) plays by itself, which is where the tour stops
+    var ei = wLvl === 20 ? 1 : 0;                    // level 20: the first clip is the front door, the second carries on into the living room, which is where the tour stops (matching the picture in the box)
     wFast = false; wT = (wItems[ei].t0 + wItems[ei].d) / wTotal;
   }
   function wE(id) { for (var i = 0; i < wItems.length; i++) if (wItems[i].id === id) return wItems[i].t0 + wItems[i].d; return 0; }
@@ -1790,9 +1794,10 @@ button.rl:hover { filter: brightness(1.22); }
   function setSub(b) { tbar.classList.toggle("sub", !!b); }
   // where a click on a room takes the footage: the target, a range from which it simply runs there, and the place to fade to when the visitor is elsewhere
   var ROUTES = {
-    30: { living: { to: "C01", direct: [0, "C01"] }, dining: { to: "C03", hub: "C01", direct: [0, "C05"] }, kitchen: { to: "C05", hub: "C06", direct: ["C03", "C06"] },
-          master: { to: "C08", hub: "C06", hub2: "C09", direct: ["C05", "C10"] }, closet: { to: "C10", hub: "C09", direct: ["C08", "C11"] }, washroom: { to: "C12", hub: "C11", direct: ["C10", "C13"] } },
-    20: { living: { to: "E01", direct: [0, "E01"] }, dining: { to: "E02", hub: "E01", direct: [0, "E03"] }, kitchen: { to: "E03", hub: "E02", direct: ["E02", "E04"] },
+    30: { living: { to: "E01", direct: [0, "E01"] }, dining: { to: "E02", hub: "E01", direct: [0, "E03"] }, kitchen: { to: "E03", hub: "E02", direct: ["E02", "E04"] },
+          master: { to: "E06", hub: "E05", hub2: "E07", direct: ["E04", "E09"] }, closet: { to: "E08", hub: "E07", direct: ["E06", "E09"] }, washroom: { to: "E10", hub: "E09", direct: ["E08", "E11"] },
+          bed2: { to: "E16", hub: "E15", direct: ["E15", "E17"] } },
+    20: { living: { to: "E02", direct: [0, "E02"] }, dining: { to: "E03", hub: "E02", direct: [0, "E04"] }, kitchen: { to: "E04", hub: "E03", direct: ["E03", "E05"] },
           master: { to: "E06", hub: "E05", hub2: "E07", direct: ["E04", "E09"] }, closet: { to: "E08", hub: "E07", direct: ["E06", "E09"] }, washroom: { to: "E10", hub: "E09", direct: ["E08", "E11"] },
           bed2: { to: "E16", hub: "E15", direct: ["E15", "E17"] } }
   };
@@ -1917,7 +1922,7 @@ button.rl:hover { filter: brightness(1.22); }
     var u = planUnit(lv); if (!u) return; PC_U = u;
     var sea = u.view === "sea", P = u.price;
     gid("pcName").textContent = "Residence " + u.num;
-    gid("pcPlan").src = lv === 30 ? "plan30.webp" : "plan20n.webp"; gid("pcLiv").src = lv === 30 ? "res30.webp" : "residence.webp";
+    gid("pcPlan").src = lv === 30 ? "plan20n.webp" : "plan20.webp"; gid("pcLiv").src = lv === 30 ? "res30.webp" : "residence.webp";
     gid("pcPrice").textContent = usd(P); gid("pcPpm").textContent = usd(u.ppm) + " / m²";
     var F = [[PCI.bed, u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms")], [PCI.bath, (u.baths || u.beds) + (((u.baths || u.beds) === 1) ? " Bathroom" : " Bathrooms")], [PCI.area, u.total + " m²"], [PCI.layers, "Level " + u.n], [sea ? PCI.waves : PCI.city, sea ? "Sea View" : "City View"]];
     gid("pcFeat").innerHTML = F.map(function (f) { return "<li>" + f[0] + "<span>" + f[1] + "</span></li>"; }).join("");
@@ -2128,8 +2133,8 @@ button.rl:hover { filter: brightness(1.22); }
     var w = stage.clientWidth, h = stage.clientHeight, W = IMG_W * S;
     if (OX <= 0.5) { sideL.style.display = sideR.style.display = "none"; return; }
     sideL.style.display = sideR.style.display = "block";
-    var srcEl = atTop ? tower : (+v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
-    var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * F20K > F20_PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
+    var srcEl = atTop ? tower : (+v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : +v9.style.opacity > 0 ? v9 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
+    var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * FC[20].K > FC[20].PLAIN) || (srcEl === v9 && v9.currentTime * FC[30].K > FC[30].PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
     var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(OX) + pad + FP + 3;   // strips reach past the window edge and under the picture's faded edge
     [[sideL, -pad, OX + pad, OX + pad], [sideR, OX + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
       var c = a[0], ctx = c.getContext("2d");
@@ -2151,7 +2156,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   function tick() {
     if (availOn && (mode !== "hub" || !atTop)) availSet(false);   // leaving the building view (the rooftop, a unit's plan) always leaves this view too
-    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
+    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v9, v8].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
     if (dirty) { drawSides(); dirty = false; }
     syncScr();
     requestAnimationFrame(tick);
@@ -2170,7 +2175,7 @@ button.rl:hover { filter: brightness(1.22); }
   backBtn.addEventListener("click", backClick);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "floor") { if (backBtn.classList.contains("on")) backClick(); } else if (mode === "spot") backSpot(); else back(); } });
   window.addEventListener("touchstart", function prime() { // iOS only lets a video decode after a touch
-    [v1, v2, v3, v5, v6, v7, v8].concat(WA).forEach(function (v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); });
+    [v1, v2, v3, v5, v6, v7, v9, v8].concat(WA).forEach(function (v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); });
     window.removeEventListener("touchstart", prime);
   }, { passive: true, once: true });
   tower.addEventListener("load", function () { dirty = true; });

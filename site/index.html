@@ -1661,7 +1661,7 @@ button.rl:hover { filter: brightness(1.22); }
   //      so it stays smooth however fast the visitor scrolls. Going forward uses the forward files, going back uses the backwards files, so both directions are plain playback. ----
   var wStarve = false, wFast = false, planGate = false, tour = false, curScr = "", wTele = false, wGoal = "";
   var WALK_PX = 110;                                // scroll distance per second of footage
-  var W_FMAX = 3.5, W_GLIDE = 6;                 // a click on a room: the footage never plays faster than this (the decoder skips and stutters above it), and a longer way is covered by a fade to a place W_GLIDE seconds before the room
+  var W_FMAX = 3.5, W_GLIDE = 6, W_FMIN = 0.7, W_EASE = 1.7, W_PARK_DELAY = 450, wIdleAt = 0;                 // a click on a room: the footage never plays faster than this (the decoder skips and stutters above it), and a longer way is covered by a fade to a place W_GLIDE seconds before the room
   var W_INTRO_RATE = 3, wIntro = false, wPend = "", wRampT = 0, W_RMAX = 4;                                   // the fastest the footage ever plays while it catches up with the scroll
   var wItems = [], wTotal = 0, wT = 0, wTau = 0, wLive = false, wAct = null, wLoaded = false, wBack = false, wMoving = false, wTouchY = null, wReady = {};
   var WSTATE = {}, wLvl = 30, wLoops = true;        // per level: the clip list, its length, which files are loaded; wLoops: the walkthrough ends on the plan again (level 30), so the end of it is a place to leave from
@@ -1715,10 +1715,12 @@ button.rl:hover { filter: brightness(1.22); }
   function wIdle() {                                // stopped: hold the picture, and park the other-direction video on the same frame so a turn-around is instant
     if (wAct) wAct.pause();
     if (wTau < 0.04 && wT * wTotal < 0.06 && wAct) wHome();
+    var nowI = performance.now(); if (!wIdleAt) wIdleAt = nowI; if (nowI - wIdleAt < W_PARK_DELAY) return;   // the other-direction file is seeked only once the picture has been still for a moment (a seek of a second 1080p file at the very moment of the stop can make the visible one hitch)
     if (wTau < wTotal - 0.02) wPark(wSrc(wItemAt(wTau, 1), 1, wTau));
     if (wTau > 0.02) wPark(wSrc(wItemAt(wTau, -1), -1, wTau));
   }
   function wMove(dir, ad) {
+    wIdleAt = 0;
     var i = wItemAt(wTau, dir), it = wItems[i], s = wSrc(i, dir, wTau), el = s.el;
     if (!wReady[wKey(el)]) { if (wAct) wAct.pause(); return; }
     if (wAct !== el) {                              // another file takes over: the look-ahead has normally parked it on the right frame already
@@ -1726,7 +1728,7 @@ button.rl:hover { filter: brightness(1.22); }
       wShow(el);
     } else if (Math.abs(el.currentTime - s.t) > 0.35 + 0.12 * el.playbackRate) { el.pause(); wSeek(el, s.t); return; }
     var cap = wBack ? 4.5 : wFast ? Math.min(W_FMAX, 5.5 + 0.35 * ad) : Math.min(W_RMAX, 2.2 + 0.6 * wTau);          // gentle at the very start, full speed after a few seconds
-    var rate = wFast && !wBack ? Math.max(1.3, Math.min(cap, 3 * ad)) : Math.max(0.15, Math.min(cap, 2.4 * ad));
+    var ex = Math.min(1, ad / W_EASE), rate = wFast && !wBack ? W_FMIN + (cap - W_FMIN) * ex * ex * (3 - 2 * ex) : Math.max(0.15, Math.min(cap, 2.4 * ad));   // a room click: full speed, then one smooth ease-out over the last W_EASE seconds of footage down to W_FMIN (it used to fall to 1.3x within a quarter of a second, run on at that speed, and stop dead)
     if (el.paused) wRampT = performance.now();         // a click on a room starts gently and speeds up (a video asked to start at full speed from a stop stalls, then jumps)
     if (wFast && !wBack) rate = Math.min(rate, 1.3 + 6 * (performance.now() - wRampT) / 1000);
     if (Math.abs(el.playbackRate - rate) > 0.03) el.playbackRate = rate;

@@ -2329,10 +2329,13 @@ button.rl:hover { filter: brightness(1.22); }
           vp.pause(); dirty = true; scrollT = scrollC = 0;
           p8.then(function () {
             if (my !== token) return;
-            v8.style.transition = ""; v8.style.opacity = 1; dirty = true;               // the pool view comes on beneath the clip's last picture, which then fades away
-            vp.style.transition = "opacity .5s ease"; vp.style.opacity = 0;
-            var fa = performance.now();
-            (function fade() { if (my !== token) return; dirty = true; if (performance.now() - fa < 560) { requestAnimationFrame(fade); return; } vp.style.transition = ""; poolView = true; mode = "spot"; backBtn.classList.add("on"); spHint.classList.add("on"); scrollStart(); })();
+            v8.style.transition = "none"; v8.style.opacity = 1; dirty = true;           // the pool view comes on AT ONCE beneath the clip's last picture (with the stylesheet's .25 s transition both pictures were half transparent for a moment and the corner view showed through)
+            requestAnimationFrame(function () { requestAnimationFrame(function () {      // the pool view has been painted: now the clip's last picture fades away
+              if (my !== token) return;
+              vp.style.transition = "opacity .5s ease"; vp.style.opacity = 0;
+              var fa = performance.now();
+              (function fade() { if (my !== token) return; dirty = true; if (performance.now() - fa < 560) { requestAnimationFrame(fade); return; } vp.style.transition = ""; v8.style.transition = ""; poolView = true; mode = "spot"; backBtn.classList.add("on"); spHint.classList.add("on"); scrollStart(); })();
+            }); });
           });
         })();
       });

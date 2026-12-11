@@ -103,6 +103,10 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 #filters { --k: 1.157; left: var(--m); width: 396px; padding: calc(18px * var(--gv, 1)) 22px calc(20px * var(--gv, 1)); transform-origin: 0 0; }
 #card { right: var(--m); top: max(84px, calc(50% - 345px * var(--ps))); width: 560px; padding: 16px 22px 18px; transform-origin: 100% 0; }
 .f-g { margin-top: calc(12px * var(--gv, 1)); } #filters .f-g:first-of-type { margin-top: 0; }
+.f-row { display: flex; align-items: stretch; gap: 14px; margin-top: calc(12px * var(--gv, 1)); }   /* Bedrooms | Apartment Layout side by side */
+.f-row > .f-g { flex: 1 1 0; min-width: 0; margin-top: 0; }
+.f-row > .f-sep { flex: none; width: 1px; background: rgba(255, 255, 255, .22); }
+.f-row .f-chips { gap: 6px; }
 .f-g h4 { margin: 0 0 calc(7px * var(--gv, 1)); font: 500 16.5px/1.2 var(--font-body); letter-spacing: .01em; color: var(--cream); }
 .f-chips { display: flex; gap: 7px; }
 .f-chip { flex: 1 1 0; min-width: 0; padding: calc(8px * var(--gv, 1)) 3px; border-radius: 9px; font: 500 14.5px/1 var(--font-body); color: var(--cream); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .30); cursor: pointer; white-space: nowrap; transition: background .2s ease, border-color .2s ease, opacity .2s ease; }
@@ -718,10 +722,11 @@ button.rl:hover { filter: brightness(1.22); }
     <aside id="filters" class="panel" aria-label="Filters">
       <div class="f-g"><h4>Price From (USD)</h4><div class="f-chips" data-g="price">
         <button type="button" class="f-chip" data-v="350" aria-pressed="false">$350,000</button><button type="button" class="f-chip" data-v="500" aria-pressed="false">$500,000</button><button type="button" class="f-chip" data-v="750" aria-pressed="false">$750,000+</button></div></div>
-      <div class="f-g"><h4>Bedrooms</h4><div class="f-chips" data-g="beds">
-        <button type="button" class="f-chip" data-v="1" aria-pressed="false">1</button><button type="button" class="f-chip" data-v="2" aria-pressed="false">2</button><button type="button" class="f-chip" data-v="3" aria-pressed="false">3</button><button type="button" class="f-chip" data-v="4" aria-pressed="false">4</button></div></div>
-      <div class="f-g"><h4>Apartment Layout (Total Area)</h4><div class="f-chips" data-g="area">
-        <button type="button" class="f-chip" data-v="80" aria-pressed="false">80 m&sup2;</button><button type="button" class="f-chip" data-v="100" aria-pressed="false">100 m&sup2;</button><button type="button" class="f-chip" data-v="120" aria-pressed="false">120 m&sup2;</button><button type="button" class="f-chip" data-v="140" aria-pressed="false">140 m&sup2;</button><button type="button" class="f-chip" data-v="160" aria-pressed="false">160 m&sup2;</button></div></div>
+      <div class="f-row"><div class="f-g"><h4>Bedrooms</h4><div class="f-chips" data-g="beds">
+        <button type="button" class="f-chip" data-v="1" aria-pressed="false">1</button><button type="button" class="f-chip" data-v="2" aria-pressed="false">2</button><button type="button" class="f-chip" data-v="3" aria-pressed="false">3</button></div></div>
+      <i class="f-sep" aria-hidden="true"></i>
+      <div class="f-g"><h4>Apartment Layout</h4><div class="f-chips" data-g="area">
+        <button type="button" class="f-chip" data-v="60" aria-pressed="false">60 m&sup2;</button><button type="button" class="f-chip" data-v="80" aria-pressed="false">80 m&sup2;</button><button type="button" class="f-chip" data-v="110" aria-pressed="false">110 m&sup2;</button></div></div></div>
       <div class="f-g"><h4>Floor Selector</h4><div class="f-floor">
         <button type="button" class="f-arrow" id="fPrev" aria-label="Lower level"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5"/></svg></button>
         <div class="f-sel"><select id="fLevel" aria-label="Level"></select><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></div>
@@ -1058,13 +1063,13 @@ button.rl:hover { filter: brightness(1.22); }
 
   // The unit data: every unit of levels 6 to 32 (placeholder numbers from units.json)
   function unitInfo(n, id) {
-    var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov); var total = t.interior + t.exterior, rate = UD.price.base + UD.price.perLevel * n, price = Math.round(total * rate / 1000) * 1000;
+    var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov); var total = t.interior + t.exterior, rate = UD.price.base + UD.price.perLevel * n, price = Math.round((t.priceArea || total) * rate / 1000) * 1000;
     var st = (UD.sold[n] || []).indexOf(id) >= 0 ? "sold" : (UD.reserved[n] || []).indexOf(id) >= 0 ? "reserved" : "available";
     return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: t.interior, exterior: t.exterior, total: total, price: price, baths: t.baths || t.beds, ppm: Math.round(price / total), yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
   }
   var FG = { status: {}, price: {}, beds: {}, area: {}, view: {} };       // the chosen options of each filter group; empty group = no restriction
   var PRICE_BANDS = { 350: [350000, 500000], 500: [500000, 750000], 750: [750000, Infinity] };    // "Price from": each chip starts a band that runs to the next chip
-  var AREA_BANDS = { 80: [70, 90], 100: [90, 110], 120: [110, 130], 140: [130, 150], 160: [150, 170] };   // total area within about 10 m2 of the chip
+  var AREA_BANDS = { 60: [0, 80], 80: [80, 110], 110: [110, Infinity] };   // total area: 60 = under 80 m2, 80 = 80 to under 110 m2, 110 = 110 m2 and above
   function chipOk(g, v, u) {
     if (g === "status") return u.status === v;
     if (g === "price") return u.price >= PRICE_BANDS[v][0] && u.price < PRICE_BANDS[v][1];
@@ -2038,12 +2043,12 @@ button.rl:hover { filter: brightness(1.22); }
     if (innerWidth / innerHeight < 1) { f.style.top = ""; n.style.top = ""; f.style.removeProperty("--k"); n.style.removeProperty("--k"); f.style.removeProperty("--gv"); n.style.removeProperty("--gv"); f.style.width = n.style.width = ""; f.style.left = n.style.left = ""; return; }
     if (!gid("cBody").hidden && c.offsetHeight > 300) centerFilters.ref = c.offsetHeight;   // the full level card is the reference, so the boxes do not jump on the short rooftop / podium cards
     f.style.removeProperty("--gv"); n.style.removeProperty("--gv");
-    var ch = (centerFilters.ref || 695) * 0.84, k = Math.min(K, (ch - G) / (f.offsetHeight + n.offsetHeight));   // both boxes share one scale, so the pair fits the card's height
+    var CUT = 72, ch = (centerFilters.ref || 695) * 0.84, k = Math.min(K, (ch - G) / (f.offsetHeight + n.offsetHeight + CUT));   // CUT: the row saved by putting Bedrooms and Apartment Layout side by side, so the pair is that much shorter instead of scaling up   // both boxes share one scale, so the pair fits the card's height
     f.style.setProperty("--k", k.toFixed(4)); n.style.setProperty("--k", k.toFixed(4)); f.style.width = n.style.width = (426 / k).toFixed(1) + "px";   // both boxes are 20 % narrower (426 against 532 px at the panel scale)
       f.style.left = n.style.left = "calc(var(--m) + 101px * var(--ps))";   // +64 px at the panel scale: another 15 % of the box width to the right, 101 px in all   // and 7 % of their width (37 px at the panel scale) closer to the building (10 % was a little too much)   // 5 % narrower on screen than the level card (532 against 560 px at the panel scale): it looked wider than the card
     if (k >= K - 1e-6) {                              // room to spare: give it back as more space around the options (bigger chips, taller rows), so the pair still fills the card's height
       var lo = 1, hi = 2.4, mid, i;
-      for (i = 0; i < 9; i++) { mid = (lo + hi) / 2; f.style.setProperty("--gv", mid.toFixed(3)); n.style.setProperty("--gv", mid.toFixed(3)); if ((f.offsetHeight + n.offsetHeight) * k > ch - G) hi = mid; else lo = mid; }
+      for (i = 0; i < 9; i++) { mid = (lo + hi) / 2; f.style.setProperty("--gv", mid.toFixed(3)); n.style.setProperty("--gv", mid.toFixed(3)); if ((f.offsetHeight + n.offsetHeight + CUT) * k > ch - G) hi = mid; else lo = mid; }
       f.style.setProperty("--gv", lo.toFixed(3)); n.style.setProperty("--gv", lo.toFixed(3));
     }
     var t0 = c.offsetTop + ((centerFilters.ref || 695) - ((f.offsetHeight + n.offsetHeight) * k + G)) * ps / 2;   // the pair is 16 % shorter than the level card (the card is the main box) and centred on it, same gap above and below

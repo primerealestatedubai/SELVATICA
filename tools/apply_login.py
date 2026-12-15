@@ -37,6 +37,9 @@ BLOCK = r'''
 .lg-go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .lg-field:focus-within, .lg-go:focus-visible, .lg-eye:focus-visible { outline: none; }
 .lg-go:focus-visible, .lg-eye:focus-visible { box-shadow: 0 0 0 2px rgba(244, 234, 214, .8); }
+.lg-field.bad { border-color: #e8a592; background: rgba(232, 165, 146, .07); }
+.lg-err { min-height: 0; margin: -6px 0 0 22px; font: 400 13.5px/1.3 "Jost", ui-sans-serif, system-ui, sans-serif; letter-spacing: .01em; color: #f0b8a6; display: none; }
+.lg-err.on { display: block; }
 .lg-pow { font: 500 12px/1.4 "Jost", ui-sans-serif, system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: rgba(244, 234, 214, .78); text-align: center; }
 .lg-demo { margin-top: 14px; font: 400 12px/1 "Jost", ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; color: rgba(244, 234, 214, .5); }
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
@@ -53,13 +56,15 @@ BLOCK = r'''
     <img class="lg-prime" src="logo_prime_white.png" alt="Prim&eacute; Proptech AI" draggable="false">
     <i class="lg-rule" aria-hidden="true"></i>
     <form class="lg-form" id="lgForm" novalidate autocomplete="off">
-      <label class="lg-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><input id="lgUser" type="text" inputmode="email" placeholder="Email address" aria-label="Email address" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <label class="lg-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2.5"/></svg><input id="lgPass" type="password" placeholder="Password" aria-label="Password" autocomplete="off"><button type="button" class="lg-eye" id="lgEye" aria-label="Show password"><svg class="see" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></label>
+      <label class="lg-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><input id="lgUser" type="text" inputmode="email" placeholder="Email address" aria-label="Email address" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="lgUserErr"></label>
+      <div class="lg-err" id="lgUserErr" role="alert"></div>
+      <label class="lg-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2.5"/></svg><input id="lgPass" type="password" placeholder="Password" aria-label="Password" autocomplete="off" aria-describedby="lgPassErr"><button type="button" class="lg-eye" id="lgEye" aria-label="Show password"><svg class="see" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></label>
+      <div class="lg-err" id="lgPassErr" role="alert"></div>
       <button type="submit" class="lg-go">Access Project<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
     </form>
     <i class="lg-rule" aria-hidden="true"></i>
     <div class="lg-pow">Powered by Prim&eacute; Proptech AI</div>
-    <div class="lg-demo">Demo: any entry opens the project</div>
+    <div class="lg-demo">Demo: any valid email and an 8+ character password</div>
   </div>
 </div>
 <script id="lgJs">
@@ -87,8 +92,17 @@ BLOCK = r'''
   ["wheel", "touchstart", "touchmove", "pointerdown", "pointermove", "click", "keydown", "keyup"].forEach(function (ev) { login.addEventListener(ev, function (e) { e.stopPropagation(); }); });   // nothing reaches the page underneath
   var eye = document.getElementById("lgEye"), pass = document.getElementById("lgPass");
   eye.addEventListener("click", function () { var on = pass.type === "password"; pass.type = on ? "text" : "password"; eye.classList.toggle("on", on); eye.setAttribute("aria-label", on ? "Hide password" : "Show password"); });
+  var user = document.getElementById("lgUser"), uErr = document.getElementById("lgUserErr"), pErr = document.getElementById("lgPassErr");
+  var EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;   // a valid email format: name@domain.tld
+  function flag(input, err, msg) { var on = !!msg; input.parentNode.classList.toggle("bad", on); err.textContent = msg || ""; err.classList.toggle("on", on); input.setAttribute("aria-invalid", on ? "true" : "false"); return !on; }
+  function checkUser() { var v = user.value.trim(); return flag(user, uErr, !v ? "Please enter your email address." : EMAIL.test(v) ? "" : "Please enter a valid email address (name@example.com)."); }
+  function checkPass() { var v = pass.value; return flag(pass, pErr, !v ? "Please enter your password." : v.length >= 8 ? "" : "The password needs at least 8 characters."); }
+  user.addEventListener("input", function () { if (uErr.classList.contains("on")) checkUser(); });
+  pass.addEventListener("input", function () { if (pErr.classList.contains("on")) checkPass(); });
   document.getElementById("lgForm").addEventListener("submit", function (e) {
-    e.preventDefault();       // demo: no account is checked, whatever is entered (or nothing) opens the page
+    e.preventDefault();       // demo: only the format is checked (a valid email, a password of at least 8 characters); no account is looked up
+    var okU = checkUser(), okP = checkPass();
+    if (!okU || !okP) { (okU ? pass : user).focus(); return; }
     login.classList.add("out"); document.documentElement.style.overflow = "";
     setTimeout(function () { try { vid.pause(); vid.removeAttribute("src"); vid.load(); } catch (x) {} if (login.parentNode) login.parentNode.removeChild(login); }, 800);
   });

@@ -106,6 +106,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 26px 60px rgba(var(--shade), .38);
   -webkit-backdrop-filter: blur(20px) saturate(.8) brightness(.96); backdrop-filter: blur(20px) saturate(.8) brightness(.96);
   transform: scale(calc(var(--ps) * var(--k, 1))); transition: opacity .45s ease, transform .6s ease; }
+#ui.nocard #card, #ui.nocard #cLvl, #ui.nocard #cLvl .lv-arrow { opacity: 0; pointer-events: none; }   /* first screen: the level card stays hidden until the building is first hovered */
 #ui.hide .panel { opacity: 0; pointer-events: none; transform: scale(calc(var(--ps) * var(--k, 1))) translateY(12px); }
 #filters { --k: 1.157; left: var(--m); width: 396px; padding: calc(18px * var(--gv, 1)) 22px calc(20px * var(--gv, 1)); transform-origin: 0 0; }
 #card { right: var(--m); top: max(84px, calc(50% - 345px * var(--ps))); width: 560px; padding: 16px 22px 18px; transform-origin: 100% 0; }
@@ -726,7 +727,7 @@ button.rl:hover { filter: brightness(1.22); }
   <img id="planTop" class="plan" src="plan_top.webp" alt="Top floor of the rooftop amenities, seen from above" draggable="false">
   <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
   <div id="shade" aria-hidden="true"></div>
-  <div id="ui">
+  <div id="ui" class="nocard">
     <img id="brand" src="logo_prime_white.png" alt="Prime Proptech AI" draggable="false"><img id="brandD" src="logo_prime_black.png" alt="" aria-hidden="true" draggable="false">
     <button id="fToggle" type="button" aria-expanded="false">Filters</button>
     <aside id="filters" class="panel" aria-label="Filters">
@@ -1204,6 +1205,7 @@ button.rl:hover { filter: brightness(1.22); }
     current = b;
     stage.style.cursor = b && b.kind === "roof" ? "pointer" : "default";
     if (!b) { glass.classList.remove("on"); return; }     // the card keeps the last level so it can be read
+    ui.classList.remove("nocard");                        // the level card appears the first time a floor is hovered or chosen
     place(b, first);
     glass.classList.add("on");
     renderCard(b);
@@ -1269,6 +1271,7 @@ button.rl:hover { filter: brightness(1.22); }
   availSvg.addEventListener("pointerover", function (e) {          // moving over a floor in this view still fills the card with that level
     var g = e.target && e.target.closest ? e.target.closest(".row") : null; if (!g) return;
     if (locked()) return;
+    ui.classList.remove("nocard");
     var k = +g.getAttribute("data-k"); if (k === lastRow) return; lastRow = k; renderCard(bands[k]); buzz();
   });
   availSvg.addEventListener("click", function (e) {            // the same hold in this view: click a floor and the card keeps it for a second

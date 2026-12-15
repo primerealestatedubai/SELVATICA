@@ -41,7 +41,6 @@ BLOCK = r'''
 .lg-err { min-height: 0; margin: -6px 0 0 22px; font: 400 13.5px/1.3 "Jost", ui-sans-serif, system-ui, sans-serif; letter-spacing: .01em; color: #f0b8a6; display: none; }
 .lg-err.on { display: block; }
 .lg-pow { font: 500 12px/1.4 "Jost", ui-sans-serif, system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: rgba(244, 234, 214, .78); text-align: center; }
-.lg-demo { margin-top: 14px; font: 400 12px/1 "Jost", ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; color: rgba(244, 234, 214, .5); }
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
   #login { grid-template-columns: 1fr; grid-template-rows: minmax(150px, 34%) minmax(0, 1fr); }
   .lg-brand { left: 50%; top: 50%; transform: translate(-50%, -50%); width: clamp(150px, 46vw, 260px); }
@@ -63,8 +62,7 @@ BLOCK = r'''
       <button type="submit" class="lg-go">Access Project<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
     </form>
     <i class="lg-rule" aria-hidden="true"></i>
-    <div class="lg-pow">Powered by Prim&eacute; Proptech AI</div>
-    <div class="lg-demo">Demo: any valid email and an 8+ character password</div>
+    <div class="lg-pow">Powered by Prime Holding Dubai</div>
   </div>
 </div>
 <script id="lgJs">

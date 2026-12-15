@@ -102,6 +102,8 @@ for p in sys.argv[1:]:
     if 'LOGIN-DEMO:BEGIN' in s:
         a = s.index('<!-- LOGIN-DEMO:BEGIN -->'); b = s.index('<!-- LOGIN-DEMO:END -->') + len('<!-- LOGIN-DEMO:END -->')
         s = s[:a].rstrip('\n') + s[b:]
-    assert s.count('</body>') == 1, p
-    s = s.replace('</body>', BLOCK + '</body>')
+    if s.count('</body>') == 1: s = s.replace('</body>', BLOCK + '</body>')
+    else:
+        assert s.count('</body>') == 0, p          # tools/page_template.html is a fragment (make_standalone adds </body>): the block goes at its end
+        s = s.rstrip('\n') + '\n' + BLOCK
     open(p, 'w', encoding='utf-8').write(s); print('login added to', p)

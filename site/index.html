@@ -527,6 +527,13 @@ button.rl:hover { filter: brightness(1.22); }
 .rb svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .rb-sep { width: 1px; height: 46px; background: rgba(255, 255, 255, .6); }
 .rb:focus-visible, button.rl:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#sscr { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .55s ease; font-family: var(--font-body); }
+#sscr.on { opacity: 1; }
+#sscr * { pointer-events: none !important; }
+#ssvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#ssvg line { stroke: #fff; stroke-width: 1.6; opacity: .95; }
+#ssvg circle { fill: #fff; stroke: rgba(10, 24, 50, .45); stroke-width: 1; }
+.rl.two { padding: 6px 24px 6px 16px; } .rl.two span { font-size: 18px; line-height: 23px; }   /* the two-line label (Children's Playground) */
 
 /* pop-ups: an area of the rooftop, and the request form */
 .ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; background: rgba(10, 16, 28, .5); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
@@ -794,6 +801,7 @@ button.rl:hover { filter: brightness(1.22); }
     <div id="rlabs"></div>
     <div id="rbtns"><button class="rb" id="rbMain" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>Explore Main Level</button><i class="rb-sep"></i><button class="rb" id="rbTop" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>Explore Upper Level</button></div>
   </div>
+  <div id="sscr"><svg id="ssvg" aria-hidden="true"></svg><div id="slabs"></div></div>
   <div id="glass"></div>
   <button id="back" type="button" aria-label="Back to the building">← Back</button>
   <button id="cta" type="button">Show top view</button>
@@ -2081,6 +2089,7 @@ button.rl:hover { filter: brightness(1.22); }
       if (s === "plan") planCalc();
     }
     rscr.classList.toggle("on", s === "roof" && cta.classList.contains("on"));
+    sscr.classList.toggle("on", mode === "social");
   }
 
   // rooftop labels: positions are fractions of the corner picture; Pool and Terrace open their photo
@@ -2103,6 +2112,31 @@ button.rl:hover { filter: brightness(1.22); }
       lines += '<line x1="' + lx + '" y1="' + ly + '" x2="' + dx + '" y2="' + dy + '"/><circle cx="' + dx + '" cy="' + dy + '" r="' + (5 * Math.max(.7, ps)) + '"/>';
     });
     rsvg.innerHTML = lines;
+    if (typeof placeSoc === "function") placeSoc();
+  }
+
+  // Social Area labels: positions are fractions of the terrace picture; lab = pill centre, dot = what it points at, ls = where the leader leaves the pill
+  var SLAB = [
+    { t: "Relaxation Area", lab: [0.4128, 0.2822], dot: [0.4132, 0.4148], ic: '<svg viewBox="0 0 24 24"><path d="M3.5 6.5l5.5 7.5h12"/><path d="M9 14v4M21 14v4M3 18h18"/><circle cx="3.5" cy="5.2" r="1.2"/></svg>' },
+    { t: "Pickleball Court", lab: [0.5856, 0.2363], dot: [0.5857, 0.3468], ic: '<svg viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="10.5" height="12" rx="5" transform="rotate(-38 9.75 8.5)"/><path d="M12.2 14.6l4.6 5.2M15 13.2l5 5.6"/><circle cx="5.6" cy="19" r="1.7"/></svg>' },
+    { t: "BBQ Area", lab: [0.7625, 0.2452], dot: [0.7403, 0.3613], ls: [0.7403, 0.2452], ic: '<svg viewBox="0 0 24 24"><path d="M4.5 10h15a7.5 7.5 0 0 1-15 0Z"/><path d="M8.5 20.5l1.8-3.5M15.5 20.5l-1.8-3.5M9 3.5l.7 2.5M12 2.5V6M15 3.5l-.7 2.5"/></svg>' },
+    { t: "Children’s<br>Playground", two: true, lab: [0.4575, 0.7139], dot: [0.5559, 0.7136], ic: '<svg viewBox="0 0 24 24"><path d="M4.5 21V4M9 21V4M4.5 8.5H9M4.5 13H9M4.5 17.5H9"/><path d="M9 4.5h3a6.5 6.5 0 0 1 6.5 6.5v10M16.5 21h4.5"/></svg>' },
+    { t: "Children’s Pool", lab: [0.8941, 0.6445], dot: [0.8600, 0.7590], ls: [0.8600, 0.6445], ic: IC.waves }
+  ];
+  var slabs = gid("slabs"), ssvg = gid("ssvg"), sscr = gid("sscr"), sEls = [];
+  SLAB.forEach(function (r) {
+    var el = document.createElement("span"); el.className = "rl" + (r.two ? " two" : "");
+    el.innerHTML = r.ic + "<span>" + r.t + "</span>"; slabs.appendChild(el); sEls.push(el);
+  });
+  function placeSoc() {
+    if (!sEls || !sEls.length) return;
+    var ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, bw = IMG_W * S, bh = IMG_H * S, lines = "";
+    SLAB.forEach(function (r, i) {
+      var lx = OX + r.lab[0] * bw, ly = OY + r.lab[1] * bh, dx = OX + r.dot[0] * bw, dy = OY + r.dot[1] * bh, ls = r.ls || r.lab, sx = OX + ls[0] * bw, sy = OY + ls[1] * bh;
+      sEls[i].style.transform = "translate(" + lx + "px," + ly + "px) translate(-50%,-50%) scale(" + ps + ")";
+      lines += '<line x1="' + sx + '" y1="' + sy + '" x2="' + dx + '" y2="' + dy + '"/><circle cx="' + dx + '" cy="' + dy + '" r="' + (5 * Math.max(.7, ps)) + '"/>';
+    });
+    ssvg.innerHTML = lines;
   }
   gid("rbMain").addEventListener("click", function () { if (mode === "roof") goTop("main"); });
   gid("rbTop").addEventListener("click", function () { if (mode === "roof") goTop("top"); });
@@ -2170,7 +2204,7 @@ button.rl:hover { filter: brightness(1.22); }
         var d = vsoc.duration || 7.2, t = vsoc.currentTime;
         setScale(Math.min(1, t / d)); dirty = true;
         if (t < d - 0.05 && !vsoc.ended) { requestAnimationFrame(loop); return; }
-        vsoc.pause(); mode = "social"; backBtn.classList.add("on"); vload(vsocr);
+        vsoc.pause(); mode = "social"; placeSoc(); backBtn.classList.add("on"); vload(vsocr);
       })();
     });
   }

@@ -854,8 +854,8 @@ button.rl:hover { filter: brightness(1.22); }
             <div class="c-side r"><div class="in"><span>Sea View</span><svg width="12.6" height="39.2" viewBox="0 0 18 56" aria-hidden="true"><path d="M5 2q-4 5 0 10t0 10t0 10t0 10t0 10"/><path d="M13 2q-4 5 0 10t0 10t0 10t0 10t0 10"/></svg></div></div>
           </div>
         </div>
-        <table id="uTable"><colgroup><col style="width:11%"><col style="width:8%"><col style="width:15%"><col style="width:15%"><col style="width:16%"><col style="width:16%"><col style="width:19%"></colgroup>
-          <thead><tr><th>Unit</th><th>Beds</th><th>Interior</th><th>Exterior</th><th>Total Area</th><th>Price (USD)</th><th>Status</th></tr></thead><tbody id="uRows"></tbody></table>
+        <table id="uTable"><colgroup><col style="width:14%"><col style="width:11%"><col style="width:16%"><col style="width:19%"><col style="width:19%"><col style="width:21%"></colgroup>
+          <thead><tr><th>Unit</th><th>Level</th><th>Total Area</th><th>Price</th><th>Price per m²</th><th>Status</th></tr></thead><tbody id="uRows"></tbody></table>
         <div id="res">
           <div><h3 id="rName">Residence</h3><p id="rPrice"></p><p id="rPpm"></p><ul id="rRows"></ul></div>
           <button id="exBtn" type="button"><img src="residence.webp" alt="" draggable="false"><span class="lbl"><svg class="play" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M10.5 8.5v9l7.5-4.5Z"/></svg><span id="exLbl">Explore Residence</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></button>
@@ -1291,7 +1291,7 @@ button.rl:hover { filter: brightness(1.22); }
         if (selLevel !== n) { selLevel = n; selUnit = defaultUnit(n); }
         for (id = 1; id <= UNIT_COUNT; id++) {
           u = ULV[n][id]; var m = isMatch(u); if (u.status === "available") free++; if (m) hits++;
-          h += '<tr class="' + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "") + '" data-u="' + id + '"><td>' + u.num + "</td><td>" + u.beds + "</td><td>" + u.interior + " m²</td><td>" + u.exterior + " m²</td><td>" + u.total + " m²</td><td>" + (u.price ? fmt(u.price) : "–") + '</td><td><span class="st">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span></td></tr>";
+          h += '<tr class="' + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "") + '" data-u="' + id + '"><td>' + u.num + "</td><td>" + u.n + "</td><td>" + u.total + " m²</td><td>" + (u.price ? "$" + fmt(u.price) : "–") + "</td><td>" + (u.price ? "$" + fmt(u.ppm) : "–") + '</td><td><span class="st">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span></td></tr>";
           var g = planSvg.querySelector("#u-" + id);
           g.setAttribute("class", "u " + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "")); g.querySelector("text").textContent = u.num;
           g.querySelector("title").textContent = "Unit " + u.num + " · " + u.status.charAt(0).toUpperCase() + u.status.slice(1);

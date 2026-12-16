@@ -251,7 +251,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
   background: var(--blue); border: 1px solid var(--blue-edge); box-shadow: var(--blue-shadow); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); transition: opacity .3s ease, filter .2s ease, background .25s ease, color .25s ease; }
 #ui #viewsw button:hover:not(:disabled):not([aria-pressed="true"]) { color: #fff; filter: brightness(1.15); }
 #ui #viewsw button[aria-pressed="true"] { background: linear-gradient(180deg, #ffffff, #f1ead9); color: #1f4a86; border-color: rgba(255, 255, 255, .9); box-shadow: 0 2px 10px rgba(8, 22, 48, .3); filter: none; }
-#ui #viewsw button:disabled { opacity: .4; cursor: default; }
+#ui #viewsw button:disabled { cursor: default; }
 
 /* Back button: a glass pill in the top right once you are on the roof */
 #back {
@@ -2478,7 +2478,7 @@ button.rl:hover { filter: brightness(1.22); }
   // Left view / Right view (buttons at the bottom of the building view). Right view: the camera moves round the building from the front to the right side (right.mp4, one clip);
   // the boxes fade out for the move and come back when it ends. Left view (from the right view) plays it back (right_r.mp4 is right.mp4 backwards). Any other button pressed
   // while on the right view first goes back to the front, then does its job.
-  var RATE_VIEW = 1.15;                            // playback speed of the move both ways (1 = natural, 4 s; 1.15 = about 3.5 s)
+  var RATE_VIEW = 1.6;                             // playback speed of the move both ways (1 = natural, 4 s; 1.6 = about 2.5 s)
   var vwL = gid("vwL"), vwR = gid("vwR");
   function viewBtns() {
     vwR.setAttribute("aria-pressed", mode === "right" ? "true" : "false");

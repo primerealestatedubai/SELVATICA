@@ -1436,7 +1436,7 @@ button.rl:hover { filter: brightness(1.22); }
 
 
   // ---- Click the rooftop: clip 1 then clip 2 play as one continuous motion; Back plays it in reverse ----
-  var D1 = 3.0, TOTAL = 6.0, RATE = 3.2;          // seconds per clip (clip 2 frame 0 is clip 1's last frame); playback speed (1 = natural, 6 s in total; 3.2 = about 1.9 s)
+  var D1 = 3.0, TOTAL = 6.0, RATE = 3.8;          // seconds per clip (clip 2 frame 0 is clip 1's last frame); playback speed (1 = natural, 6 s in total; 3.8 = about 1.6 s)
   var mode = "hub", atTop = true, dirty = true, T = 0, P = 0, token = 0, scrubbing = false;
   var backBtn = document.getElementById("back"), shade = document.getElementById("shade"), ui = document.getElementById("ui");
   var fixedAt = (location.search.match(/[?&]at=([0-9.]+)/) || [])[1];
@@ -1543,7 +1543,7 @@ button.rl:hover { filter: brightness(1.22); }
   // ---- Top view: the corner view tips straight down onto the plan; Main floor / Top floor cross-fade; areas light up on hover ----
   var REGIONS = {"main":[{"id":1,"name":"Pool","pts":[[268,150],[570,150],[570,366],[268,366]]},{"id":2,"name":"Terrace","pts":[[262,368],[572,368],[572,398],[500,398],[500,745],[262,745]]},{"id":3,"name":"Pilates Room","pts":[[500,573],[652,573],[652,732],[500,732]]},{"id":4,"name":"Gym","pts":[[652,573],[1050,573],[1050,732],[652,732]]},{"id":5,"name":"Yoga Rooms","pts":[[1050,573],[1177,573],[1177,732],[1050,732]]},{"id":6,"name":"Beauty Room","pts":[[1177,573],[1242,573],[1242,732],[1177,732]]},{"id":7,"name":"Wellness Center","pts":[[1224,400],[1390,400],[1390,742],[1242,742],[1242,573],[1224,573]]}],"top":[{"id":1,"name":"BBQ Area","pts":[[455,530],[800,530],[800,712],[455,712]]},{"id":2,"name":"Firepit","pts":[[806,500],[925,500],[925,605],[980,605],[980,700],[806,700]]},{"id":3,"name":"Pool","pts":[[983,605],[1378,605],[1378,697],[983,697]]},{"id":4,"name":"Solarium","pts":[[805,372],[1395,372],[1395,605],[925,605],[925,500],[805,500]]}]};   // hover areas, in plan pixels (1670 x 942), named from the labelled plans
   var V3_END = "top";                              // the transition clip lands on the top-level plan, and the top floor stays as the first plan shown
-  var RATE3 = RATE * 0.75, PLAN_W = 1670, PLAN_H = 942;
+  var RATE3 = 3.6, PLAN_W = 1670, PLAN_H = 942;
   var FADE_IN = "opacity .6s cubic-bezier(.4, 0, .2, 1)";   // the plan's fade into and out of the video
   var cta = document.getElementById("cta"), floorsw = document.getElementById("floorsw"), tip = document.getElementById("tip"), areaG = document.getElementById("areaG");
   var s3 = new Scrubber(v3), plan = "main", hotArea = null, groups = {}, tipX = 0, tipY = 0, tipRaf = 0;

@@ -223,3 +223,9 @@ The project / company name and logo are no longer shown on the page: the logo ov
 ## Intro animation after the login
 
 `tools/apply_intro.py` adds the intro made with session 2 for the public site (`site/intro.mp4`, about 4 s, 1916x1080): right after the visitor signs in, the clip starts close on the tower at dusk and pulls back while light runs up it into daylight, ending on exactly the first screen; the Selvatica logo shows over its first dark second. Then the filter box, the menu box, the PRIME logo and the Left / Right view buttons glide in; the level card on the right still appears only when the building is hovered. The clip is fetched while the login screen is up. Skip it with a click, Escape, Enter, Space or the mouse wheel. `?nologin` skips the intro too (for testing; `?nologin&intro=1` plays it), `?nointro` skips it, and reduced-motion settings skip it.
+
+**Brochure** (`tools/apply_brochure.py`): the menu box's Wellness button is now Brochure. It opens a pop-up that previews the
+project brochure (40 pages, rendered from BrochureSelvática.pdf to `site/brochure/p01.webp` … `p40.webp`, 960 × 1280, about
+3.4 MB in all, loaded page by page): the cover alone, then the spreads 2–3 … 38–39, then the back cover; single pages on a
+portrait window. Arrows, the arrow keys, a click on a page or a swipe turn the pages; Escape, the X or a click outside closes it.
+The Download PDF button is shown and clickable but does nothing yet (the PDF itself is not published).

@@ -246,6 +246,12 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #viewsw button:hover { color: #fff; }
 #viewsw button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .16)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
 #fToggle { display: none; }
+#ui #viewsw { display: flex !important; gap: 10px; padding: 0; border-radius: 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#ui #viewsw button { min-width: 0; padding: calc(10px * var(--ps)) calc(20px * var(--ps)); border-radius: 999px; font: 500 calc(14.5px * var(--ps)) / 1 var(--font-body); letter-spacing: .01em; white-space: nowrap; color: #fff; cursor: pointer;
+  background: var(--blue); border: 1px solid var(--blue-edge); box-shadow: var(--blue-shadow); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); transition: opacity .3s ease, filter .2s ease, background .25s ease, color .25s ease; }
+#ui #viewsw button:hover:not(:disabled):not([aria-pressed="true"]) { color: #fff; filter: brightness(1.15); }
+#ui #viewsw button[aria-pressed="true"] { background: linear-gradient(180deg, #ffffff, #f1ead9); color: #1f4a86; border-color: rgba(255, 255, 255, .9); box-shadow: 0 2px 10px rgba(8, 22, 48, .3); filter: none; }
+#ui #viewsw button:disabled { opacity: .4; cursor: default; }
 
 /* Back button: a glass pill in the top right once you are on the roof */
 #back {
@@ -795,6 +801,8 @@ button.rl:hover { filter: brightness(1.22); }
   <video id="vsoc" class="vid" src="social.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="vsocr" class="vid" src="social_r.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <img id="socimg" class="vid" alt="" draggable="false">
+  <video id="vrt" class="vid" src="right.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="vrtr" class="vid" src="right_r.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="v5" class="vid" src="stage30_v3.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="v7" class="vid" src="stage20_k15.mp4" muted playsinline preload="none" aria-hidden="true"></video>
@@ -845,7 +853,7 @@ button.rl:hover { filter: brightness(1.22); }
       </div>
     </aside>
     <button id="rtBtn" class="nb" type="button">Rooftop</button><button id="amBtn" class="nb" type="button">Amenities</button>
-    <div id="viewsw" role="group" aria-label="Building view"><button type="button" aria-pressed="true">Front</button><button type="button" aria-pressed="false">Left</button><button type="button" aria-pressed="false">Rear</button><button type="button" aria-pressed="false">Right</button></div>
+    <div id="viewsw" role="group" aria-label="Building view"><button type="button" id="vwL" aria-pressed="false" disabled>&larr; Left view</button><button type="button" id="vwR" aria-pressed="false">Right view &rarr;</button></div>
   </div>
   <button id="req" type="button">Request Information</button>
   <div id="pscr" aria-live="polite">
@@ -1061,7 +1069,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   var stage = document.getElementById("stage"), tower = document.getElementById("tower");
   var availSvg = document.getElementById("availSvg");
-  var v8 = document.getElementById("v8"), vp = document.getElementById("vp"), vsoc = document.getElementById("vsoc"), vsocr = document.getElementById("vsocr"), socimg = document.getElementById("socimg"), topimg = document.getElementById("topimg"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
+  var v8 = document.getElementById("v8"), vp = document.getElementById("vp"), vsoc = document.getElementById("vsoc"), vsocr = document.getElementById("vsocr"), socimg = document.getElementById("socimg"), vrt = document.getElementById("vrt"), vrtr = document.getElementById("vrtr"), topimg = document.getElementById("topimg"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
   var v1 = document.getElementById("v1"), v2 = document.getElementById("v2"), sideL = document.getElementById("sideL"), sideR = document.getElementById("sideR");
   var glass = document.getElementById("glass");
   var WALKS = { 30: /*WALKDATA*/null, 20: /*WALKDATA20*/null }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
@@ -1104,10 +1112,10 @@ button.rl:hover { filter: brightness(1.22); }
     OY = -(IMG_H * S - h) * 0.5 * k;
     var F = OX > 2 ? Math.min(90, OX * 0.9) : 0;     // the picture's edges fade softly into the blurred sky/sea beside it
     var fade = F ? "linear-gradient(to right, transparent 0, #000 " + F + "px, #000 calc(100% - " + F + "px), transparent 100%)" : "none";
-    lastFade = fade; [tower, v1, v2, vsoc, vsocr, socimg].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
+    lastFade = fade; [tower, v1, v2, vsoc, vsocr, vrt, vrtr, socimg].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vrt, vrtr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -1320,15 +1328,14 @@ button.rl:hover { filter: brightness(1.22); }
   document.getElementById("lvPrev").addEventListener("click", function () { document.getElementById("fPrev").click(); });   // the arrows beside the level name above the card do the same as the floor selector's
   document.getElementById("lvNext").addEventListener("click", function () { document.getElementById("fNext").click(); });
   document.getElementById("fToggle").addEventListener("click", function () { var o = document.getElementById("filters").classList.toggle("open"); this.setAttribute("aria-expanded", o ? "true" : "false"); });
-  [].forEach.call(document.querySelectorAll("#viewsw button"), function (bt) {   // Front / Left / Rear / Right: only toggles for now
-    bt.addEventListener("click", function () { [].forEach.call(document.querySelectorAll("#viewsw button"), function (o) { o.setAttribute("aria-pressed", o === bt ? "true" : "false"); }); });
-  });
+  // (the Left view / Right view buttons are wired below, after the social area code)
   (function panelScale() {                        // the panels follow the window: designed at 1600 x 900, scaled to fit (portrait uses its own layout)
     function set() { var w = innerWidth, h = innerHeight; var v = w / h < 1 ? "1" : Math.min(w / 1600, h / 900, (h - 120) / 672).toFixed(4); document.getElementById("ui").style.setProperty("--ps", v); stage.style.setProperty("--ps", v); if (typeof planCalc === "function" && curScr === "plan") planCalc(); if (typeof placeRoof === "function") placeRoof(); }
     window.addEventListener("resize", set); set();
   })();
 
   function setBand(b) {
+    if (b && mode === "right") return;                   // the right view has no floor bands (they are drawn for the front view)
     if (b === current) return;
     var first = !current;
     current = b;
@@ -2468,6 +2475,61 @@ button.rl:hover { filter: brightness(1.22); }
       })();
     });
   }
+  // Left view / Right view (buttons at the bottom of the building view). Right view: the camera moves round the building from the front to the right side (right.mp4, one clip);
+  // the boxes fade out for the move and come back when it ends. Left view (from the right view) plays it back (right_r.mp4 is right.mp4 backwards). Any other button pressed
+  // while on the right view first goes back to the front, then does its job.
+  var RATE_VIEW = 1.15;                            // playback speed of the move both ways (1 = natural, 4 s; 1.15 = about 3.5 s)
+  var vwL = gid("vwL"), vwR = gid("vwR");
+  function viewBtns() {
+    vwR.setAttribute("aria-pressed", mode === "right" ? "true" : "false");
+    vwR.disabled = mode !== "hub" && mode !== "right"; vwL.disabled = mode !== "right";
+  }
+  function goRight() {
+    if (mode !== "hub") return;
+    if (availOn) availSet(false);
+    mode = "rvpl"; atTop = false; var my = ++token; viewBtns();
+    setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
+    vrt.pause(); vrtr.style.opacity = 0;
+    vload(vrt).then(function () { return seekTo(vrt, 0); }).then(function () {
+      if (my !== token) return;
+      vrt.playbackRate = RATE_VIEW; vrt.style.opacity = 1; var pr = vrt.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var d = vrt.duration || 4.04; dirty = true;
+        if (vrt.currentTime < d - 0.05 && !vrt.ended) { requestAnimationFrame(loop); return; }
+        vrt.pause(); mode = "right"; viewBtns(); vload(vrtr);
+        shade.classList.remove("dim"); ui.classList.remove("hide");   // the boxes come back when the move is over
+      })();
+    });
+  }
+  function goFront(after) {
+    if (mode !== "right") return;
+    mode = "rvpl"; var my = ++token; viewBtns();
+    shade.classList.add("dim"); ui.classList.add("hide");
+    vrtr.pause();
+    vload(vrtr).then(function () { return seekTo(vrtr, 0); }).then(function () {
+      if (my !== token) return;
+      vrtr.playbackRate = RATE_VIEW; vrtr.style.opacity = 1; vrt.style.opacity = 0; var pr = vrtr.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var d = vrtr.duration || 4.04; dirty = true;
+        if (vrtr.currentTime < d - 0.05 && !vrtr.ended) { requestAnimationFrame(loop); return; }
+        vrtr.pause(); mode = "hub"; atTop = true; show(0); viewBtns(); shade.classList.remove("dim"); ui.classList.remove("hide");
+        requestAnimationFrame(function () { if (my === token) vrtr.style.opacity = 0; });
+        if (after) after();
+      })();
+    });
+  }
+  vwR.addEventListener("click", goRight);
+  vwL.addEventListener("click", function () { goFront(); });
+  vwR.addEventListener("pointerenter", function () { vload(vrt); });
+  vwL.addEventListener("pointerenter", function () { vload(vrtr); });
+  ["lnAvail", "lnRoof", "lnSocial", "matchBtn"].forEach(function (id) {
+    gid(id).addEventListener("click", function (e) { if (mode !== "right") return; e.stopImmediatePropagation(); var b = this; goFront(function () { b.click(); }); }, true);
+  });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "right") goFront(); });
+  setTimeout(function () { vload(vrt).then(function () { return vload(vrtr); }); }, 25000);   // both clips are fetched quietly once the rest has had its turn
+  viewBtns();
   gid("lnSocial").addEventListener("pointerenter", function () { vload(vsoc); });
   gid("lnSocial").addEventListener("click", goSocial);
   window.addEventListener("resize", function () { fitModal(modal); fitModal(omodal); });
@@ -2805,7 +2867,7 @@ button.rl:hover { filter: brightness(1.22); }
     var w = stage.clientWidth, h = stage.clientHeight, W = IMG_W * S;
     if (OX <= 0.5) { sideL.style.display = sideR.style.display = "none"; return; }
     sideL.style.display = sideR.style.display = "block";
-    var srcEl = atTop ? tower : (+vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
+    var srcEl = atTop ? tower : (+vrtr.style.opacity > 0 ? vrtr : +vrt.style.opacity > 0 ? vrt : +vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
     var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * FC[20].K > FC[20].PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
     var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(OX) + pad + FP + 3;   // strips reach past the window edge and under the picture's faded edge
     [[sideL, -pad, OX + pad, OX + pad], [sideR, OX + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
@@ -2828,7 +2890,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   function tick() {
     if (availOn && (mode !== "hub" || !atTop)) availSet(false);   // leaving the building view (the rooftop, a unit's plan) always leaves this view too
-    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
+    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vrt, vrtr].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
     if (dirty) { drawSides(); dirty = false; }
     syncScr();
     requestAnimationFrame(tick);

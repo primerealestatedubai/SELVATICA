@@ -219,6 +219,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 @supports (background: color-mix(in srgb, red 10%, transparent)) { .rsb { background: color-mix(in srgb, var(--st-c) 12%, transparent); border-color: color-mix(in srgb, var(--st-c) 50%, transparent); } }
 .rsb i { width: 8px; height: 8px; border-radius: 50%; background: var(--st-c); }
 .rsb.available { --st-c: var(--st-available); } .rsb.reserved { --st-c: var(--st-reserved); } .rsb.sold { --st-c: var(--st-sold); }
+#rPrice.sold { color: rgba(255, 255, 255, .72); font-size: 22px; }
 #rPrice { margin: 7px 0 0; font: 500 27px/1 var(--font-display); font-variant-numeric: lining-nums; }
 #rPpm { margin: 5px 0 0; font: 400 11px/1 var(--font-body); color: var(--cream-dim); }
 #rRows { list-style: none; margin: 9px 0 0; padding: 9px 0 0; border-top: 1px solid rgba(255, 255, 255, .28); display: grid; gap: 7px; }
@@ -1220,10 +1221,18 @@ button.rl:hover { filter: brightness(1.22); }
 
   // The unit data: every unit of levels 6 to 32 (placeholder numbers from units.json)
   function unitInfo(n, id) {
-    var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov); var total = t.interior + t.exterior, rate = UD.price.base + UD.price.perLevel * n, price = Math.round((t.priceArea || total) * rate / 1000) * 1000;
-    var st = (UD.sold[n] || []).indexOf(id) >= 0 ? "sold" : (UD.reserved[n] || []).indexOf(id) >= 0 ? "reserved" : "available";
-    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: t.interior, exterior: t.exterior, total: total, price: price, baths: t.baths || t.beds, ppm: Math.round(price / total), yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
+    var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov);
+    var av = UD.avail && UD.avail[n] && UD.avail[n][id], total = t.interior + t.exterior, interior = t.interior, exterior = t.exterior, price = null, st, rt = 0, i;
+    if (av) {                                                   // on the price list: its real total area (interior / exterior split in the ratio of the unit type) and its list price
+      total = av[0]; interior = Math.round(total * t.interior / (t.interior + t.exterior)); exterior = total - interior; price = total * av[1]; st = "available";
+    } else if ((UD.reserved[n] || []).indexOf(id) >= 0) {       // reserved: an estimated price from the level's rate
+      for (i = 0; i < (UD.rate || []).length; i++) if (n >= UD.rate[i][0] && n <= UD.rate[i][1]) rt = UD.rate[i][2];
+      price = Math.round(total * (rt || 4800) / 1000) * 1000; st = "reserved";
+    } else st = "sold";                                         // everything that is not on the price list: sold, and no price is shown for it
+    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: interior, exterior: exterior, total: total, price: price, baths: t.baths || t.beds, ppm: price ? Math.round(price / total) : null, yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
   }
+  function pUsd(u) { return u.price ? "USD " + fmt(u.price) : "Sold"; }           // the price of a unit: nothing for sold units
+  function pPpm(u) { return u.ppm ? "USD " + fmt(u.ppm) + " / m²" : ""; }
   var FG = { status: {}, price: {}, beds: {}, area: {}, view: {} };       // the chosen options of each filter group; empty group = no restriction
   var PRICE_BANDS = { 350: [350000, 500000], 500: [500000, 750000], 750: [750000, Infinity] };    // "Price from": each chip starts a band that runs to the next chip
   var AREA_BANDS = { 60: [0, 80], 80: [80, 110], 110: [110, Infinity] };   // total area: 60 = under 80 m2, 80 = 80 to under 110 m2, 110 = 110 m2 and above
@@ -1263,8 +1272,8 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function renderRes(n) {
     var u = ULV[n][selUnit], can = canExplore(n, selUnit);
-    rName.textContent = "Residence " + u.num; rPrice.textContent = "USD " + fmt(u.price); rPpm.textContent = "USD " + fmt(u.ppm) + " / m²";
-    rRows.innerHTML = "<li>" + ICON.bed + u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") + "</li><li>" + ICON.area + u.total + " m² Total Area</li><li>" + (u.view === "sea" ? ICON.sea + "Sea View" : ICON.city + "City View") + "</li><li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";
+    rName.textContent = "Residence " + u.num; rPrice.textContent = pUsd(u); rPpm.textContent = pPpm(u); rPrice.classList.toggle("sold", !u.price);
+    rRows.innerHTML = "<li>" + ICON.bed + u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") + "</li><li>" + ICON.area + u.total + " m² Total Area</li><li>" + (u.view === "sea" ? ICON.sea + "Sea View" : ICON.city + "City View") + "</li>" + (u.price ? "<li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>" : "");
     exImg.src = n === 30 ? "res30.webp" : n === 20 ? "res20.webp" : "residence.webp";   // the living room of that level (level 30 and level 20 each have their own; the other levels keep the first picture)
     exLbl.textContent = "Explore Residence " + u.num; exBtn.classList.toggle("na", !can); exBtn.setAttribute("aria-disabled", can ? "false" : "true"); exBtn.title = can ? "" : "Walkthrough coming soon";
   }
@@ -1282,7 +1291,7 @@ button.rl:hover { filter: brightness(1.22); }
         if (selLevel !== n) { selLevel = n; selUnit = defaultUnit(n); }
         for (id = 1; id <= UNIT_COUNT; id++) {
           u = ULV[n][id]; var m = isMatch(u); if (u.status === "available") free++; if (m) hits++;
-          h += '<tr class="' + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "") + '" data-u="' + id + '"><td>' + u.num + "</td><td>" + u.beds + "</td><td>" + u.interior + " m²</td><td>" + u.exterior + " m²</td><td>" + u.total + " m²</td><td>" + fmt(u.price) + '</td><td><span class="st">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span></td></tr>";
+          h += '<tr class="' + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "") + '" data-u="' + id + '"><td>' + u.num + "</td><td>" + u.beds + "</td><td>" + u.interior + " m²</td><td>" + u.exterior + " m²</td><td>" + u.total + " m²</td><td>" + (u.price ? fmt(u.price) : "–") + '</td><td><span class="st">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span></td></tr>";
           var g = planSvg.querySelector("#u-" + id);
           g.setAttribute("class", "u " + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "")); g.querySelector("text").textContent = u.num;
           g.querySelector("title").textContent = "Unit " + u.num + " · " + u.status.charAt(0).toUpperCase() + u.status.slice(1);
@@ -1311,11 +1320,11 @@ button.rl:hover { filter: brightness(1.22); }
   function updateFilters() {
     if (!UD) return;
     var cnt = 0, i;
-    for (i = 0; i < ALLU.length; i++) if (isMatch(ALLU[i])) cnt++;
+    for (i = 0; i < ALLU.length; i++) if (ALLU[i].status === "available" && isMatch(ALLU[i])) cnt++;
     matchCnt = cnt; matchText();
     chipEls.forEach(function (ch) {
       var g = ch.parentNode.getAttribute("data-g"), v = ch.getAttribute("data-v"), on = !!FG[g][v], ok = on;
-      for (i = 0; i < ALLU.length && !ok; i++) if (isMatch(ALLU[i], g) && chipOk(g, v, ALLU[i])) ok = true;
+      for (i = 0; i < ALLU.length && !ok; i++) if (ALLU[i].status === "available" && isMatch(ALLU[i], g) && chipOk(g, v, ALLU[i])) ok = true;
       ch.setAttribute("aria-pressed", on ? "true" : "false"); ch.disabled = !ok;
     });
     if (shownBand) renderCard(shownBand);
@@ -1399,7 +1408,7 @@ button.rl:hover { filter: brightness(1.22); }
     ovRows.forEach(function (cells, k) {
       var n = bands[k].n, lv = ULV[n];
       [].forEach.call(cells, function (r, c) {
-        var u = lv ? lv[FACING[c]] : null, show = !!u && isMatch(u);
+        var u = lv ? lv[FACING[c]] : null, show = !!u && u.status !== "sold" && isMatch(u);
         r.classList.toggle("off", !show); r.classList.toggle("av", show && u.status === "available"); r.classList.toggle("rs", show && u.status === "reserved"); r.classList.toggle("sd", show && u.status === "sold");
         r.querySelector("title").textContent = show ? "Residence " + u.num + " \u00B7 " + u.status.charAt(0).toUpperCase() + u.status.slice(1) : "";
       });
@@ -1991,12 +2000,12 @@ button.rl:hover { filter: brightness(1.22); }
     gid("pLevel").textContent = "Level " + u.n; gid("pView").textContent = sea ? "Sea View" : "City View";
     gid("pViewIc").innerHTML = (sea ? IC.waves : IC.city).replace("<svg", '<svg width="22" height="22" style="display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"');
     gid("pViewTag").style.gap = "10px"; gid("pViewTag").style.display = "inline-flex";
-    gid("pbPrice").textContent = "USD " + fmt(u.price); gid("pbPpm").textContent = "USD " + fmt(u.ppm) + " / m²";
+    gid("pbPrice").textContent = pUsd(u); gid("pbPpm").textContent = pPpm(u);
     gid("pbBeds").innerHTML = IC.bed + "<span><b>" + u.beds + "</b>" + (u.beds === 1 ? "Bedroom" : "Bedrooms") + "</span>";
     gid("pbArea").innerHTML = IC.area + "<span><b>" + u.total + " m²</b>Total Area</span>";
-    var rent = Math.round(u.price * (+u.yld) / 100 / 12 / 10) * 10;
+    var rent = u.price ? Math.round(u.price * (+u.yld) / 100 / 12 / 10) * 10 : 0;
     var rows = [["bars", "Availability", '<i class="' + (avail ? "" : u.status) + '"></i>' + st], [sea ? "waves" : "city", "Orientation", sea ? "Sea View" : "City View"], ["layers", "Floor", "Level " + u.n], ["plan", "Layout", "Type " + "ABCDEFGHI".charAt(u.id - 1)],
-                ["tag", "Price per m²", "USD " + fmt(u.ppm)], ["bars", "Estimated Rental Yield", u.yld + "% gross"], ["coins", "Estimated Monthly Rent", "USD " + fmt(rent)]];
+                ].concat(u.price ? [["tag", "Price per m²", "USD " + fmt(u.ppm)], ["bars", "Estimated Rental Yield", u.yld + "% gross"], ["coins", "Estimated Monthly Rent", "USD " + fmt(rent)]] : []);
     gid("pbRows").innerHTML = rows.map(function (r) { return "<li>" + IC[r[0]] + "<span>" + r[1] + "</span><b>" + r[2] + "</b></li>"; }).join("");
     gid("pbImg").src = lv === 30 ? "res30.webp" : "res20.webp";
   }
@@ -2556,10 +2565,11 @@ button.rl:hover { filter: brightness(1.22); }
   function usd(n) { return "USD " + fmt(Math.round(n)); }
   function pcFill(lv) {
     var u = planUnit(lv); if (!u) return; PC_U = u;
+    if (!u.price) u = PC_U = Object.assign({}, u, { price: Math.round(u.total * 4900 / 1000) * 1000, sold: true });   /* sold walkthrough unit: indicative figures for the calculators only */
     var sea = u.view === "sea", P = u.price;
     gid("pcName").textContent = "Residence " + u.num;
     gid("pcPlan").src = lv === 30 ? "plan20n.webp" : "plan20.webp"; gid("pcLiv").src = lv === 30 ? "res30.webp" : "res20.webp";
-    gid("pcPrice").textContent = usd(P); gid("pcPpm").textContent = usd(u.ppm) + " / m²";
+    gid("pcPrice").textContent = u.sold ? "Sold" : usd(P); gid("pcPpm").textContent = u.sold ? "" : usd(Math.round(P / u.total)) + " / m²";
     var F = [[PCI.bed, u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms")], [PCI.bath, (u.baths || u.beds) + (((u.baths || u.beds) === 1) ? " Bathroom" : " Bathrooms")], [PCI.area, u.total + " m²"], [PCI.layers, "Level " + u.n], [sea ? PCI.waves : PCI.city, sea ? "Sea View" : "City View"]];
     gid("pcFeat").innerHTML = F.map(function (f) { return "<li>" + f[0] + "<span>" + f[1] + "</span></li>"; }).join("");
     var res = 5000, dp = Math.round(P * 0.10) - res, cn = Math.round(P * 0.20), ho = P - res - dp - cn;

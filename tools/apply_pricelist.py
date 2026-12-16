@@ -10,9 +10,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AV = {7: {3: 80, 5: 80, 6: 110, 7: 78}, 8: {2: 80, 3: 80, 5: 80, 6: 110, 7: 78, 8: 110},
       9: {3: 85, 5: 81, 6: 112, 7: 78, 8: 110}, 10: {6: 110}, 11: {6: 110, 8: 110}, 12: {6: 112, 8: 110},
       13: {3: 85, 6: 112}, 14: {6: 110}, 16: {3: 85, 6: 112}, 17: {6: 110}, 19: {6: 110, 8: 110},
-      21: {6: 110}, 22: {6: 110, 8: 110}, 24: {8: 110}, 25: {6: 110, 8: 110}}
+      21: {6: 110}, 22: {6: 110, 8: 110}, 24: {8: 110}, 25: {6: 110, 8: 110},
+      20: {5: 81}, 30: {8: 110}}   # 20 / 5 and 30 / 8: the two walkthrough units, for sale although they are not on the list
 def rate(n):          # USD per m2 on the list
-    return 4700 if n <= 14 else 4800 if n <= 19 else 4900
+    return 4700 if n <= 14 else 4800 if n <= 19 else 4900 if n <= 25 else 5000
 
 def build_units():
     p = os.path.join(ROOT, "site", "units.json"); d = json.load(open(p))
@@ -43,12 +44,12 @@ def patch(s):
     var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov);
     var av = UD.avail && UD.avail[n] && UD.avail[n][id], total = t.interior + t.exterior, interior = t.interior, exterior = t.exterior, price = null, st, rt = 0, i;
     if (av) {                                                   // on the price list: its real total area (interior / exterior split in the ratio of the unit type) and its list price
-      total = av[0]; interior = Math.round(total * t.interior / (t.interior + t.exterior)); exterior = total - interior; price = total * av[1]; st = "available";
+      total = av[0]; interior = ov ? t.interior : Math.round(total * t.interior / (t.interior + t.exterior)); exterior = total - interior; price = total * av[1]; st = "available";
     } else if ((UD.reserved[n] || []).indexOf(id) >= 0) {       // reserved: an estimated price from the level's rate
       for (i = 0; i < (UD.rate || []).length; i++) if (n >= UD.rate[i][0] && n <= UD.rate[i][1]) rt = UD.rate[i][2];
       price = Math.round(total * (rt || 4800) / 1000) * 1000; st = "reserved";
-    } else st = "sold";                                         // everything that is not on the price list: sold, and no price is shown for it
-    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: interior, exterior: exterior, total: total, price: price, baths: t.baths || t.beds, ppm: price ? Math.round(price / total) : null, yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
+    } else { for (i = 0; i < (UD.rate || []).length; i++) if (n >= UD.rate[i][0] && n <= UD.rate[i][1]) rt = UD.rate[i][2]; st = "sold"; }                                         // everything that is not on the price list: sold, and no price is shown for it
+    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: interior, exterior: exterior, total: total, price: price, baths: t.baths || t.beds, ppm: price ? Math.round(price / total) : null, est: Math.round(total * (rt || 4800) / 1000) * 1000, estRate: rt || 4800, yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
   }
   function pUsd(u) { return u.price ? "USD " + fmt(u.price) : "Sold"; }           // the price of a unit: nothing for sold units
   function pPpm(u) { return u.ppm ? "USD " + fmt(u.ppm) + " / m²" : ""; }
@@ -56,10 +57,10 @@ def patch(s):
     if "function pUsd(" not in s: s = s.replace(a, b, 1); ch.append("unitInfo")
     # 2. level card
     s, c = sub(s, 'rPrice.textContent = "USD " + fmt(u.price); rPpm.textContent = "USD " + fmt(u.ppm) + " / m²";',
-               'rPrice.textContent = pUsd(u); rPpm.textContent = pPpm(u); rPrice.classList.toggle("sold", !u.price);', "card price"); c and ch.append("card")
+               'rPrice.textContent = u.price ? "USD " + fmt(u.price) : "From USD " + fmt(u.est); rPpm.textContent = "USD " + fmt(u.ppm || u.estRate) + " / m²";', "card price"); c and ch.append("card")
     s, c = sub(s, '</td><td>" + fmt(u.price) + \'</td><td><span class="st">',
                '</td><td>" + (u.price ? fmt(u.price) : "–") + \'</td><td><span class="st">', "table price"); c and ch.append("table")
-    s, c = sub(s, '<li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";', '" + (u.price ? "<li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>" : "");', "yield"); c and ch.append("yield")
+    s, c = sub(s, '<li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";', '<li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";', "yield"); c and ch.append("yield")
     # 3. plan box
     s, c = sub(s, 'gid("pbPrice").textContent = "USD " + fmt(u.price); gid("pbPpm").textContent = "USD " + fmt(u.ppm) + " / m²";',
                'gid("pbPrice").textContent = pUsd(u); gid("pbPpm").textContent = pPpm(u);', "pb price"); c and ch.append("planbox")

@@ -707,6 +707,10 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #filters .f-count .fc { align-items: center; gap: 11px; }
 #filters #fCount { font: 300 25px/40px var(--font-body); letter-spacing: .01em; }
 #filters .f-count .fc span { white-space: nowrap; font-size: 15px; line-height: 40px; }
+/* ---- explorer tiles: bigger labels, 15% taller (apply_px_bigger.py) ---- */
+#lnav:not(.px-meas) .px-b { height: 115px; font-size: 17px; }
+#lnav:not(.px-meas) .px-ar { width: 17px; height: 17px; }
+#lnav:not(.px-meas) #lnBro .px-im { background-position: 0% center; }
 #ui:not(.hide) ~ #req { opacity: 0 !important; pointer-events: none !important; }   /* the front screen (whole building) has no Request Information button */
 #stage[data-scr="tour"] #back { left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 62px); }
 @media (max-aspect-ratio: 1/1) { #stage[data-scr="tour"] #back { left: var(--m); right: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); } }

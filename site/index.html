@@ -709,10 +709,10 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #filters .f-count .fc span { font-size: 15px; line-height: 17.5px; }
 #filters #resetBtn { font-size: 15.5px; line-height: 14.5px; }
 #filters #matchBtn { font-size: 14.5px; line-height: 13.5px; }
-#lnav:not(.px-meas) .px-b { height: 86px; }
+#lnav:not(.px-meas) .px-b { height: 100px; }
 /* ---- count row: one line, number in the CTA font (apply_count_row.py) ---- */
 #filters .f-count .fc { align-items: center; gap: 11px; }
-#filters #fCount { font: 300 31px/40px var(--font-body); letter-spacing: .01em; }
+#filters #fCount { font: 300 25px/40px var(--font-body); letter-spacing: .01em; }
 #filters .f-count .fc span { white-space: nowrap; font-size: 15px; line-height: 40px; }
 #ui:not(.hide) ~ #req { opacity: 0 !important; pointer-events: none !important; }   /* the front screen (whole building) has no Request Information button */
 #stage[data-scr="tour"] #back { left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 62px); }
@@ -2806,6 +2806,7 @@ button.rl:hover { filter: brightness(1.22); }
     }
     var t0 = c.offsetTop + ((centerFilters.ref || 742) - ((f.offsetHeight + n.offsetHeight) * k + G)) * ps / 2;   // the pair is 16 % shorter than the level card (the card is the main box) and centred on it, same gap above and below
     var oh = n.offsetHeight; n.classList.remove("px-meas"); var nh = n.offsetHeight;   // image tiles (apply_px_tiles.py): the layout above used the old button box (px-meas); the taller explorer grows upward, the finder stays put
+    t0 += 30 * k * ps;                               // both boxes sit 30 px (panel scale) lower than centred on the card (apply_left_lower.py)
     n.style.top = (t0 - (nh - oh) * k * ps).toFixed(1) + "px"; f.style.top = (t0 + (oh * k + G) * ps).toFixed(1) + "px";   // the explorer on top, the finder under it
   }
   window.addEventListener("resize", centerFilters); centerFilters(); setTimeout(centerFilters, 400);

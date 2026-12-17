@@ -693,6 +693,16 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #lnRoof .px-im { background-image: url(px_rooftop.webp); }
 #lnSocial .px-im { background-image: url(px_amenities.webp); }
 #lnLobby .px-im { background-image: url(px_lobby.webp); }
+/* ---- Residence Finder text +1 px, taller explorer tiles (apply_filter_font.py) ---- */
+#filters h3.px-h { font-size: 13px; line-height: 12px; }
+#filters .f-g h4 { font-size: 16px; line-height: 18px; }
+#filters .f-chip { font-size: 15.5px; line-height: 14.5px; }
+#filters .f-sel select { font-size: 16px; line-height: 18px; }
+#filters #fCount { font-size: 41px; line-height: 40px; }
+#filters .f-count .fc span { font-size: 15px; line-height: 17.5px; }
+#filters #resetBtn { font-size: 15.5px; line-height: 14.5px; }
+#filters #matchBtn { font-size: 14.5px; line-height: 13.5px; }
+#lnav:not(.px-meas) .px-b { height: 86px; }
 #ui:not(.hide) ~ #req { opacity: 0 !important; pointer-events: none !important; }   /* the front screen (whole building) has no Request Information button */
 #stage[data-scr="tour"] #back { left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 62px); }
 @media (max-aspect-ratio: 1/1) { #stage[data-scr="tour"] #back { left: var(--m); right: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); } }

@@ -2609,7 +2609,7 @@ button.rl:hover { filter: brightness(1.22); }
   var SLAB_AREA = [4, 3, 2, 1, 0];                    // SLAB order is Relaxation, Pickleball, BBQ, Playground, Pool; SAREAS is the other way round
   // a label plays a short flight from the terrace into its area (socf_*.mp4, 3 s); the flight ends on the area's picture, which then stays on screen.
   // Back plays it backwards (socf_*_r.mp4). A label with no flight yet (null) keeps the digital zoom.
-  var SCLIP = ["socf_relax", "socf_pickle", null, "socf_play", "socf_pool"], RATE_SF = 1, VSV = [];   // SLAB order
+  var SCLIP = ["socf_relax", "socf_pickle", "socf_bbq", "socf_play", "socf_pool"], RATE_SF = 1, VSV = [];   // SLAB order
   var VS = SCLIP.map(function (n) {
     if (!n) return null;
     function mk(f) { var v = document.createElement("video"); v.className = "vid"; v.muted = true; v.playsInline = true; v.preload = "none"; v.setAttribute("aria-hidden", "true"); v.src = f; socimg.parentNode.insertBefore(v, socimg); VSV.push(v); return v; }

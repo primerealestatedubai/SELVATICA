@@ -649,6 +649,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #stage.intro #filters { transition-delay: .18s, .18s, 0s; }
 @media (min-aspect-ratio: 1/1) { #ui:not(.hide) ~ #req { opacity: 1; pointer-events: auto; left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); bottom: auto; } }   /* Request Information is no longer in the menu box: the front screen shows it at the top right, like every other screen */
 /* ---- end left panel ---- */
+#ui:not(.hide) ~ #req { opacity: 0 !important; pointer-events: none !important; }   /* the front screen (whole building) has no Request Information button */
 #stage[data-scr="tour"] #back { left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 62px); }
 @media (max-aspect-ratio: 1/1) { #stage[data-scr="tour"] #back { left: var(--m); right: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); } }
 

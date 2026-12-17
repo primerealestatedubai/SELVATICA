@@ -1018,6 +1018,8 @@ button.rl:hover { filter: brightness(1.22); }
   <video id="vp" class="vid" src="pool_flight.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="vsoc" class="vid" src="social.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="vsocr" class="vid" src="social_r.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="vlob" class="vid" src="lobby.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="vlobr" class="vid" src="lobby_r.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <img id="socimg" class="vid" alt="" draggable="false">
   <video id="vrt" class="vid" src="right.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="vrtr" class="vid" src="right_r.mp4" muted playsinline preload="none" aria-hidden="true"></video>
@@ -1291,7 +1293,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   var stage = document.getElementById("stage"), tower = document.getElementById("tower");
   var availSvg = document.getElementById("availSvg");
-  var v8 = document.getElementById("v8"), vp = document.getElementById("vp"), vsoc = document.getElementById("vsoc"), vsocr = document.getElementById("vsocr"), socimg = document.getElementById("socimg"), vrt = document.getElementById("vrt"), vrtr = document.getElementById("vrtr"), topimg = document.getElementById("topimg"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
+  var v8 = document.getElementById("v8"), vp = document.getElementById("vp"), vsoc = document.getElementById("vsoc"), vsocr = document.getElementById("vsocr"), vlob = document.getElementById("vlob"), vlobr = document.getElementById("vlobr"), socimg = document.getElementById("socimg"), vrt = document.getElementById("vrt"), vrtr = document.getElementById("vrtr"), topimg = document.getElementById("topimg"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
   var v1 = document.getElementById("v1"), v2 = document.getElementById("v2"), sideL = document.getElementById("sideL"), sideR = document.getElementById("sideR");
   var glass = document.getElementById("glass");
   var WALKS = { 30: {"segs":[{"file":"walk20b_1.mp4","rfile":"walk20b_1r.mp4","frames":817,"dur":34.0417},{"file":"walk20b_2.mp4","rfile":"walk20b_2r.mp4","frames":840,"dur":35.0},{"file":"walk20b_3.mp4","rfile":"walk20b_3r.mp4","frames":192,"dur":8.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":7.0417},{"id":"E02","seg":0,"a":7.0417,"b":13.0417},{"id":"E03","seg":0,"a":13.0417,"b":21.0417},{"id":"E04","seg":0,"a":21.0417,"b":28.0417},{"id":"E05","seg":0,"a":28.0417,"b":34.0417},{"id":"E06","seg":1,"a":0.0,"b":8.0},{"id":"E07","seg":1,"a":8.0,"b":16.0},{"id":"E08","seg":1,"a":16.0,"b":24.0},{"id":"E09","seg":1,"a":16.0,"b":23.9583,"rev":true},{"id":"E10","seg":1,"a":24.0,"b":32.0},{"id":"E11","seg":1,"a":24.0,"b":31.9583,"rev":true},{"id":"E14","seg":1,"a":8.0,"b":15.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":7.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":28.0417,"b":34.0,"rev":true},{"id":"E19","seg":0,"a":21.0417,"b":28.0,"rev":true},{"id":"E20","seg":0,"a":13.0417,"b":21.0,"rev":true},{"id":"E21","seg":0,"a":7.0417,"b":13.0,"rev":true},{"id":"E22","seg":0,"a":0.0,"b":7.0,"rev":true}]}, 20: {"segs":[{"file":"walk20_1.mp4","rfile":"walk20_1r.mp4","frames":719,"dur":29.9583},{"file":"walk20_2.mp4","rfile":"walk20_2r.mp4","frames":792,"dur":33.0},{"file":"walk20_3.mp4","rfile":"walk20_3r.mp4","frames":192,"dur":8.0},{"file":"walk20_4.mp4","rfile":"walk20_4r.mp4","frames":144,"dur":6.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":6.9583},{"id":"E02","seg":0,"a":6.9583,"b":13.9583},{"id":"E03","seg":0,"a":13.9583,"b":21.9583},{"id":"E04","seg":0,"a":21.9583,"b":29.9583},{"id":"K1","seg":3,"a":0.0,"b":6.0},{"id":"K2","seg":3,"a":0.0,"b":5.9583,"rev":true},{"id":"E05","seg":0,"a":21.9583,"b":29.9166,"rev":true},{"id":"E06","seg":1,"a":0.0,"b":6.0},{"id":"E07","seg":1,"a":6.0,"b":14.0},{"id":"E08","seg":1,"a":14.0,"b":22.0},{"id":"E09","seg":1,"a":14.0,"b":21.9583,"rev":true},{"id":"E10","seg":1,"a":22.0,"b":30.0},{"id":"E11","seg":1,"a":22.0,"b":29.9583,"rev":true},{"id":"E14","seg":1,"a":6.0,"b":13.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":5.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":13.9583,"b":21.9166,"rev":true},{"id":"E19","seg":0,"a":6.9583,"b":13.9166,"rev":true},{"id":"E20","seg":0,"a":0.0,"b":6.9166,"rev":true}]} }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
@@ -1334,10 +1336,10 @@ button.rl:hover { filter: brightness(1.22); }
     OY = -(IMG_H * S - h) * 0.5 * k;
     var F = OX > 2 ? Math.min(90, OX * 0.9) : 0;     // the picture's edges fade softly into the blurred sky/sea beside it
     var fade = F ? "linear-gradient(to right, transparent 0, #000 " + F + "px, #000 calc(100% - " + F + "px), transparent 100%)" : "none";
-    lastFade = fade; [tower, v1, v2, vsoc, vsocr, vrt, vrtr, socimg].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
+    lastFade = fade; [tower, v1, v2, vsoc, vsocr, vlob, vlobr, vrt, vrtr, socimg].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vrt, vrtr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vlob, vlobr, vrt, vrtr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -2331,7 +2333,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function backClick() {
     if (mode === "floor") { if (tour) backOverview(); else if (planGate) leavePlan(); else backFloor(); }
-    else if (mode === "spot") backSpot(); else if (mode === "social") backSocial(); else if (mode === "socarea") backSocArea(); else if (mode === "toparea") backTopArea(); else back();
+    else if (mode === "spot") backSpot(); else if (mode === "lobby") backLobby(); else if (mode === "social") backSocial(); else if (mode === "socarea") backSocArea(); else if (mode === "toparea") backTopArea(); else back();
   }
   function tourBuild(lv) {
     var R = ROOMS[lv], u = planUnit(lv), h = '<button type="button" class="tb-cv"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>Complete View</button>';
@@ -2455,7 +2457,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   // the back button's place and words follow the screen
   function syncScr() {
-    var s = mode === "roof" || mode === "social" || mode === "socaz" || mode === "socarea" || mode === "topaz" || mode === "toparea" ? "roof" : mode === "spot" ? "spot" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
+    var s = mode === "roof" || mode === "lobby" || mode === "social" || mode === "socaz" || mode === "socarea" || mode === "topaz" || mode === "toparea" ? "roof" : mode === "spot" ? "spot" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
     if (s !== curScr) {
       curScr = s; stage.setAttribute("data-scr", s);
       backBtn.textContent = (mode === "topaz" || mode === "toparea") ? "\u2190 Back to Top Floor" : s === "tour" ? "← Back to Residence " + planNum + " Overview" : s === "spot" ? "← Back to Corner View" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
@@ -2691,11 +2693,10 @@ button.rl:hover { filter: brightness(1.22); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeNav);
   gid("rtBtn").addEventListener("click", function () { if (mode !== "hub") return; if (availOn) availSet(false); go(); });
   gid("lnRoof").addEventListener("click", function () { gid("rtBtn").click(); });   // the menu box: Rooftop flies to the rooftop, Request Information opens the form
-  (function () {                                   // Trailer and Lobby: no clip on this page yet
+  (function () {                                   // Trailer: no clip on this page yet (Lobby: apply_lobby.py)
     var t = document.createElement("div"), tm = 0; t.id = "pxToast"; t.setAttribute("role", "status"); stage.appendChild(t);
     function soon(w) { t.textContent = w + ": coming soon"; t.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { t.classList.remove("on"); }, 2200); }
     gid("lnTrailer").addEventListener("click", function () { soon("Trailer"); });
-    gid("lnLobby").addEventListener("click", function () { soon("Lobby"); });
   })();
   gid("lnAvail").addEventListener("click", function () { if (window.openInventory) window.openInventory(); });   // Inventory: the inventory matrix pop-up (apply_inventory.py)
   // Social Area (menu box): the camera zooms in to the podium above the left of the tower, then flies over the podium garden onto the social terrace (social.mp4, one clip; Back fades to the building)
@@ -2733,6 +2734,44 @@ button.rl:hover { filter: brightness(1.22); }
         if (t < d - 0.05 && !vsocr.ended) { requestAnimationFrame(loop); return; }
         vsocr.pause(); mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
         requestAnimationFrame(function () { if (my === token) vsocr.style.opacity = 0; });
+      })();
+    });
+  }
+  // Lobby (menu box): one continuous flight from the whole building down to the lobby entrance (lobby.mp4, apply_lobby.py); Back plays it in reverse (lobby_r.mp4) to the building
+  var RATE_LOB = 1.26;                             // playback speed of the lobby clip both ways (1 = natural, 5.04 s; 1.26 = 4.0 s)
+  function goLobby() {
+    if (mode !== "hub") return;
+    if (availOn) availSet(false);
+    mode = "lobpl"; atTop = false; var my = ++token;
+    setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
+    vlob.pause(); vlobr.style.opacity = 0;
+    vload(vlob).then(function () { return seekTo(vlob, 0); }).then(function () {
+      if (my !== token) return;
+      vlob.playbackRate = RATE_LOB; vlob.style.opacity = 1; var pr = vlob.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var d = vlob.duration || 5.04, t = vlob.currentTime;
+        setScale(Math.min(1, t / d)); dirty = true;
+        if (t < d - 0.05 && !vlob.ended) { requestAnimationFrame(loop); return; }
+        vlob.pause(); mode = "lobby"; backBtn.classList.add("on"); vload(vlobr);
+      })();
+    });
+  }
+  function backLobby() {                           // Back plays the same flight in reverse, lobby entrance to the whole building
+    if (mode !== "lobby") return;
+    mode = "lobpl"; var my = ++token, uiBack = false; backBtn.classList.remove("on");
+    vlobr.pause();
+    vload(vlobr).then(function () { return seekTo(vlobr, 0); }).then(function () {
+      if (my !== token) return;
+      vlobr.playbackRate = RATE_LOB; vlobr.style.opacity = 1; vlob.style.opacity = 0; var pr = vlobr.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var d = vlobr.duration || 5.04, t = vlobr.currentTime;
+        setScale(Math.max(0, 1 - t / d)); dirty = true;
+        if (!uiBack && t > d * 0.85) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }   // the boxes ease in during the last stretch
+        if (t < d - 0.05 && !vlobr.ended) { requestAnimationFrame(loop); return; }
+        vlobr.pause(); mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
+        requestAnimationFrame(function () { if (my === token) vlobr.style.opacity = 0; });
       })();
     });
   }
@@ -2785,7 +2824,7 @@ button.rl:hover { filter: brightness(1.22); }
   vwL.addEventListener("click", function () { goFront(); });
   vwR.addEventListener("pointerenter", function () { vload(vrt); });
   vwL.addEventListener("pointerenter", function () { vload(vrtr); });
-  ["lnAvail", "lnRoof", "lnSocial", "matchBtn"].forEach(function (id) {
+  ["lnAvail", "lnRoof", "lnSocial", "lnLobby", "matchBtn"].forEach(function (id) {
     gid(id).addEventListener("click", function (e) { if (mode !== "right") return; e.stopImmediatePropagation(); var b = this; goFront(function () { b.click(); }); }, true);
   });
   window.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "right") goFront(); });
@@ -2793,6 +2832,8 @@ button.rl:hover { filter: brightness(1.22); }
   viewBtns();
   gid("lnSocial").addEventListener("pointerenter", function () { vload(vsoc); });
   gid("lnSocial").addEventListener("click", goSocial);
+  gid("lnLobby").addEventListener("pointerenter", function () { vload(vlob); });
+  gid("lnLobby").addEventListener("click", goLobby);
   window.addEventListener("resize", function () { fitModal(modal); fitModal(omodal); });
   gid("req").addEventListener("click", function () { fitModal(); modal.classList.add("on"); modal.setAttribute("aria-hidden", "false"); });
   [].forEach.call(gid("mOpts").children, function (b) { b.addEventListener("click", function () { [].forEach.call(gid("mOpts").children, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); }); });
@@ -3129,7 +3170,7 @@ button.rl:hover { filter: brightness(1.22); }
     var w = stage.clientWidth, h = stage.clientHeight, W = IMG_W * S;
     if (OX <= 0.5) { sideL.style.display = sideR.style.display = "none"; return; }
     sideL.style.display = sideR.style.display = "block";
-    var srcEl = atTop ? tower : (+vrtr.style.opacity > 0 ? vrtr : +vrt.style.opacity > 0 ? vrt : +vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
+    var srcEl = atTop ? tower : (+vrtr.style.opacity > 0 ? vrtr : +vrt.style.opacity > 0 ? vrt : +vlobr.style.opacity > 0 ? vlobr : +vlob.style.opacity > 0 ? vlob : +vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
     var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * FC[20].K > FC[20].PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
     var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(OX) + pad + FP + 3;   // strips reach past the window edge and under the picture's faded edge
     [[sideL, -pad, OX + pad, OX + pad], [sideR, OX + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
@@ -3152,7 +3193,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   function tick() {
     if (availOn && (mode !== "hub" || !atTop)) availSet(false);   // leaving the building view (the rooftop, a unit's plan) always leaves this view too
-    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vrt, vrtr].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
+    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vlob, vlobr, vrt, vrtr].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
     if (dirty) { drawSides(); dirty = false; }
     syncScr();
     requestAnimationFrame(tick);
@@ -3168,7 +3209,7 @@ button.rl:hover { filter: brightness(1.22); }
     else if (b) { setBand(b); lockUntil = performance.now() + 1000; }   // click on a floor: it stays for one second
   });
   backBtn.addEventListener("click", backClick);
-  window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "toparea") backTopArea(); else if (mode === "topaz") return; else if (mode === "floor") { if (backBtn.classList.contains("on")) backClick(); } else if (mode === "spot") backSpot(); else if (mode === "social") backSocial(); else if (mode === "socarea") backSocArea(); else back(); } });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "toparea") backTopArea(); else if (mode === "topaz") return; else if (mode === "floor") { if (backBtn.classList.contains("on")) backClick(); } else if (mode === "spot") backSpot(); else if (mode === "lobby") backLobby(); else if (mode === "social") backSocial(); else if (mode === "socarea") backSocArea(); else back(); } });
   window.addEventListener("touchstart", function prime() { // iOS only lets a video decode after a touch
     touchPrimed = true;                          // clips not fetched yet are primed as soon as they arrive (priming one now would start downloading all of them at once)
     [v1, v2, v3, v5, v6, v7, v8, vp].filter(function (v) { return v.__ld || v.preload !== "none"; }).concat(WA).forEach(function (v) { primeVid(v); });

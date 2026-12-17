@@ -3,9 +3,9 @@
 # area's picture (soc_*.webp) and dissolves into it, so the page can swap terrace -> clip -> picture with no jump.
 # Writes socf_<name>.mp4 and its reverse socf_<name>_r.mp4 (for Back).
 # usage: build_soc_clips.py <dir with <name>.mp4 Topaz upscales> name [name ...]   (names: relax pickle bbq play pool)
-import sys, subprocess, numpy as np, cv2
+import sys, os, subprocess, numpy as np, cv2
 W, H, FPS = 1920, 1080, 24
-D = sys.argv[1]; NAMES = sys.argv[2:]; CRF = '26'; N_IN, N_OUT = 4, 6
+D = sys.argv[1]; NAMES = sys.argv[2:]; CRF = os.environ.get('CRF', '29'); N_IN, N_OUT = 4, 6
 
 def frames(p):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True, check=True).stdout

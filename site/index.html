@@ -1062,9 +1062,9 @@ button.rl:hover { filter: brightness(1.22); }
       <div id="cBody">
         <div class="c-mapwrap">
           <div class="c-mapgrid">
-            <div class="c-side l"><div class="n"><span>N</span><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true" style="stroke-width:1.2"><path d="M6 1L10.5 12 6 9.6 1.5 12Z" fill="rgba(244,234,214,.9)"/></svg></div><div class="in"><span>City View</span><svg class="cv" width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/><path d="M21.5 18h1.5"/></svg></div></div>
+            <div class="c-side l"><div class="n"><span>N</span><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true" style="stroke-width:1.2"><path d="M6 1L10.5 12 6 9.6 1.5 12Z" fill="rgba(244,234,214,.9)"/></svg></div><div class="in sea"><span>Sea View</span><svg class="wv" width="12.6" height="39.2" viewBox="0 0 18 56" aria-hidden="true"><path d="M5 2q-4 5 0 10t0 10t0 10t0 10t0 10"/><path d="M13 2q-4 5 0 10t0 10t0 10t0 10t0 10"/></svg></div></div>
             <div class="c-map empty" id="cMap"></div>
-            <div class="c-side r"><div class="in sea"><span>Sea View</span><svg class="wv" width="12.6" height="39.2" viewBox="0 0 18 56" aria-hidden="true"><path d="M5 2q-4 5 0 10t0 10t0 10t0 10t0 10"/><path d="M13 2q-4 5 0 10t0 10t0 10t0 10t0 10"/></svg></div></div>
+            <div class="c-side r"><div class="in"><span>City View</span><svg class="cv" width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/><path d="M21.5 18h1.5"/></svg></div></div>
           </div>
         </div>
         <table id="uTable"><colgroup><col style="width:14%"><col style="width:11%"><col style="width:16%"><col style="width:19%"><col style="width:19%"><col style="width:21%"></colgroup>
@@ -1404,15 +1404,9 @@ button.rl:hover { filter: brightness(1.22); }
   function canExplore(n, id) { return (n === FLOOR_LEVEL && id === FLOOR_UNIT) || (n === FLOOR2_LEVEL && id === FLOOR2_UNIT); }
 
   var planKind = "";
-  function flipPlan(P) {                          // the card shows the plan mirrored left-right (unit 01 on the right, as before), City View left, Sea View right
-    var x0 = P.vb[0], w = P.vb[2], u = {};
-    Object.keys(P.units).forEach(function (id) { var q = P.units[id];
-      u[id] = { d: q.d.replace(/(-?[\d.]+)[ ,](-?[\d.]+)/g, function (m, x, y) { return Math.round((2 * x0 + w - x) * 100) / 100 + " " + y; }), c: [2 * x0 + w - q.c[0], q.c[1]] }; });
-    return { vb: P.vb, units: u };
-  }
   function planFill(kind) {                         // the plan of a level: "typ" (levels 1 to 32) or "ph" (33 and 34)
     if (kind === planKind || !planSvg) return; planKind = kind;
-    var P = flipPlan(PLANS[kind]), defs = '<defs><pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+    var P = PLANS[kind], defs = '<defs><pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
       '<rect width="22" height="22" fill="rgba(255,97,118,.14)"/><rect width="5" height="22" fill="rgba(255,120,138,.34)"/></pattern></defs>';
     var g = Object.keys(P.units).sort(function (a, b) { return a - b; }).map(function (id) {
       var u = P.units[id];

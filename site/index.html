@@ -3548,9 +3548,9 @@ button.rl:hover { filter: brightness(1.22); }
   function p2(n) { return (n < 10 ? "0" : "") + n; }
   function usd(v) { return '<b class="f">$' + fmt(v) + '</b><b class="k">$' + (v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : Math.round(v / 1000) + "K") + "</b>"; }   // the full price, or a short one when the columns are narrow
 
-  // every residence: levels 7 to 32 have 9 units, 33 to 35 six penthouses each (252 in all)
+  // every residence: levels 7 to 32 have 9 units, 33 and 34 six penthouses each (246 in all; level 35 is not listed)
   var U = [], BY = {}, LEVELS = [];
-  for (var n = 35; n >= 7; n--) LEVELS.push(n);
+  for (var n = 34; n >= 7; n--) LEVELS.push(n);
   function add(u) { U.push(u); BY[u.n + "-" + u.id] = u; }
   LEVELS.forEach(function (n) {
     var id, k, L;
@@ -3668,7 +3668,7 @@ button.rl:hover { filter: brightness(1.22); }
     if (!sel) return;
     var n = sel.n, c = sel.id, i, u;
     for (i = 0; i < 40; i++) {
-      if (dc) { c += dc; if (c < 1 || c > 9) return; } else { n += dn; if (n < 7 || n > 35) return; }
+      if (dc) { c += dc; if (c < 1 || c > 9) return; } else { n += dn; if (n < 7 || n > 34) return; }
       u = BY[n + "-" + c] || (n === 35 && c && BY["34-" + c] && BY["34-" + c].dup ? BY["34-" + c] : null);
       if (u && u !== sel) { pick(u, true); return; }
     }

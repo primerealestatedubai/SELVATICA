@@ -2699,7 +2699,7 @@ button.rl:hover { filter: brightness(1.22); }
   })();
   gid("lnAvail").addEventListener("click", function () { if (window.openInventory) window.openInventory(); });   // Inventory: the inventory matrix pop-up (apply_inventory.py)
   // Social Area (menu box): the camera zooms in to the podium above the left of the tower, then flies over the podium garden onto the social terrace (social.mp4, one clip; Back fades to the building)
-  var RATE_SOC = 1.8;                              // playback speed of the social clip both ways (1 = natural, 7.2 s; 1.8 = 4 s)
+  var RATE_SOC = 1.2;                              // playback speed of the social clip both ways (1 = natural, 4.79 s; 1.2 = 4.0 s)
   function goSocial() {
     if (mode !== "hub") return;
     if (availOn) availSet(false);

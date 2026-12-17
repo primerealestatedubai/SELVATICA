@@ -5,8 +5,8 @@ Data: the price list "Selvatica - Disponibilidad" of 15 Dec 2026 (76 units: 37 a
 August prices) for this pop-up only; every other unit is shown as Sold / Not listed with its size only. Sizes, models and
 the penthouse levels come from the brochure: typical floor A (levels 7, 8, 10, 11, 14, 15, 17, 19, 21, 22, 25, 26, 28, 31, 32)
 and typical floor B (the other levels 9 to 30), Model A 62 m2 (units 04, 09), Model B 78 to 85 m2 (02, 03, 05, 07), Model C
-110 to 115 m2 (01, 06, 08); Penthouse A (units 01, 03, 04 of levels 33 to 35) and Penthouse B (units 02, 05, 06: duplexes over
-levels 34 and 35). Units 02, 05 and 06 of level 33 are not in the brochure: "Details unconfirmed".
+110 to 115 m2 (01, 06, 08); Penthouse A (units 01, 03, 04 of levels 33 to 35) and Penthouse B (units 02, 05, 06; each of levels
+34 and 35 counted on its own, 252 residences in all). Units 02, 05 and 06 of level 33 are not in the brochure: "Details unconfirmed".
 
 The card: a header with the totals and a status bar, status and model filters, the matrix (one tile per residence: price and
 size for the listed ones, size only for the others; a bar per level on the right), and a detail panel (status, model, price,
@@ -204,7 +204,7 @@ JS = r'''<script id="invJs">
   function p2(n) { return (n < 10 ? "0" : "") + n; }
   function usd(v) { return '<b class="f">$' + fmt(v) + '</b><b class="k">$' + (v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : Math.round(v / 1000) + "K") + "</b>"; }   // the full price, or a short one when the columns are narrow
 
-  // every residence: levels 7 to 32 have 9 units, 33 to 35 the penthouses (the Penthouse B duplexes span 34 and 35)
+  // every residence: levels 7 to 32 have 9 units, 33 to 35 six penthouses each (252 in all)
   var U = [], BY = {}, LEVELS = [];
   for (var n = 35; n >= 7; n--) LEVELS.push(n);
   function add(u) { U.push(u); BY[u.n + "-" + u.id] = u; }
@@ -218,9 +218,8 @@ JS = r'''<script id="invJs">
     } else {
       for (id = 1; id <= 6; id++) {
         var ph = PH[id]; k = p2(n) + p2(id); L = LIST[k];
-        if (n === 35 && ph[1] === "PHB") continue;                                // the upper floor of the level 34 duplex
         if (n === 33 && ph[1] === "PHB") { add({ n: n, id: id, key: k, unc: true, model: "", view: ph[2], st: "u" }); continue; }   // not in the brochure
-        add({ n: n, id: id, key: k, m2: L ? L[0] : (n === 33 && id === 1 ? 204 : ph[0]), model: ph[1], view: ph[2], price: L ? L[1] : 0, st: L ? L[2] : "s", dup: ph[1] === "PHB" });
+        add({ n: n, id: id, key: k, m2: L ? L[0] : (n === 33 && id === 1 ? 204 : ph[0]), model: ph[1], view: ph[2], price: L ? L[1] : 0, st: L ? L[2] : "s" });
       }
     }
   });
@@ -239,7 +238,6 @@ JS = r'''<script id="invJs">
     var r = ROW[n], a = 0, rs = 0, tot = 0;
     h += '<div class="iv-lv" data-n="' + n + '" style="grid-row:' + r + ';grid-column:1">' + p2(n) + (n >= 33 ? "<small>PH</small>" : "") + "</div>";
     U.forEach(function (u) { if (u.n === n) { tot++; if (u.st === "a") a++; if (u.st === "r") rs++; } });
-    if (n === 35) tot += 3;
     h += '<div class="iv-lb" title="' + a + " available, " + rs + ' reserved" style="grid-row:' + r + ';grid-column:11"><i><s class="a" style="width:' + (a / tot * 100) + '%"></s><s class="r" style="width:' + (rs / tot * 100) + '%"></s></i><b>' + a + "</b></div>";
     if (n >= 33) for (c = 7; c <= 9; c++) h += '<div class="iv-t n" style="grid-row:' + r + ";grid-column:" + (c + 1) + '" aria-hidden="true">&mdash;</div>';
   });
@@ -256,7 +254,7 @@ JS = r'''<script id="invJs">
   });
   grid.innerHTML = h;
   var tiles = [].slice.call(grid.querySelectorAll(".iv-t[data-i]"));
-  function fit() { var w = grid.clientWidth; if (w) var cw = (w - 54 - 58 - 40) / 9; grid.classList.toggle("cmp", cw < 106); grid.classList.toggle("tiny", cw < 80); }   // short prices when a column is narrower than a full price and size
+  function fit() { var w = grid.clientWidth; if (w) var cw = (w - 54 - 58 - 40) / 9; grid.classList.toggle("cmp", cw < 96); grid.classList.toggle("tiny", cw < 80); }   // short prices when a column is narrower than a full price and size
   if (window.ResizeObserver) new ResizeObserver(fit).observe(grid); addEventListener("resize", fit);
   function tileOf(u) { return tiles[U.indexOf(u)]; }
 

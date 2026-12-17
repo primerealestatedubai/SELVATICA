@@ -164,8 +164,8 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 .c-side .in { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; white-space: nowrap; }
 .c-side span { font: 500 15.5px/1 var(--font-body); letter-spacing: .02em; color: var(--cream); }
 .c-side svg { display: block; overflow: visible; fill: none; stroke: rgba(244, 234, 214, .9); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.c-side.r svg { stroke-width: 1.86; }
-.c-side.l .in svg { width: 36px; height: 33px; } .c-side.r .in svg { width: 17px; height: 53px; } .c-side .n svg { width: 16px; height: 19px; }   /* the north arrow, the city view and the sea view icons, bigger */
+.c-side svg.wv { stroke-width: 1.86; }
+.c-side .in svg.cv { width: 36px; height: 33px; } .c-side .in svg.wv { width: 17px; height: 53px; } .c-side .n svg { width: 16px; height: 19px; }   /* the north arrow, the city view and the sea view icons, bigger */
 .c-side .in { gap: 10px; }
 .c-side .n { position: absolute; left: 8px; top: 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 500 16px/1 var(--font-body); color: var(--cream); }
 .c-mapwrap.noplan .c-side { opacity: 0; }
@@ -1050,9 +1050,9 @@ button.rl:hover { filter: brightness(1.22); }
       <div id="cBody">
         <div class="c-mapwrap">
           <div class="c-mapgrid">
-            <div class="c-side l"><div class="n"><span>N</span><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true" style="stroke-width:1.2"><path d="M6 1L10.5 12 6 9.6 1.5 12Z" fill="rgba(244,234,214,.9)"/></svg></div><div class="in"><span>City View</span><svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/><path d="M21.5 18h1.5"/></svg></div></div>
+            <div class="c-side l"><div class="n"><span>N</span><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true" style="stroke-width:1.2"><path d="M6 1L10.5 12 6 9.6 1.5 12Z" fill="rgba(244,234,214,.9)"/></svg></div><div class="in sea"><span>Sea View</span><svg class="wv" width="12.6" height="39.2" viewBox="0 0 18 56" aria-hidden="true"><path d="M5 2q-4 5 0 10t0 10t0 10t0 10t0 10"/><path d="M13 2q-4 5 0 10t0 10t0 10t0 10t0 10"/></svg></div></div>
             <div class="c-map empty" id="cMap"></div>
-            <div class="c-side r"><div class="in"><span>Sea View</span><svg width="12.6" height="39.2" viewBox="0 0 18 56" aria-hidden="true"><path d="M5 2q-4 5 0 10t0 10t0 10t0 10t0 10"/><path d="M13 2q-4 5 0 10t0 10t0 10t0 10t0 10"/></svg></div></div>
+            <div class="c-side r"><div class="in"><span>City View</span><svg class="cv" width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/><path d="M21.5 18h1.5"/></svg></div></div>
           </div>
         </div>
         <table id="uTable"><colgroup><col style="width:14%"><col style="width:11%"><col style="width:16%"><col style="width:19%"><col style="width:19%"><col style="width:21%"></colgroup>
@@ -1260,21 +1260,23 @@ button.rl:hover { filter: brightness(1.22); }
   var PAD = 7, FEATHER = 11;                      // glow spill beyond the floor, and fade length (image pixels)
   var ROOF = { y0: 27, y1: TOP, leftY: 45, split: 843 };  // stepped silhouette of the rooftop amenities
 
-  var bands = [], k;
+  var NF = 34, LOW = { x0: 877, y1: 858 };          // 34 levels: level 1 is the short floor right of the lobby (below the first podium floor), levels 2 to 33 the full floors, level 34 the rooftop storey
+  var roof = { kind: "floor", shape: "roof", n: NF, x0: X0, x1: X1, y0: ROOF.y0, y1: ROOF.y1 };   // the rooftop storey is level 34 (the Rooftop button in the menu box is the way to the amenities)
+  var bands = [roof], k;                           // top to bottom: bands[NF - n] is level n
   for (k = 0; k < COUNT; k++) {
-    bands.push({ kind: "floor", n: COUNT - k, x0: k >= PODIUM_FROM ? PODIUM_X0 : X0, x1: X1, y0: TOP + k * PITCH, y1: TOP + (k + 1) * PITCH });
+    bands.push({ kind: "floor", n: COUNT + 1 - k, x0: k >= PODIUM_FROM ? PODIUM_X0 : X0, x1: X1, y0: TOP + k * PITCH, y1: TOP + (k + 1) * PITCH });
   }
-  var roof = { kind: "roof", n: "Roof", x0: X0, x1: X1, y0: ROOF.y0, y1: ROOF.y1 };
+  bands.push({ kind: "floor", n: 1, x0: LOW.x0, x1: X1, y0: TOP + COUNT * PITCH, y1: LOW.y1 });
 
   function find(ix, iy) {
-    if (iy < ROOF.y0 || iy >= TOP + COUNT * PITCH) return null;
+    if (iy < ROOF.y0 || iy >= LOW.y1) return null;
     if (iy < TOP) {
       if (ix >= ROOF.split && ix <= X1) return roof;
       if (ix >= X0 && ix < ROOF.split && iy >= ROOF.leftY) return roof;
       return null;
     }
     if (ix < X0 || ix > X1) return null;
-    var b = bands[Math.floor((iy - TOP) / PITCH)];
+    var b = iy >= TOP + COUNT * PITCH ? bands[NF - 1] : bands[1 + Math.floor((iy - TOP) / PITCH)];
     return b && ix >= b.x0 ? b : null;
   }
 
@@ -1336,7 +1338,7 @@ button.rl:hover { filter: brightness(1.22); }
     glass.style.transform = "translate(" + x + "px," + y + "px)";
     glass.style.width = w + "px"; glass.style.height = h + "px";
     var poly = [[0, 0], [w, 0], [w, h], [0, h]];
-    if (b.kind === "roof") {
+    if (b.shape === "roof") {
       var sx = (ROOF.split - b.x0) * S, ly = (ROOF.leftY - b.y0) * S;
       poly = [[0, ly], [sx, ly], [sx, 0], [w, 0], [w, h], [0, h]];
     }
@@ -1377,8 +1379,9 @@ button.rl:hover { filter: brightness(1.22); }
 
   // ---- The level card (right) and the filters (left) ----
   var FLOOR_LEVEL = 30, FLOOR_UNIT = 8, FLOOR2_LEVEL = 20, FLOOR2_UNIT = 5;            // the two units that have a walkthrough: only on these does Explore Residence work for now
-  var ROOF_LEVEL = 33, PLAN_FROM = 1, PLAN_TO = 32, UNIT_COUNT = 9;   // the plan below is shared by levels 1 to 32 (the podium levels use it too)
-  var PLAN = {"vb":[230,82,1020,741],"units":{"1":{"d":"M1182 450 L1200 450 L1217 457 L1229 468 L1237 484 L1237 529 L1224 547 L1224 712 L1238 737 L1237 783 L1223 803 L1204 811 L1068 811 L1059 805 L1059 468 L1062 465 L1153 465 Z","c":[1144,644]},"2":{"d":"M847 629 L1056 629 L1059 632 L1059 797 L1056 800 L1052 797 L848 797 L844 793 L844 632 Z","c":[954,710]},"3":{"d":"M637 629 L841 629 L844 632 L844 793 L840 797 L638 797 L634 793 L634 632 Z","c":[740,710]},"4":{"d":"M722 455 L785 455 L802 465 L1002 465 L1005 468 L1005 593 L1002 596 L721 596 L718 593 L718 459 Z","c":[866,531]},"5":{"d":"M432 629 L631 629 L634 632 L633 794 L630 797 L432 797 L429 794 L429 632 Z","c":[531,710]},"6":{"d":"M259 591 L403 591 L406 594 L406 629 L425 629 L428 632 L428 793 L424 797 L392 797 L382 808 L374 811 L281 811 L261 804 L249 792 L242 773 L242 680 L247 666 L256 655 L256 594 Z","c":[341,710]},"7":{"d":"M272 258 L403 258 L406 261 L406 587 L403 590 L259 590 L256 587 L256 262 Z","c":[340,422]},"8":{"d":"M286 94 L541 94 L559 100 L570 111 L576 126 L576 248 L566 258 L259 258 L256 255 L256 226 L247 218 L242 206 L242 132 L248 117 L261 103 Z","c":[410,174]},"9":{"d":"M446 258 L558 258 L561 261 L561 474 L558 477 L446 477 L443 474 L443 261 Z","c":[503,368]}}};   // unit outlines traced from the floor plan, in plan pixels
+  var ROOF_LEVEL = 0, PLAN_FROM = 1, PLAN_TO = 34, PH_FROM = 33, UNIT_COUNT = 9;   // levels 1 to 32: the typical floor plan (9 units); 33 and 34: the penthouse plan (6 units)
+  function uc(n) { return n >= PH_FROM ? 6 : 9; }
+  var PLANS = {"typ":{"vb":[0,0,1020,678],"units":{"8":{"d":"M695 23 L695 166 L992 166 L992 23 Z","c":[844,95]},"9":{"d":"M695 177 L695 369 L814 370 L814 177 Z","c":[755,271]},"7":{"d":"M852 177 L852 416 L992 417 L992 177 Z","c":[922,290]},"4":{"d":"M309 357 L309 464 L517 464 L517 357 Z","c":[413,410]},"1":{"d":"M37 359 L31 363 L26 378 L26 614 L29 627 L35 632 L45 635 L203 635 L203 357 L48 357 Z","c":[115,502]},"6":{"d":"M852 427 L852 488 L825 490 L825 635 L981 634 L988 628 L992 617 L992 427 Z","c":[922,562]},"5":{"d":"M814 493 L621 493 L621 635 L814 635 Z","c":[718,564]},"2":{"d":"M214 494 L216 635 L407 635 L407 493 Z","c":[311,564]},"3":{"d":"M418 493 L418 635 L611 635 L610 493 Z","c":[514,564]}}},"ph":{"vb":[0,0,1020,678],"units":{"4":{"d":"M665 38 L659 55 L659 154 L839 155 L840 363 L993 363 L993 32 L681 32 L671 34 Z","c":[914,188]},"5":{"d":"M670 176 L670 363 L812 363 L812 176 Z","c":[742,268]},"6":{"d":"M299 372 L299 480 L521 480 L520 372 Z","c":[410,424]},"1":{"d":"M15 380 L12 390 L12 638 L18 651 L30 655 L383 655 L382 510 L171 510 L169 372 L32 372 L22 374 Z","c":[120,565]},"3":{"d":"M993 375 L845 375 L844 510 L638 510 L638 655 L974 655 L986 651 L992 643 L993 632 Z","c":[909,546]},"2":{"d":"M394 510 L394 655 L626 655 L626 510 Z","c":[511,581]}}}};   // the brochure plans: typical floor (units 1 to 9) and penthouse floor (units 1 to 6), traced from the brochure pages
   var UD = null, ULV = {}, ALLU = [];              // units.json (placeholder unit data), the units by level, and all of them in one list
   var cNum = document.getElementById("cNum"), cPre = document.getElementById("cPre"), cAvail = document.getElementById("cAvail"), cNote = document.getElementById("cNote"), cBody = document.getElementById("cBody");
   var cMap = document.getElementById("cMap"), uRows = document.getElementById("uRows"), rName = document.getElementById("rName"), rPrice = document.getElementById("rPrice"), rPpm = document.getElementById("rPpm"), rRows = document.getElementById("rRows");
@@ -1388,25 +1391,33 @@ button.rl:hover { filter: brightness(1.22); }
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function canExplore(n, id) { return (n === FLOOR_LEVEL && id === FLOOR_UNIT) || (n === FLOOR2_LEVEL && id === FLOOR2_UNIT); }
 
-  function buildPlan() {                           // one SVG for the whole plan; the status, filters and selection only toggle classes on each unit
-    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", PLAN.vb.join(" ")); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Floor plan");
-    var defs = '<defs><pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+  var planKind = "";
+  function planFill(kind) {                         // the plan of a level: "typ" (levels 1 to 32) or "ph" (33 and 34)
+    if (kind === planKind || !planSvg) return; planKind = kind;
+    var P = PLANS[kind], defs = '<defs><pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
       '<rect width="22" height="22" fill="rgba(255,97,118,.14)"/><rect width="5" height="22" fill="rgba(255,120,138,.34)"/></pattern></defs>';
-    var g = Object.keys(PLAN.units).sort(function (a, b) { return a - b; }).map(function (id) {
-      var u = PLAN.units[id];
+    var g = Object.keys(P.units).sort(function (a, b) { return a - b; }).map(function (id) {
+      var u = P.units[id];
       return '<g class="u" id="u-' + id + '" data-u="' + id + '"><path d="' + u.d + '"/><text x="' + u.c[0] + '" y="' + u.c[1] + '">' + id + '</text><title>Unit ' + id + '</title></g>';
     }).join("");
-    svg.innerHTML = defs + g + '<g style="pointer-events:none"><use id="popUse" href="#u-1"/></g>'; cMap.insertBefore(svg, cMap.firstChild); planSvg = svg;
-    var pop = svg.querySelector("#popUse"), popId = 0, XL = "http://www.w3.org/1999/xlink";
-    function popTo(id) {                                      // lift a copy of the hovered unit on top of its neighbours
+    planSvg.setAttribute("viewBox", P.vb.join(" "));
+    planSvg.innerHTML = defs + g + '<g style="pointer-events:none"><use id="popUse" href="#u-1"/></g>';
+    planPop(0, true);
+  }
+  function buildPlan() {                           // one SVG for the plan; the status, filters and selection only toggle classes on each unit
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Floor plan");
+    cMap.insertBefore(svg, cMap.firstChild); planSvg = svg;
+    var popId = 0, XL = "http://www.w3.org/1999/xlink";
+    function popTo(id, reset) {
+      var pop = svg.querySelector("#popUse"); if (reset) popId = 0; if (!pop) return;                                      // lift a copy of the hovered unit on top of its neighbours
       if (id === popId) return;
       popId = id; pop.classList.remove("on");
       if (!id) return;
       pop.setAttribute("href", "#u-" + id); pop.setAttributeNS(XL, "href", "#u-" + id);
       void pop.getBoundingClientRect(); requestAnimationFrame(function () { if (popId === id) pop.classList.add("on"); });
     }
-    planPop = popTo;
+    planPop = popTo; planFill("typ");
     function unitOf(e) { var g = e.target && e.target.closest ? e.target.closest(".u") : null; return g && !cMap.classList.contains("empty") ? g : null; }
     svg.addEventListener("pointerover", function (e) { var g = unitOf(e); popTo(g ? +g.getAttribute("data-u") : 0); });
     svg.addEventListener("pointerout", function (e) { if (!e.relatedTarget || !svg.contains(e.relatedTarget)) popTo(0); });
@@ -1414,23 +1425,27 @@ button.rl:hover { filter: brightness(1.22); }
   }
 
   function levelInfo(b) {
-    var n = b.kind === "roof" ? ROOF_LEVEL : b.n;
-    if (b.kind === "roof") return { n: n, plan: false, title: "Rooftop Amenities", text: "Infinity pools, a sky lounge and gardens above the canopy.", foot: "Click the rooftop to explore" };
+    var n = b.n;
     if (n < PLAN_FROM) return { n: n, plan: false, title: "Podium Level", text: "Planted terraces and shared spaces at the base of the tower.", foot: "Floor plan to follow" };
     return { n: n, plan: true };
   }
 
-  // The unit data: every unit of levels 6 to 32 (placeholder numbers from units.json)
+  // The unit data: the price list of the Inventory pop-up (size, price, a = available / r = reserved / s = sold; not listed = sold)
+  var INV = {"0701":[115,540500,"r"],"0702":[80,376000,"r"],"0703":[80,376000,"a"],"0704":[62,294500,"r"],"0705":[80,376000,"a"],"0706":[110,517000,"a"],"0707":[78,366600,"a"],"0708":[110,517000,"r"],"0802":[80,376000,"a"],"0803":[80,376000,"a"],"0805":[80,376000,"a"],"0806":[110,517000,"a"],"0807":[78,366600,"a"],"0808":[110,517000,"a"],"0903":[85,399500,"a"],"0905":[81,380700,"a"],"0906":[112,526400,"a"],"0907":[78,366600,"a"],"0908":[110,517000,"a"],"1003":[80,376000,"r"],"1005":[80,376000,"r"],"1006":[110,517000,"a"],"1007":[78,366600,"r"],"1103":[80,376000,"r"],"1105":[80,376000,"r"],"1106":[110,517000,"a"],"1107":[78,366600,"r"],"1108":[110,517000,"a"],"1203":[85,399500,"r"],"1206":[112,526400,"a"],"1207":[78,366600,"r"],"1208":[110,517000,"a"],"1303":[85,399500,"a"],"1305":[81,380700,"r"],"1306":[112,526400,"a"],"1307":[78,366600,"r"],"1401":[115,540500,"a"],"1402":[80,376000,"r"],"1403":[80,376000,"r"],"1405":[80,376000,"r"],"1406":[110,517000,"a"],"1601":[115,552000,"a"],"1603":[85,408000,"r"],"1606":[112,537600,"a"],"1607":[78,374400,"r"],"1706":[110,528000,"a"],"1805":[81,388800,"r"],"1806":[112,537600,"r"],"1807":[78,374400,"r"],"1906":[110,528000,"a"],"1908":[110,528000,"a"],"2103":[80,392000,"r"],"2105":[80,392000,"r"],"2106":[110,539000,"a"],"2107":[78,382200,"r"],"2205":[80,392000,"r"],"2206":[110,539000,"a"],"2208":[110,539000,"a"],"2303":[85,416500,"r"],"2305":[81,396900,"r"],"2307":[78,382200,"r"],"2403":[85,416500,"r"],"2405":[81,396900,"r"],"2408":[110,539000,"a"],"2506":[110,539000,"a"],"2508":[110,539000,"a"],"2603":[80,392000,"r"],"2705":[81,405000,"r"],"2707":[78,390000,"r"],"2807":[78,390000,"r"],"2905":[81,405000,"r"],"3301":[204,1091400,"r"],"3303":[195,1043250,"r"],"3304":[195,1043250,"a"],"3404":[195,1043250,"r"],"3406":[116,620600,"a"]};
+  var TYPA = [7, 8, 10, 11, 14, 15, 17, 19, 21, 22, 25, 26, 28, 31, 32];   // typical floor A (brochure); the other levels have floor B
+  var SZ_A = [0, 115, 80, 80, 62, 80, 110, 78, 110, 62], SZ_B = [0, 115, 81, 85, 62, 81, 112, 78, 110, 62];
+  var PHU = { 1: [206, 3, "sea"], 2: [150, 2, "sea"], 3: [195, 3, "city"], 4: [195, 3, "city"], 5: [109, 2, "city"], 6: [116, 2, "sea"] };   // penthouse: size, bedrooms, view (A = 01, 03, 04, B = 02, 05, 06)
+  function p2(v) { return (v < 10 ? "0" : "") + v; }
   function unitInfo(n, id) {
-    var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov);
-    var av = UD.avail && UD.avail[n] && UD.avail[n][id], total = t.interior + t.exterior, interior = t.interior, exterior = t.exterior, price = null, st, rt = 0, i;
-    if (av) {                                                   // on the price list: its real total area (interior / exterior split in the ratio of the unit type) and its list price
-      total = av[0]; interior = ov ? t.interior : Math.round(total * t.interior / (t.interior + t.exterior)); exterior = total - interior; price = total * av[1]; st = "available";
-    } else if ((UD.reserved[n] || []).indexOf(id) >= 0) {       // reserved: an estimated price from the level's rate
-      for (i = 0; i < (UD.rate || []).length; i++) if (n >= UD.rate[i][0] && n <= UD.rate[i][1]) rt = UD.rate[i][2];
-      price = Math.round(total * (rt || 4800) / 1000) * 1000; st = "reserved";
-    } else { for (i = 0; i < (UD.rate || []).length; i++) if (n >= UD.rate[i][0] && n <= UD.rate[i][1]) rt = UD.rate[i][2]; st = "sold"; }                                         // everything that is not on the price list: sold, and no price is shown for it
-    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: interior, exterior: exterior, total: total, price: price, baths: t.baths || t.beds, ppm: price ? Math.round(price / total) : null, est: Math.round(total * (rt || 4800) / 1000) * 1000, estRate: rt || 4800, yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
+    var ph = n >= PH_FROM, L = INV[p2(n) + p2(id)], t, ov = null, rt = 0, i;
+    if (ph) t = { beds: PHU[id][1], baths: 3, interior: 85, exterior: 15, view: PHU[id][2], bay: 0 };
+    else { t = UD.types[id]; ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov); }
+    var total = L ? L[0] : ph ? (n === 33 && id === 1 ? 204 : PHU[id][0]) : (TYPA.indexOf(n) >= 0 ? SZ_A : SZ_B)[id];
+    var interior = ov ? t.interior : Math.round(total * t.interior / (t.interior + t.exterior)), exterior = total - interior;
+    var st = !L ? "sold" : L[2] === "a" ? "available" : L[2] === "r" ? "reserved" : "sold", price = st === "sold" ? null : L[1];
+    for (i = 0; i < (UD.rate || []).length; i++) if (n >= UD.rate[i][0] && n <= UD.rate[i][1]) rt = UD.rate[i][2];
+    if (!rt) rt = ph ? 5350 : 4800;
+    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: interior, exterior: exterior, total: total, price: price, baths: t.baths || t.beds, ppm: price ? Math.round(price / total) : null, est: Math.round(total * rt / 1000) * 1000, estRate: rt, yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
   }
   function pUsd(u) { return u.price ? "USD " + fmt(u.price) : "Sold"; }           // the price of a unit: nothing for sold units
   function pPpm(u) { return u.ppm ? "USD " + fmt(u.ppm) + " / m²" : ""; }
@@ -1459,8 +1474,8 @@ button.rl:hover { filter: brightness(1.22); }
   function defaultUnit(n) {                        // the unit shown first on a level: the one with a walkthrough, else the first matching available unit
     var id, u;
     if (n === FLOOR_LEVEL) return FLOOR_UNIT; if (n === FLOOR2_LEVEL) return FLOOR2_UNIT;
-    for (id = 1; id <= UNIT_COUNT; id++) { u = ULV[n][id]; if (u.status === "available" && isMatch(u)) return id; }
-    for (id = 1; id <= UNIT_COUNT; id++) if (ULV[n][id].status === "available") return id;
+    for (id = 1; id <= uc(n); id++) { u = ULV[n][id]; if (u.status === "available" && isMatch(u)) return id; }
+    for (id = 1; id <= uc(n); id++) if (ULV[n][id].status === "available") return id;
     return 1;
   }
   function selectUnit(id) {
@@ -1489,8 +1504,9 @@ button.rl:hover { filter: brightness(1.22); }
       cPre.textContent = "Level "; cNum.textContent = info.n;
       if (UD) {
         var n = info.n, id, u, free = 0, hits = 0, h = "";
+        planFill(n >= PH_FROM ? "ph" : "typ");
         if (selLevel !== n) { selLevel = n; selUnit = defaultUnit(n); }
-        for (id = 1; id <= UNIT_COUNT; id++) {
+        for (id = 1; id <= uc(n); id++) {
           u = ULV[n][id]; var m = isMatch(u); if (u.status === "available") free++; if (m) hits++;
           h += '<tr class="' + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "") + '" data-u="' + id + '"><td>' + u.num + "</td><td>" + u.n + "</td><td>" + u.total + " m²</td><td>" + (u.price ? "$" + fmt(u.price) : "–") + "</td><td>" + (u.price ? "$" + fmt(u.ppm) : "–") + '</td><td><span class="st">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span></td></tr>";
           var g = planSvg.querySelector("#u-" + id);
@@ -1498,7 +1514,7 @@ button.rl:hover { filter: brightness(1.22); }
           g.querySelector("title").textContent = "Unit " + u.num + " · " + u.status.charAt(0).toUpperCase() + u.status.slice(1);
         }
         uRows.innerHTML = h; renderRes(n);
-        cAvail.textContent = free + " of " + UNIT_COUNT + " Available" + (anyFilter() ? "  ·  " + hits + " match" : "");
+        cAvail.textContent = free + " of " + uc(n) + " Available" + (anyFilter() ? "  ·  " + hits + " match" : "");
       }
     }
     fLevel.value = info.plan ? String(info.n) : "";
@@ -1540,7 +1556,7 @@ button.rl:hover { filter: brightness(1.22); }
   });
   document.getElementById("resetBtn").addEventListener("click", function () { for (var g in FG) FG[g] = {}; updateFilters(); });
   (function buildLevels() { var h = '<option value="">Level –</option>', n; for (n = PLAN_TO; n >= PLAN_FROM; n--) h += '<option value="' + n + '">Level ' + n + "</option>"; fLevel.innerHTML = h; })();
-  function goLevel(n) { if (n < PLAN_FROM || n > PLAN_TO) return; pinBand = bands[COUNT - n]; setBand(pinBand); }   // the glass band and the card jump to that level, and stay there until the pointer is over the tower again
+  function goLevel(n) { if (n < PLAN_FROM || n > PLAN_TO) return; pinBand = bands[NF - n]; setBand(pinBand); }   // the glass band and the card jump to that level, and stay there until the pointer is over the tower again
   fLevel.addEventListener("change", function () { var n = +fLevel.value; if (n) goLevel(n); });
   document.getElementById("fPrev").addEventListener("click", function () { var n = shownBand ? levelInfo(shownBand).n : PLAN_FROM; goLevel(Math.max(PLAN_FROM, Math.min(PLAN_TO, n - 1))); });
   document.getElementById("fNext").addEventListener("click", function () { var n = shownBand ? levelInfo(shownBand).n : PLAN_FROM - 1; goLevel(Math.max(PLAN_FROM, Math.min(PLAN_TO, n + 1))); });
@@ -1570,11 +1586,11 @@ button.rl:hover { filter: brightness(1.22); }
 
   buildPlan();
   var DEFAULT_LEVEL = 18;                          // the level the card shows before anything is hovered
-  renderCard(bands[COUNT - DEFAULT_LEVEL]);
+  renderCard(bands[NF - DEFAULT_LEVEL]);
   fetch("units.json").then(function (r) { return r.json(); }).then(function (j) {   // edit units.json to change the unit details and which units are reserved or sold (placeholder numbers for now)
     UD = j; UD.reserved = UD.reserved || {}; UD.sold = UD.sold || {};
     var n, id, cnt = { available: 0, reserved: 0, sold: 0 };
-    for (n = PLAN_FROM; n <= PLAN_TO; n++) { ULV[n] = {}; for (id = 1; id <= UNIT_COUNT; id++) { var u = ULV[n][id] = unitInfo(n, id); ALLU.push(u); cnt[u.status]++; } }
+    for (n = PLAN_FROM; n <= PLAN_TO; n++) { ULV[n] = {}; for (id = 1; id <= uc(n); id++) { var u = ULV[n][id] = unitInfo(n, id); ALLU.push(u); cnt[u.status]++; } }
     [].forEach.call(document.querySelectorAll('#filters [data-g="status"] .f-chip'), function (ch) { ch.querySelector("i").textContent = "(" + cnt[ch.getAttribute("data-v")] + ")"; });
     updateFilters();
   }).catch(function () {});
@@ -1595,21 +1611,21 @@ button.rl:hover { filter: brightness(1.22); }
   var BAY_NAMES = ["left", "centre", "right"];
   (function buildAvail() {
     var out = [], k, c, g = 0.8;
-    for (k = 0; k < COUNT; k++) {
+    for (k = 0; k < bands.length; k++) {
       var b = bands[k], cw = (b.x1 - b.x0) / AVAIL_COLS, cells = "";
       for (c = 0; c < AVAIL_COLS; c++) cells += '<rect class="un ok off" x="' + (b.x0 + c * cw + g).toFixed(2) + '" y="' + (b.y0 + g).toFixed(2) + '" width="' + (cw - 2 * g).toFixed(2) + '" height="' + (b.y1 - b.y0 - 2 * g).toFixed(2) + '" rx="1.6"><title></title></rect>';
-      out.push('<g class="row" data-k="' + k + '" style="--i:' + (COUNT - 1 - k) + '"><rect class="hit" x="' + b.x0 + '" y="' + b.y0 + '" width="' + (b.x1 - b.x0) + '" height="' + (b.y1 - b.y0) + '"/>' + cells + "</g>");
+      out.push('<g class="row" data-k="' + k + '" style="--i:' + (bands.length - 1 - k) + '"><rect class="hit" x="' + b.x0 + '" y="' + b.y0 + '" width="' + (b.x1 - b.x0) + '" height="' + (b.y1 - b.y0) + '"/>' + cells + "</g>");
     }
     availSvg.innerHTML = out.join("");
     ovRows = [].map.call(availSvg.querySelectorAll(".row"), function (r) { return r.querySelectorAll("rect.un"); });
   })();
-  var FACING = [8, 7, 6];                          // the elevation looks at the city side of the floor plan: its three units (1208, 1207, 1206 of a floor, north on our left) are the three blocks, left to right
+  var FACING = [8, 7, 6], FACING_PH = [4, 5, 3];                          // the elevation looks at the city side of the floor plan: its three units (1208, 1207, 1206 of a floor, north on our left) are the three blocks, left to right
   function refreshOverlay() {                      // one block per facing unit, in that unit's own status: green available, yellow reserved, red sold; hidden when the unit does not match the filters
     if (!UD) return;
     ovRows.forEach(function (cells, k) {
       var n = bands[k].n, lv = ULV[n];
       [].forEach.call(cells, function (r, c) {
-        var u = lv ? lv[FACING[c]] : null, show = !!u && u.status !== "sold" && isMatch(u);
+        var u = lv ? lv[(n >= PH_FROM ? FACING_PH : FACING)[c]] : null, show = !!u && u.status !== "sold" && isMatch(u);
         r.classList.toggle("off", !show); r.classList.toggle("av", show && u.status === "available"); r.classList.toggle("rs", show && u.status === "reserved"); r.classList.toggle("sd", show && u.status === "sold");
         r.querySelector("title").textContent = show ? "Residence " + u.num + " \u00B7 " + u.status.charAt(0).toUpperCase() + u.status.slice(1) : "";
       });
@@ -1643,7 +1659,7 @@ button.rl:hover { filter: brightness(1.22); }
     var old = stage.querySelectorAll(".gridline"), i;
     for (i = 0; i < old.length; i++) old[i].remove();
     if (location.search.indexOf("grid") < 0) return;
-    bands.concat([roof]).forEach(function (b) {
+    bands.forEach(function (b) {
       var d = document.createElement("div"); d.className = "gridline";
       d.style.left = OX + b.x0 * S + "px"; d.style.top = OY + b.y0 * S + "px";
       d.style.width = (b.x1 - b.x0) * S + "px"; d.style.height = (b.y1 - b.y0) * S + "px";
@@ -3150,7 +3166,7 @@ button.rl:hover { filter: brightness(1.22); }
     window.removeEventListener("touchstart", prime);
   }, { passive: true, once: true });
   tower.addEventListener("load", function () { dirty = true; });
-  window.__inv = { goLevel: goLevel, selectUnit: selectUnit, canExplore: canExplore, plan: PLAN };   // the inventory pop-up uses these (apply_inventory.py)
+  window.__inv = { goLevel: goLevel, selectUnit: selectUnit, canExplore: canExplore, plan: PLANS.typ, plans: PLANS };   // the inventory pop-up uses these (apply_inventory.py)
   window.__tower = { get progress() { return P; }, get time() { return T; }, get mode() { return mode; }, v1: v1, v2: v2, go: go, back: back, v3: v3, goFloor: goFloor, goFloor20: goFloor20, backFloor: backFloor, goSpot: goSpot, backSpot: backSpot, v6: v6, v8: v8, get scroll() { return scrollC; }, get scrollTarget() { return scrollT; }, setScroll: function (q) { scrollT = q; }, get spotIn() { return spotIn; }, v5: v5, walk: { get total() { return wTotal; }, get items() { return wItems; }, setT: function (q) { wT = q; }, state: function () { var l = wItems[wItemAt(wTau, 1)]; return { wT: +wT.toFixed(3), wC: +(wTau / wTotal).toFixed(4), tau: +wTau.toFixed(2), clip: l && l.id, act: wAct ? wKey(wAct) : null, moving: wMoving, ready: wReady }; } }, goTop: goTop, backCorner: backCorner, setPlan: setPlan, get plan() { return plan; } };
 
   window.addEventListener("resize", layout);
@@ -3495,10 +3511,11 @@ button.rl:hover { filter: brightness(1.22); }
   // the detail panel
   var sel = null, slide = 0, slides = [];
   var ICON = { sea: '<svg viewBox="0 0 24 24"><path d="M2 8q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 13q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 18q2-2 4 0t4 0t4 0t4 0t4 0"/></svg>', city: '<svg viewBox="0 0 26 24"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/></svg>' };
-  function planSvg() {
-    var I = window.__inv, svg = $("ivPlan"); if (!I || !I.plan || svg.firstChild) return;
-    svg.setAttribute("viewBox", I.plan.vb.join(" "));
-    svg.innerHTML = Object.keys(I.plan.units).map(function (id) { return '<path data-u="' + id + '" d="' + I.plan.units[id].d + '"/>'; }).join("");
+  var ivKind = "";
+  function planSvg(kind) {                          // "typ" (levels 7 to 32) or "ph" (33 and up)
+    var I = window.__inv, svg = $("ivPlan"); if (!I || !I.plans || ivKind === kind) return; ivKind = kind;
+    var P = I.plans[kind]; svg.setAttribute("viewBox", P.vb.join(" "));
+    svg.innerHTML = Object.keys(P.units).map(function (id) { return '<path data-u="' + id + '" d="' + P.units[id].d + '"/>'; }).join("");
   }
   function showSlide() {
     var s = slides[slide], im = $("ivFpImg");
@@ -3520,8 +3537,8 @@ button.rl:hover { filter: brightness(1.22); }
     $("ivArea").textContent = u.unc ? "\u2013" : u.m2 + " m\u00b2"; $("ivBeds").textContent = u.unc ? "\u2013" : md.beds;
     var bt = $("ivBaths"); bt.textContent = u.unc ? "\u2013" : md.baths; bt.className = bt.textContent.length > 4 ? "sm" : "";
     $("ivLvl").textContent = "Level " + p2(u.n);
-    planSvg();
-    var ids = u.n >= 33 ? PH_MAP[u.id] : [u.id];
+    planSvg(u.n >= 33 ? "ph" : "typ");
+    var ids = [u.id];
     [].forEach.call($("ivPlan").querySelectorAll("path"), function (p) { p.setAttribute("class", ids.indexOf(+p.getAttribute("data-u")) >= 0 ? "on " + u.st : ""); });
     $("ivViewIc").innerHTML = ICON[u.view]; $("ivView").textContent = u.view === "sea" ? "Sea View" : "City View";
     slides = u.unc ? [{ src: "brochure/p33.webp", cap: "Penthouse level", ph: true }] : [{ src: md.plan, cap: md.name + " floor plan" }, { src: md.img, cap: "Interior reference", ph: true }];

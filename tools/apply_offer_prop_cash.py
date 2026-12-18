@@ -3,7 +3,7 @@
     Generate & Download Proposal downloads proposal_blank.pdf (a blank A4 page for now) as Selvatica_Proposal_Residence_<n>.pdf.
     In the Claude artifact it goes through the `downloads` capability (declare it on publish); elsewhere a plain download.
  2. Submit an Offer: tighter spacing, and a Buyer's Documents upload under the contact fields.
- 3. Purchase Options > Cash Purchase: three options, Payment Plan 20/80, Payment Plan 30/70, Pay in Full; the Payment Plan
+ 3. Purchase Options > Cash Purchase: three options, 20/80 Plan, 30/70 Plan, Pay in Full; the Payment Plan
     card follows the plan picked (20/80: 10% down payment, 10% during construction, 80% at handover).
 Usage: python3 -B tools/apply_offer_prop_cash.py <page.html> [more pages...]   (idempotent)"""
 import sys
@@ -13,7 +13,7 @@ R = [
  ('.pc-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }',
   '.pc-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .pc-chips button { padding: 0 4px; font-size: 13.5px; white-space: nowrap; letter-spacing: -.005em; }\n@media (max-aspect-ratio: 1/1), (max-width: 760px) { .pc-chips button { white-space: normal; height: auto; min-height: 42px; line-height: 1.15; } }'),
  ('<button type="button" data-c="plan" aria-pressed="true">Developer Payment Plan</button><button type="button" data-c="full" aria-pressed="false">Pay in Full</button>',
-  '<button type="button" data-c="p20" aria-pressed="false">Payment Plan 20/80</button><button type="button" data-c="p30" aria-pressed="true">Payment Plan 30/70</button><button type="button" data-c="full" aria-pressed="false">Pay in Full</button>'),
+  '<button type="button" data-c="p20" aria-pressed="false">20/80 Plan</button><button type="button" data-c="p30" aria-pressed="true">30/70 Plan</button><button type="button" data-c="full" aria-pressed="false">Pay in Full</button>'),
  ('PCS = { mode: "mort", eq: 30, rate: 6, term: 25, cash: "plan" }', 'PCS = { mode: "mort", eq: 30, rate: 6, term: 25, cash: "p30" }'),
  ('    PC_U.pp = { res: res, dp: dp, cn: cn, ho: ho }; pcCalc();',
   '    PC_U.pp = { res: res, dp: dp, cn: cn, ho: ho };\n'

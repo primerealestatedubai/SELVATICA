@@ -1394,6 +1394,8 @@ button.rl:hover { filter: brightness(1.22); }
   voutro.setAttribute("data-src", "living_plan20.mp4"); voutro.style.zIndex = 1; if (wsnap.parentNode) wsnap.parentNode.insertBefore(voutro, vintro.nextSibling);
   var vlk = document.createElement("video"); vlk.id = "vlk"; vlk.className = "vid"; vlk.muted = true; vlk.setAttribute("muted", ""); vlk.setAttribute("playsinline", ""); vlk.playsInline = true; vlk.preload = "none"; vlk.setAttribute("aria-hidden", "true");   // level 20: living room > kitchen, quicker than the footage can be driven
   vlk.setAttribute("data-src", "living_kitchen20.mp4"); vlk.style.zIndex = 1; if (wsnap.parentNode) wsnap.parentNode.insertBefore(vlk, voutro.nextSibling);
+  var vkl = document.createElement("video"); vkl.id = "vkl"; vkl.className = "vid"; vkl.muted = true; vkl.setAttribute("muted", ""); vkl.setAttribute("playsinline", ""); vkl.playsInline = true; vkl.preload = "none"; vkl.setAttribute("aria-hidden", "true");   // and the way back, kitchen > living room
+  vkl.setAttribute("data-src", "kitchen_living20.mp4"); vkl.style.zIndex = 1; if (wsnap.parentNode) wsnap.parentNode.insertBefore(vkl, vlk.nextSibling);
   var WA = WSETS[30].V.concat(WSETS[30].R, WSETS[20].V, WSETS[20].R);
   var S = 1, OX = 0, OY = 0, current = null, lastX = 0, lastY = 0, raf = 0, lastBuzz = 0;
 
@@ -1418,7 +1420,7 @@ button.rl:hover { filter: brightness(1.22); }
     lastFade = fade; [tower, v1, v2, vsoc, vsocr, vlob, vlobr, vrt, vrtr, socimg].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vlob, vlobr, vrt, vrtr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro, vlk]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vlob, vlobr, vrt, vrtr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro, vlk, vkl]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -2149,7 +2151,7 @@ button.rl:hover { filter: brightness(1.22); }
     items.forEach(function (it) { want(it.rev ? "R" : "F", it.seg); });
     wk.segs.forEach(function (sg, i) { want("F", i); want("R", i); });
     var chain = Promise.all([vload(v1), vload(lv === 30 ? v5 : v7)]);          // the flight comes first
-    if (lv === 20) [vintro, voutro, vlk].forEach(function (vx) { chain = chain.then(function () {
+    if (lv === 20) [vintro, voutro, vlk, vkl].forEach(function (vx) { chain = chain.then(function () {
       var url = vx.getAttribute("data-src");
       return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { vx.src = URL.createObjectURL(bl); }, function () { vx.src = url; }).then(function () { vx.preload = "auto"; vx.load(); });
     }); });
@@ -2498,15 +2500,22 @@ button.rl:hover { filter: brightness(1.22); }
     return s;
   }
   function wPathReady(L) { for (var i = 0; i < L.length; i++) { var lo = Math.min(L[i].from, L[i].to), hi = Math.max(L[i].from, L[i].to); for (var j = 0; j < wItems.length; j++) { var it = wItems[j]; if (it.t0 + it.d > lo + 0.01 && it.t0 < hi - 0.01) { if (!wReady["F" + it.seg] || !wReady["R" + it.seg]) return false; } } } return true; }
-  function wQuick(r) {                              // level 20: Kitchen from the living room plays its own clip (the same footage, about 2.5x quicker), then the footage takes over on the same frame
-    if (wLvl !== 20 || r !== "kitchen" || !(vlk.readyState >= 3 && vlk.duration)) return false;
-    var lp = wE("E02"), to = wE("E04"); if (Math.abs(wTau - lp) > 0.06 || Math.abs(wT * wTotal - wTau) > 0.06) return false;
+  function wAtView(v) {                              // is the footage standing on view v (anywhere in the files)?
+    var NM = WNODE[wLvl] || {}, hit = false;
+    wItems.forEach(function (it) { var ab = (NM[it.id] || "").split(">"); if ((ab[0] === v && Math.abs(wTau - it.t0) < 0.06) || (ab[1] === v && Math.abs(wTau - it.t0 - it.d) < 0.06)) hit = true; });
+    return hit;
+  }
+  function wQuick(r) {                              // level 20: Kitchen from the living room, and Living Room from the kitchen, play their own clips (the same footage, about 2.5x quicker), then the footage takes over on the same frame
+    if (wLvl !== 20) return false;
+    var Q = r === "kitchen" ? { v: document.getElementById("vlk"), from: "living", to: wE("E04") } : r === "living" ? { v: document.getElementById("vkl"), from: "kitchen", to: wE("E02") } : null;
+    if (!Q || !(Q.v.readyState >= 3 && Q.v.duration) || Math.abs(wT * wTotal - wTau) > 0.06 || !wAtView(Q.from)) return false;
+    var vlk = Q.v, to = Q.to;
     var s = wSrc(wItemAt(to - 0.01, 1), 1, to); if (!wReady[wKey(s.el)]) return false;
     var t0 = performance.now();
     wGoal = r; setSub(subOf(r)); wPath = null; wFast = false; wTele = true; if (wAct) wAct.pause();
     try { vlk.currentTime = 0; } catch (e) {}
     vlk.playbackRate = 1; vlk.style.opacity = 1; dirty = true; var pr = vlk.play(); if (pr && pr.catch) pr.catch(function () {});
-    wTau = to; wT = to / wTotal; s.el.pause(); wSeek(s.el, s.t);     // the footage waits on the kitchen frame under the clip
+    wTau = to; wT = to / wTotal; s.el.pause(); wSeek(s.el, s.t);     // the footage waits on the clip's last frame under it
     function done() { requestAnimationFrame(function () { requestAnimationFrame(function () { vlk.pause(); vlk.style.opacity = 0; dirty = true; wTele = false; wGoal = ""; }); }); }
     (function run() {
       if (!tour) { vlk.pause(); vlk.style.opacity = 0; wTele = false; return; }

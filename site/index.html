@@ -871,7 +871,7 @@ button.rl:hover { filter: brightness(1.22); }
 .o-row { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 24px; margin-top: 16px; }
 .o-row label, .o-row .m-lbl, .o-cond label, .o-h { display: block; font: 500 17px/1 var(--font-body); }
 .o-row input[type=text], .o-cond textarea, .o-c input { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 13px 18px; border-radius: 10px; border: 1px solid rgba(43, 36, 24, .28); background: rgba(255, 255, 255, .55); font: 400 20px/1.2 var(--font-display); color: #2b2418; }
-.o-cond textarea { height: 78px; resize: none; font: 400 16.5px/1.35 var(--font-body); } .o-cond textarea::placeholder, .o-c input::placeholder { color: rgba(43, 36, 24, .5); }
+.o-cond textarea { height: 58px; resize: none; font: 400 16.5px/1.35 var(--font-body); } .o-cond textarea::placeholder, .o-c input::placeholder { color: rgba(43, 36, 24, .5); }
 .o-row input:focus, .o-cond textarea:focus, .o-c input:focus { outline: 2px solid rgba(31, 74, 134, .6); outline-offset: 1px; background: #fff; }
 .o-tog { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 8px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .55); border: 1px solid rgba(43, 36, 24, .28); }
 .o-tog button { height: 46px; border: 0; border-radius: 999px; background: transparent; color: #2b2418; cursor: pointer; font: 500 17px/1 var(--font-body); transition: background .2s ease, color .2s ease; }
@@ -879,7 +879,16 @@ button.rl:hover { filter: brightness(1.22); }
 .o-cond { margin-top: 14px; } .o-cond label span { font-weight: 400; }
 .o-h { margin-top: 16px; padding-bottom: 6px; font: 500 22px/1 var(--font-display); }
 .o-c { display: grid; grid-template-columns: 1.1fr 1.35fr 1.2fr; gap: 14px; } .o-c label { display: block; font: 400 15px/1 var(--font-body); } .o-c input { margin-top: 6px; padding: 11px 16px; font: 400 16.5px/1.2 var(--font-body); }
-#omodal .m-submit { margin-top: 18px; }
+#omodal .m-submit { margin-top: 16px; }
+#omodal .m-sub { margin-bottom: 12px; } #omodal .o-sum { padding: 10px 0 12px; } #omodal .o-row { margin-top: 12px; } #omodal .o-cond { margin-top: 10px; } #omodal .o-h { margin-top: 12px; }
+.o-up { margin-top: 12px; } .o-up .o-ul { display: block; font: 400 15px/1 var(--font-body); }
+.o-drop { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 10px 16px; border-radius: 10px; border: 1px dashed rgba(31, 74, 134, .45); background: rgba(255, 255, 255, .45); cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+.o-drop:hover, .o-drop.drag { background: rgba(255, 255, 255, .85); border-color: #1f4a86; }
+.o-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.o-drop:focus-within { outline: 2px solid rgba(31, 74, 134, .6); outline-offset: 1px; }
+.o-drop svg { flex: none; width: 22px; height: 22px; fill: none; stroke: #1f4a86; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.o-drop span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 15.5px/1.2 var(--font-body); color: #2b2418; }
+.o-drop em { flex: none; font: 400 13px/1 var(--font-body); font-style: normal; color: rgba(43, 36, 24, .55); }
 .o-foot { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 12px 0 0; font: 400 14px/1.2 var(--font-body); } .o-foot svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .m-img { position: relative; min-height: 520px; background: #6b86a8; }
 .m-img img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
@@ -1056,7 +1065,8 @@ button.rl:hover { filter: brightness(1.22); }
 .pc-pills button, .pc-chips button { height: 38px; border-radius: 10px; background: rgba(255, 255, 255, .55); border: 1px solid rgba(43, 36, 24, .25); color: #2b2418; font: 500 15px/1 var(--font-body); transition: background .2s ease, color .2s ease, border-color .2s ease; }
 .pc-pills button:hover, .pc-chips button:hover { background: rgba(255, 255, 255, .9); }
 .pc-pills button[aria-pressed="true"], .pc-chips button[aria-pressed="true"] { background: #1f4a86; border-color: #1f4a86; color: #f6efe0; }
-.pc-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pc-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .pc-chips button { padding: 0 4px; font-size: 13.5px; white-space: nowrap; letter-spacing: -.005em; }
+@media (max-aspect-ratio: 1/1), (max-width: 760px) { .pc-chips button { white-space: normal; height: auto; min-height: 42px; line-height: 1.15; } }
 .pc-lines { display: grid; gap: 0; }
 .pc-lines div { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 4px; border-bottom: 1px solid rgba(31, 74, 134, .18); font: 400 16px/1 var(--font-body); }
 .pc-lines b { font: 500 20px/1 var(--font-display); font-variant-numeric: lining-nums; }
@@ -1252,6 +1262,7 @@ button.rl:hover { filter: brightness(1.22); }
         <label>Email<input type="email" name="email" autocomplete="email"></label>
         <label>Telephone<input type="tel" name="tel" autocomplete="tel"></label>
       </div>
+      <div class="o-up"><span class="o-ul">Buyer&rsquo;s Documents</span><label class="o-drop" id="oDrop"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 8.5l5-5 5 5M4 15v3.5A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V15"/></svg><input type="file" id="oDocs" name="docs" multiple accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx"><span id="oDocsT">Upload passport, ID or proof of funds</span><em>PDF, JPG, PNG</em></label></div>
       <button class="m-submit" type="submit"><svg viewBox="0 0 24 24"><path d="M2 12l4-4 4 1 4-1 4 4"/><path d="M6 8l-4 4 6 6 2-1 2 2 3-1 1 1 4-4-4-4"/><path d="M10 14l2 2"/></svg>Submit Purchase Offer</button>
       <p class="o-foot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Your offer is non-binding and subject to developer approval.</p>
     </form>
@@ -1331,7 +1342,7 @@ button.rl:hover { filter: brightness(1.22); }
         <div class="pc-sum"><div><small>Own Capital</small><b id="pcCap"></b></div><div><small>Estimated Monthly Payment</small><b id="pcMo"></b></div></div>
       </div>
       <div class="pc-blk" id="pcCash">
-        <div><div class="pc-lbl">Cash Option</div><div class="pc-chips" id="pcChips"><button type="button" data-c="plan" aria-pressed="true">Developer Payment Plan</button><button type="button" data-c="full" aria-pressed="false">Pay in Full</button></div></div>
+        <div><div class="pc-lbl">Cash Option</div><div class="pc-chips" id="pcChips"><button type="button" data-c="p20" aria-pressed="false">Payment Plan 20/80</button><button type="button" data-c="p30" aria-pressed="true">Payment Plan 30/70</button><button type="button" data-c="full" aria-pressed="false">Pay in Full</button></div></div>
         <div class="pc-lines" id="pcLines"></div>
         <div class="pc-sum"><div><small id="pcCashAL"></small><b id="pcCashA"></b></div><div><small id="pcCashBL"></small><b id="pcCashB"></b></div></div>
       </div>
@@ -3026,7 +3037,7 @@ button.rl:hover { filter: brightness(1.22); }
 
 
   // ---- Purchase Command Center: the unit's price, payment plan, mortgage / cash calculator and rental figures ----
-  var pcc = gid("pcc"), PCS = { mode: "mort", eq: 30, rate: 6, term: 25, cash: "plan" }, PC_U = null, CASH_DISC = 0.03;
+  var pcc = gid("pcc"), PCS = { mode: "mort", eq: 30, rate: 6, term: 25, cash: "p30" }, PC_U = null, CASH_DISC = 0.03;
   var PCI = {
     bed: IC.bed, area: IC.area, layers: IC.layers, waves: IC.waves, city: IC.city,
     bath: '<svg viewBox="0 0 24 24"><path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-2Z"/><path d="M6 12V6a2.5 2.5 0 0 1 4.6-1.3M7 19l-1 2M17 19l1 2"/></svg>'
@@ -3046,7 +3057,9 @@ button.rl:hover { filter: brightness(1.22); }
     gid("pcPP").innerHTML = rows.map(function (r, i) { return '<div class="pc-row"><i>0' + (i + 1) + "</i><div><b>" + r[0] + "</b><small>" + r[1] + "</small></div><span>" + usd(r[2]) + "</span></div>"; }).join("");
     var monthly = Math.round(P * (u.yld / 100) / 12 / 10) * 10;
     gid("pcMR").textContent = usd(monthly); gid("pcAR").textContent = usd(monthly * 12); gid("pcY").textContent = u.yld + "%";
-    PC_U.pp = { res: res, dp: dp, cn: cn, ho: ho }; pcCalc();
+    PC_U.pp = { res: res, dp: dp, cn: cn, ho: ho };
+    var cn2 = Math.round(P * 0.10); PC_U.pp20 = { res: res, dp: dp, cn: cn2, ho: P - res - dp - cn2 };   // the 20/80 plan: 10% down, 10% during construction, 80% at handover
+    pcCalc();
   }
   function pcCalc() {
     if (!PC_U) return; var P = PC_U.price;
@@ -3060,10 +3073,12 @@ button.rl:hover { filter: brightness(1.22); }
     var cap = P * PCS.eq / 100, loan = P - cap, r = PCS.rate / 1200, n = PCS.term * 12, pay = r ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n;
     gid("pcCap").textContent = usd(cap); gid("pcMo").innerHTML = usd(pay) + " <em>/ mo</em>";
     [].forEach.call(gid("pcChips").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-c") === PCS.cash ? "true" : "false"); });
+    var p20 = PCS.mode === "cash" && PCS.cash === "p20", q = p20 ? PC_U.pp20 : PC_U.pp;   // the Payment Plan card shows the plan picked (30/70 otherwise)
+    if (q) gid("pcPP").innerHTML = [["Reservation", "Secures your residence", q.res], ["Down Payment", "10% (less reservation)", q.dp], ["During Construction", (p20 ? "10%" : "20%") + " in instalments", q.cn], ["At Handover", (p20 ? "80%" : "70%") + " on completion", q.ho]].map(function (r, i) { return '<div class="pc-row"><i>0' + (i + 1) + "</i><div><b>" + r[0] + "</b><small>" + r[1] + "</small></div><span>" + usd(r[2]) + "</span></div>"; }).join("");
     var L, A, B;
-    if (PCS.cash === "plan") {
-      var pp = PC_U.pp, before = pp.res + pp.dp + pp.cn;
-      L = [["Purchase price", usd(P)], ["Instalments until handover", usd(before)], ["Financing cost", "None"]];
+    if (PCS.cash === "p20" || PCS.cash === "p30") {
+      var pp = PCS.cash === "p20" ? PC_U.pp20 : PC_U.pp, before = pp.res + pp.dp + pp.cn;
+      L = [["Purchase price", usd(P)], ["Instalments until handover (" + (PCS.cash === "p20" ? "20%" : "30%") + ")", usd(before)], ["Financing cost", "None"]];
       A = ["Before Handover", usd(before)]; B = ["At Handover", usd(pp.ho)];
     } else {
       var save = P * CASH_DISC;
@@ -3097,8 +3112,14 @@ button.rl:hover { filter: brightness(1.22); }
     gid("oArea").textContent = u.total + " m² (" + u.interior + " m² Interior + " + u.exterior + " m² Terrace)";
     gid("oAsk").textContent = usd(u.price); gid("oOffer").value = usd(u.price); gid("oPlan").src = gid("pcPlan").src;
     oSetMode(PCS.mode); gid("oForm").querySelectorAll("textarea,input[name=name],input[name=email],input[name=tel]").forEach(function (i) { i.value = ""; });
+    oDocs.files = new DataTransfer().files; oDocsShow();
     fitModal(omodal); omodal.classList.add("on"); omodal.setAttribute("aria-hidden", "false");
   }
+  var oDocs = gid("oDocs"), oDrop = gid("oDrop");   // Buyer's Documents: the files picked (or dropped) are listed in the box
+  function oDocsShow() { var f = oDocs.files, n = f ? f.length : 0; gid("oDocsT").textContent = !n ? "Upload passport, ID or proof of funds" : n === 1 ? f[0].name : n + " files: " + [].map.call(f, function (x) { return x.name; }).join(", "); oDrop.classList.toggle("has", n > 0); }
+  oDocs.addEventListener("change", oDocsShow);
+  ["dragenter", "dragover"].forEach(function (ev) { oDrop.addEventListener(ev, function (e) { e.preventDefault(); oDrop.classList.add("drag"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { oDrop.addEventListener(ev, function (e) { e.preventDefault(); oDrop.classList.remove("drag"); if (ev === "drop" && e.dataTransfer && e.dataTransfer.files.length) { oDocs.files = e.dataTransfer.files; oDocsShow(); } }); });
   gid("pcOffer").addEventListener("click", offerOpen);
   gid("oForm").addEventListener("submit", function (e) { e.preventDefault(); });   // sending the offer is still to come
 
@@ -3119,9 +3140,21 @@ button.rl:hover { filter: brightness(1.22); }
   function pdOpen() {
     var u = PC_U; if (!u) return;
     gid("pdSub").innerHTML = "Selv&aacute;tica Residences &middot; Residence " + u.num;
-    ["pdName", "pdMail", "pdTel", "pdAdv"].forEach(function (id) { gid(id).value = ""; gid(id).closest(".pd-f").classList.remove("bad"); });
+    var PRE = { pdName: "Rodrigo Larreynaga", pdMail: "rod@primeholding.ae", pdTel: "+507 6123 4567", pdAdv: "Adriana" };   // pre-filled for the demo: one click downloads
+    ["pdName", "pdMail", "pdTel", "pdAdv"].forEach(function (id) { gid(id).value = PRE[id]; gid(id).closest(".pd-f").classList.remove("bad"); });
+    pdGet();
     gid("pdOk").className = "pd-ok"; gid("pdOk").textContent = "";
     fitModal(pdmodal); pdmodal.classList.add("on"); pdmodal.setAttribute("aria-hidden", "false");
+  }
+  var PD_PDF = "proposal_blank.pdf", pdBlob = null, pdDl = null;   // the proposal file (a blank page for now); in the Claude artifact the save goes through its downloads capability
+  try { if (window.claude && window.claude.use) window.claude.use("downloads").then(function (d) { pdDl = d; }, function () {}); } catch (e) {}
+  function pdGet() { return pdBlob ? Promise.resolve(pdBlob) : fetch(PD_PDF).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { pdBlob = b; return b; }); }
+  function pdSave(fn) {
+    function plain(bl) { var a = document.createElement("a"), url = URL.createObjectURL(bl); a.href = url; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); return true; }
+    return pdGet().then(function (bl) {
+      if (pdDl) return pdDl.save({ filename: fn, data: bl }).then(function () { return true; }, function (er) { return er && er.code === "declined" ? false : plain(bl); });
+      return plain(bl);
+    });
   }
   gid("pcProp").addEventListener("click", propOpen);
   gid("prDl").addEventListener("click", pdOpen);
@@ -3130,7 +3163,8 @@ button.rl:hover { filter: brightness(1.22); }
     var n = gid("pdName").value.trim(), m = gid("pdMail").value.trim(), t = gid("pdTel").value.trim();
     var ok = { pdName: n.length > 1, pdMail: /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(m), pdTel: /^[+()\d\s-]+$/.test(t) && t.replace(/\D/g, "").length >= 7 }, all = true;
     Object.keys(ok).forEach(function (id) { gid(id).closest(".pd-f").classList.toggle("bad", !ok[id]); if (!ok[id]) all = false; });
-    var s = gid("pdOk"); s.className = "pd-ok" + (all ? " on" : ""); s.textContent = all ? "Thank you. Your proposal download will be connected here." : "";
+    var s = gid("pdOk"); s.className = "pd-ok" + (all ? " on" : ""); s.textContent = all ? "Preparing your proposal\u2026" : "";
+    if (all) pdSave("Selvatica_Proposal_Residence_" + (PC_U ? PC_U.num : "") + ".pdf").then(function (ok) { s.textContent = ok ? "Your proposal has been downloaded." : ""; s.className = "pd-ok" + (ok ? " on" : ""); }, function () { s.textContent = "The proposal could not be downloaded. Please try again."; });
   });
   [prmodal, pdmodal].forEach(function (o) {
     o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) closeOv(o); });

@@ -92,12 +92,13 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 
 /* Brand (the headline text and the numbers are gone: the Selvatica logo now sits in the filter panel) */
 #ui { position: absolute; inset: 0; pointer-events: none; z-index: 3; --ps: 1; --m: clamp(24px, 3.2vw, 72px); }   /* --m: the one side margin shared by the logo, both panels and the Request Information button */   /* above the plan renders (z-index 1 and 2), so the logo is never covered; --ps scales the two panels (set from script) */
-#brand, #brandD { position: absolute; left: var(--m); top: max(24px, env(safe-area-inset-top, 0px)); width: clamp(88px, 9vw, 136px); height: auto; display: block; }
+#brand, #brandD { position: absolute; left: var(--m); top: max(24px, env(safe-area-inset-top, 0px)); height: calc(clamp(88px, 9vw, 136px) * .413); width: auto; display: block; }   /* the Selvatica logo, as tall as the Prime logo was (apply_brand_inv.py) */
+#brandD { filter: brightness(0); }
 #brand, #brandD { transition: opacity .8s ease; }
 #brandD { opacity: 0; }
 #ui.white #brand { opacity: 0; }   /* the white logo would vanish on the white plan: the black one takes over */
 #ui.white #brandD { opacity: 1; }
-@media (max-aspect-ratio: 1/1) { #brand, #brandD { width: 72px; left: max(18px, env(safe-area-inset-left, 0px)); } }
+@media (max-aspect-ratio: 1/1) { #brand, #brandD { height: calc(72px * .413); width: auto; left: max(18px, env(safe-area-inset-left, 0px)); } }
 
 /* The two glass panels: laid out on a 1600 x 900 canvas like the design, then scaled with --ps so they fit any window. Grey tones for now; the status colours are variables so they can be set later. */
 :root { --st-available: #52c29a; --st-reserved: #f4cf5f; --st-sold: #c3c8ce; --st-av-lt: #2fa678; --st-rs-lt: #deb22c; --st-sd-lt: #9aa2ab; }   /* status colours: green = available, yellow = reserved, grey = sold */
@@ -1109,7 +1110,7 @@ button.rl:hover { filter: brightness(1.22); }
   <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
   <div id="shade" aria-hidden="true"></div>
   <div id="ui" class="nocard">
-    <img id="brand" src="logo_prime_white.png" alt="Prime Proptech AI" draggable="false"><img id="brandD" src="logo_prime_black.png" alt="" aria-hidden="true" draggable="false">
+    <img id="brand" src="logo_selvatica.png" alt="Selv&aacute;tica Residences" draggable="false"><img id="brandD" src="logo_selvatica.png" alt="" aria-hidden="true" draggable="false">
     <button id="fToggle" type="button" aria-expanded="false">Filters</button>
     <nav id="lnav" class="panel" aria-label="Project Explorer"><h3 class="px-h">Project Explorer</h3><div class="px-grid"><button type="button" class="px-b" id="lnAvail"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><span>Inventory</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnBro" aria-haspopup="dialog"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.6 4.6 6.4 4.3 3 5.3v13.4c3.4-1 6.6-.7 9 .9 2.4-1.6 5.6-1.9 9-.9V5.3c-3.4-1-6.6-.7-9 .9Z"/><path d="M12 6.2v13.4"/></svg><span>Brochure</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnTrailer"><i class="px-im" aria-hidden="true"><video class="px-vid" src="px_trailer.mp4" muted loop autoplay playsinline preload="auto" disablepictureinpicture></video></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4Z"/></svg><span>Trailer</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnRoof"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Rooftop</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnSocial"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 11A1.5 1.5 0 0 1 5 12.5V14h14v-1.5a1.5 1.5 0 0 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11Z"/><path d="M5 18v2M19 18v2"/></svg><span>Amenities</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnLobby"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V3.5h14V21"/><path d="M9 21v-9.5a3 3 0 0 1 6 0V21"/><path d="M12 8.5V8"/></svg><span>Lobby</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button></div></nav>
     <aside id="filters" class="panel" aria-label="Residence Finder">
@@ -3412,7 +3413,7 @@ button.rl:hover { filter: brightness(1.22); }
     </div>
     <div class="iv-tools">
       <span class="iv-lab">Status</span><div class="iv-seg" id="ivFs"><button type="button" data-v="" aria-pressed="true">All</button><button type="button" data-v="a" aria-pressed="false">Available</button><button type="button" data-v="r" aria-pressed="false">Reserved</button></div>
-      <span class="iv-lab">Model</span><div class="iv-seg" id="ivFm"><button type="button" data-v="" aria-pressed="true">All</button><button type="button" data-v="A" aria-pressed="false">A &middot; 62 m&sup2;</button><button type="button" data-v="B" aria-pressed="false">B &middot; 78&ndash;85 m&sup2;</button><button type="button" data-v="C" aria-pressed="false">C &middot; 110&ndash;115 m&sup2;</button><button type="button" data-v="PH" aria-pressed="false">Penthouse</button></div>
+      <span class="iv-lab">Model</span><div class="iv-seg" id="ivFm"><button type="button" data-v="" aria-pressed="true">All</button><button type="button" data-v="A" aria-pressed="false">A &middot; 62 m&sup2;</button><button type="button" data-v="B" aria-pressed="false">B &middot; 78 m&sup2;</button><button type="button" data-v="C" aria-pressed="false">C &middot; 80&ndash;85 m&sup2;</button><button type="button" data-v="D" aria-pressed="false">D &middot; 110&ndash;115 m&sup2;</button><button type="button" data-v="PH" aria-pressed="false">Penthouse</button></div>
       <span class="iv-shown" id="ivShown"></span>
     </div>
     <div class="iv-body">
@@ -3616,13 +3617,14 @@ button.rl:hover { filter: brightness(1.22); }
   var LIST = {"0701":[115,540500,"r"],"0702":[80,376000,"r"],"0703":[80,376000,"a"],"0704":[62,294500,"r"],"0705":[80,376000,"a"],"0706":[110,517000,"a"],"0707":[78,366600,"a"],"0708":[110,517000,"r"],"0802":[80,376000,"a"],"0803":[80,376000,"a"],"0805":[80,376000,"a"],"0806":[110,517000,"a"],"0807":[78,366600,"a"],"0808":[110,517000,"a"],"0903":[85,399500,"a"],"0905":[81,380700,"a"],"0906":[112,526400,"a"],"0907":[78,366600,"a"],"0908":[110,517000,"a"],"1003":[80,376000,"r"],"1005":[80,376000,"r"],"1006":[110,517000,"a"],"1007":[78,366600,"r"],"1103":[80,376000,"r"],"1105":[80,376000,"r"],"1106":[110,517000,"a"],"1107":[78,366600,"r"],"1108":[110,517000,"a"],"1203":[85,399500,"r"],"1206":[112,526400,"a"],"1207":[78,366600,"r"],"1208":[110,517000,"a"],"1303":[85,399500,"a"],"1305":[81,380700,"r"],"1306":[112,526400,"a"],"1307":[78,366600,"r"],"1401":[115,540500,"a"],"1402":[80,376000,"r"],"1403":[80,376000,"r"],"1405":[80,376000,"r"],"1406":[110,517000,"a"],"1601":[115,552000,"a"],"1603":[85,408000,"r"],"1606":[112,537600,"a"],"1607":[78,374400,"r"],"1706":[110,528000,"a"],"1805":[81,388800,"a"],"1806":[112,537600,"r"],"1807":[78,374400,"r"],"1906":[110,528000,"a"],"1908":[110,528000,"a"],"2103":[80,392000,"r"],"2105":[80,392000,"r"],"2106":[110,539000,"a"],"2107":[78,382200,"r"],"2205":[80,392000,"r"],"2206":[110,539000,"a"],"2208":[110,539000,"a"],"2303":[85,416500,"r"],"2305":[81,396900,"r"],"2307":[78,382200,"r"],"2403":[85,416500,"r"],"2405":[81,396900,"r"],"2408":[110,539000,"a"],"2506":[110,539000,"a"],"2508":[110,539000,"a"],"2603":[80,392000,"r"],"2705":[81,405000,"r"],"2707":[78,390000,"r"],"2807":[78,390000,"r"],"2905":[81,405000,"r"],"3301":[204,1091400,"r"],"3303":[195,1043250,"r"],"3304":[195,1043250,"a"],"3404":[195,1043250,"r"],"3406":[116,620600,"a"]};   // the price list of 15 Dec 2026: "LLUU": [m2, USD, a = available / r = reserved]
   var TYPA = [7, 8, 10, 11, 14, 15, 17, 19, 21, 22, 25, 26, 28, 31, 32];   // typical floor A (brochure); the other levels have floor B
   var SZ_A = [0, 115, 80, 80, 62, 80, 110, 78, 110, 62], SZ_B = [0, 115, 81, 85, 62, 81, 112, 78, 110, 62];
-  var MODEL = [0, "C", "B", "B", "A", "B", "C", "B", "C", "A"], VIEW = [0, "sea", "sea", "sea", "sea", "city", "city", "city", "city", "city"];
+  var MODEL = [0, "D", "C", "C", "A", "C", "D", "B", "D", "A"], VIEW = [0, "sea", "sea", "sea", "sea", "city", "city", "city", "city", "city"];
   var PH = { 1: [206, "PHA", "sea"], 2: [150, "PHB", "sea"], 3: [195, "PHA", "city"], 4: [195, "PHA", "city"], 5: [109, "PHB", "city"], 6: [116, "PHB", "sea"] };
   var PH_MAP = { 1: [1], 2: [2, 3], 3: [6, 5], 4: [8, 7], 5: [9], 6: [4] };   // where each penthouse sits on the typical floor outline
   var MD = {
     A: { name: "Model A", beds: "1 + opt. 2", baths: "2", plan: "inventory/plan_A.webp", img: "brochure/p27.webp" },
     B: { name: "Model B", beds: "2", baths: "2", plan: "inventory/plan_B.webp", img: "brochure/p29.webp" },
-    C: { name: "Model C", beds: "2 + opt. 3", baths: "2.5", plan: "inventory/plan_C.webp", img: "brochure/p31.webp" },
+    C: { name: "Model C", beds: "2", baths: "2", plan: "inventory/plan_B.webp", img: "brochure/p29.webp" },
+    D: { name: "Model D", beds: "2 + opt. 3", baths: "2.5", plan: "inventory/plan_C.webp", img: "brochure/p31.webp" },
     PHA: { name: "Penthouse A", beds: "3 + staff", baths: "Main, sec. & guest", plan: "inventory/plan_PHA.webp", img: "brochure/p31.webp" },
     PHB: { name: "Penthouse B", beds: "2 + office", baths: "Main, sec. & guest", plan: "inventory/plan_PHB.webp", img: "brochure/p29.webp" }
   };
@@ -3781,7 +3783,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function close() { pop.classList.remove("on"); pop.setAttribute("aria-hidden", "true"); ["ivBa", "ivBr", "ivBs"].forEach(function (id) { $(id).style.width = "0"; }); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
   window.openInventory = open;
-  if (btn) btn.addEventListener("pointerenter", function () { ["A", "B", "C"].forEach(function (k) { new Image().src = MD[k].plan; }); }, { once: true });
+  if (btn) btn.addEventListener("pointerenter", function () { ["A", "B", "D"].forEach(function (k) { new Image().src = MD[k].plan; }); }, { once: true });
   pop.addEventListener("click", function (e) { if (e.target === pop || (e.target.closest && e.target.closest(".x"))) close(); });   // outside the card, or the X
   ["pointerdown", "pointermove", "wheel", "touchstart", "touchmove"].forEach(function (t) { pop.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
   addEventListener("keydown", function (e) {

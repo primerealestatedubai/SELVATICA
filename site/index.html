@@ -1031,13 +1031,17 @@ button.rl:hover { filter: brightness(1.22); }
 .pc-row div { flex: 1; min-width: 0; } .pc-row b { display: block; font: 500 17px/1.1 var(--font-body); } .pc-row small { display: block; margin-top: 3px; font: 400 13px/1 var(--font-body); color: #6a5e4d; }
 .pc-row span { font: 500 21px/1 var(--font-display); font-variant-numeric: lining-nums; }
 .pc-h2 { margin: 14px 0 9px; font: 500 30px/1 var(--font-display); }
-.pc-tog { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 12px; background: rgba(120, 100, 60, .12); }
+.pc-tog { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 12px; background: rgba(120, 100, 60, .12); }
 .pc-tog button { height: 38px; border: 0; border-radius: 9px; background: transparent; color: #4a3f31; font: 500 16px/1 var(--font-body); transition: background .2s ease, color .2s ease; }
 .pc-tog button[aria-pressed="true"] { background: linear-gradient(180deg, #2f609f, #1f4a86); color: #f6efe0; }
 .pc-blk { display: none; height: 262px; margin-top: 12px; flex-direction: column; justify-content: space-between; }
 .pc-blk.on { display: flex; }
 .pc-sl { display: grid; grid-template-columns: 1fr auto; row-gap: 8px; align-items: center; }
-.pc-sl label { font: 500 16px/1 var(--font-body); } .pc-sl output { font: 500 20px/1 var(--font-display); color: #1f4a86; font-variant-numeric: lining-nums; }
+.pc-sl label { font: 500 16px/1 var(--font-body); }
+.pc-sl.eq { grid-template-columns: 1fr auto auto; column-gap: 14px; }
+.pc-eqq { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: rgba(120, 100, 60, .12); }
+.pc-eqq button { height: 26px; min-width: 46px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: #4a3f31; font: 500 13px/1 var(--font-body); cursor: pointer; transition: background .2s ease, color .2s ease; }
+.pc-eqq button[aria-pressed="true"] { background: linear-gradient(180deg, #2f609f, #1f4a86); color: #f6efe0; } .pc-sl output { font: 500 20px/1 var(--font-display); color: #1f4a86; font-variant-numeric: lining-nums; }
 .pc-sl input { grid-column: 1 / -1; }
 .pc-sl input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; }
 .pc-sl input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #1f4a86 var(--p, 50%), rgba(31, 74, 134, .2) var(--p, 50%)); }
@@ -1079,6 +1083,8 @@ button.rl:hover { filter: brightness(1.22); }
   .pc-card, .pc-l, .pc-m, .pc-r { position: relative; left: auto; top: auto; width: auto; height: auto; margin: 12px 14px 0; padding: 20px 18px; }
   .pc-out { margin-top: 18px; } .pc-living { flex: none; height: 220px; }
   .pc-price { font-size: 44px; }
+  .pc-blk { height: auto; gap: 16px; }
+  .pc-sl.eq { grid-template-columns: 1fr auto; } .pc-eqq { grid-column: 1 / -1; grid-row: 2; } .pc-eqq button { flex: 1; height: 30px; }
 }
 </style>
 </head>
@@ -1316,9 +1322,9 @@ button.rl:hover { filter: brightness(1.22); }
       <h2 class="pc-h">Payment Plan</h2>
       <div class="pc-pp" id="pcPP"></div>
       <h2 class="pc-h2">Purchase Options</h2>
-      <div class="pc-tog" id="pcTog"><button type="button" data-e="10" aria-pressed="false">10%</button><button type="button" data-e="20" aria-pressed="false">20%</button><button type="button" data-e="30" aria-pressed="true">30%</button></div>
+      <div class="pc-tog" id="pcTog"><button type="button" data-m="cash" aria-pressed="false">Cash Purchase</button><button type="button" data-m="mort" aria-pressed="true">Mortgage</button></div>
       <div class="pc-blk on" id="pcMort">
-        <div class="pc-sl"><label for="pcEq">Equity Contribution</label><output id="pcEqV"></output><input id="pcEq" type="range" min="10" max="90" step="5" value="30"></div>
+        <div class="pc-sl eq"><label for="pcEq">Equity Contribution</label><div class="pc-eqq" id="pcEqTog"><button type="button" data-e="10" aria-pressed="false">10%</button><button type="button" data-e="20" aria-pressed="false">20%</button><button type="button" data-e="30" aria-pressed="true">30%</button></div><output id="pcEqV"></output><input id="pcEq" type="range" min="10" max="90" step="5" value="30"></div>
         <div class="pc-sl"><label for="pcRt">Interest Rate</label><output id="pcRtV"></output><input id="pcRt" type="range" min="3" max="9" step="0.1" value="6"></div>
         <div><div class="pc-lbl">Loan Term</div><div class="pc-pills" id="pcTerm"><button type="button" data-t="15" aria-pressed="false">15 yrs</button><button type="button" data-t="20" aria-pressed="false">20 yrs</button><button type="button" data-t="25" aria-pressed="true">25 yrs</button><button type="button" data-t="30" aria-pressed="false">30 yrs</button></div></div>
         <div class="pc-sum"><div><small>Own Capital</small><b id="pcCap"></b></div><div><small>Estimated Monthly Payment</small><b id="pcMo"></b></div></div>
@@ -1394,6 +1400,8 @@ button.rl:hover { filter: brightness(1.22); }
   vintro.setAttribute("data-src", "plan_living20.mp4"); vintro.style.zIndex = 1; if (wsnap.parentNode) wsnap.parentNode.insertBefore(vintro, wsnap.nextSibling);
   var voutro = document.createElement("video"); voutro.id = "voutro"; voutro.className = "vid"; voutro.muted = true; voutro.setAttribute("muted", ""); voutro.setAttribute("playsinline", ""); voutro.playsInline = true; voutro.preload = "none"; voutro.setAttribute("aria-hidden", "true");   // level 20: Back to the overview flies from the living room out to the plan (the same clip as the way in, forwards)
   voutro.setAttribute("data-src", "living_plan20.mp4"); voutro.style.zIndex = 1; if (wsnap.parentNode) wsnap.parentNode.insertBefore(voutro, vintro.nextSibling);
+  var vlk = document.createElement("video"); vlk.id = "vlk"; vlk.className = "vid"; vlk.muted = true; vlk.setAttribute("muted", ""); vlk.setAttribute("playsinline", ""); vlk.playsInline = true; vlk.preload = "none"; vlk.setAttribute("aria-hidden", "true");   // level 20: living room > kitchen, quicker than the footage can be driven
+  vlk.setAttribute("data-src", "living_kitchen20.mp4"); vlk.style.zIndex = 1; if (wsnap.parentNode) wsnap.parentNode.insertBefore(vlk, voutro.nextSibling);
   var WA = WSETS[30].V.concat(WSETS[30].R, WSETS[20].V, WSETS[20].R);
   var S = 1, OX = 0, OY = 0, current = null, lastX = 0, lastY = 0, raf = 0, lastBuzz = 0;
 
@@ -1418,7 +1426,7 @@ button.rl:hover { filter: brightness(1.22); }
     lastFade = fade; [tower, v1, v2, vsoc, vsocr, vlob, vlobr, vrt, vrtr, socimg].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vlob, vlobr, vrt, vrtr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vlob, vlobr, vrt, vrtr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro, vlk]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -2149,7 +2157,7 @@ button.rl:hover { filter: brightness(1.22); }
     items.forEach(function (it) { want(it.rev ? "R" : "F", it.seg); });
     wk.segs.forEach(function (sg, i) { want("F", i); want("R", i); });
     var chain = Promise.all([vload(v1), vload(lv === 30 ? v5 : v7)]);          // the flight comes first
-    if (lv === 20) [vintro, voutro].forEach(function (vx) { chain = chain.then(function () {
+    if (lv === 20) [vintro, voutro, vlk].forEach(function (vx) { chain = chain.then(function () {
       var url = vx.getAttribute("data-src");
       return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { vx.src = URL.createObjectURL(bl); }, function () { vx.src = url; }).then(function () { vx.preload = "auto"; vx.load(); });
     }); });
@@ -2498,10 +2506,34 @@ button.rl:hover { filter: brightness(1.22); }
     return s;
   }
   function wPathReady(L) { for (var i = 0; i < L.length; i++) { var lo = Math.min(L[i].from, L[i].to), hi = Math.max(L[i].from, L[i].to); for (var j = 0; j < wItems.length; j++) { var it = wItems[j]; if (it.t0 + it.d > lo + 0.01 && it.t0 < hi - 0.01) { if (!wReady["F" + it.seg] || !wReady["R" + it.seg]) return false; } } } return true; }
+  function wQuick(r) {                              // level 20: Kitchen from the living room plays its own clip (the same footage, about 2.5x quicker), then the footage takes over on the same frame
+    if (wLvl !== 20 || r !== "kitchen" || !(vlk.readyState >= 3 && vlk.duration)) return false;
+    var lp = wE("E02"), to = wE("E04"); if (Math.abs(wTau - lp) > 0.06 || Math.abs(wT * wTotal - wTau) > 0.06) return false;
+    var s = wSrc(wItemAt(to - 0.01, 1), 1, to); if (!wReady[wKey(s.el)]) return false;
+    var t0 = performance.now();
+    wGoal = r; setSub(subOf(r)); wPath = null; wFast = false; wTele = true; if (wAct) wAct.pause();
+    try { vlk.currentTime = 0; } catch (e) {}
+    vlk.playbackRate = 1; vlk.style.opacity = 1; dirty = true; var pr = vlk.play(); if (pr && pr.catch) pr.catch(function () {});
+    wTau = to; wT = to / wTotal; s.el.pause(); wSeek(s.el, s.t);     // the footage waits on the kitchen frame under the clip
+    function done() { requestAnimationFrame(function () { requestAnimationFrame(function () { vlk.pause(); vlk.style.opacity = 0; dirty = true; wTele = false; wGoal = ""; }); }); }
+    (function run() {
+      if (!tour) { vlk.pause(); vlk.style.opacity = 0; wTele = false; return; }
+      var end = vlk.ended || vlk.currentTime >= vlk.duration - 0.04;
+      if (!end && performance.now() - t0 < 8000) { dirty = true; requestAnimationFrame(run); return; }
+      vlk.pause();
+      (function land() {
+        if (!tour) { vlk.style.opacity = 0; wTele = false; return; }
+        if (wAt(s.el, s.t) || performance.now() - t0 > 12000) { wShow(s.el); dirty = true; done(); return; }
+        if (!s.el.seeking && !wAt(s.el, s.t)) wSeek(s.el, s.t); dirty = true; requestAnimationFrame(land);
+      })();
+    })();
+    return true;
+  }
   function jumpRoom(r) {                             // a click on a room: the quickest way there (never the whole walk); only the scroll plays the walk through
     if (!tour) return;
     if (wIntro) { wPend = r; return; }               // a click while the plan is still flying into the living room: go there as soon as it has arrived
     if (wTele) return;
+    if (wQuick(r)) return;
     var pl = wPlan(r);
     if (pl) {                                        // follow the footage there: the chain of clips, or (a long way) a fade to the start of its last clip
       wGoal = r; setSub(subOf(r)); wPath = null;
@@ -3009,7 +3041,8 @@ button.rl:hover { filter: brightness(1.22); }
   function pcCalc() {
     if (!PC_U) return; var P = PC_U.price;
     gid("pcMort").classList.toggle("on", PCS.mode === "mort"); gid("pcCash").classList.toggle("on", PCS.mode === "cash");
-    [].forEach.call(gid("pcTog").children, function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-e") === PCS.eq ? "true" : "false"); });
+    [].forEach.call(gid("pcTog").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === PCS.mode ? "true" : "false"); });
+    [].forEach.call(gid("pcEqTog").children, function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-e") === PCS.eq ? "true" : "false"); });
     var eqEl = gid("pcEq"), rtEl = gid("pcRt");
     eqEl.style.setProperty("--p", (PCS.eq - eqEl.min) / (eqEl.max - eqEl.min) * 100 + "%"); rtEl.style.setProperty("--p", (PCS.rate - rtEl.min) / (rtEl.max - rtEl.min) * 100 + "%");
     gid("pcEqV").textContent = PCS.eq + "%"; gid("pcRtV").textContent = PCS.rate.toFixed(1) + "%";
@@ -3034,7 +3067,8 @@ button.rl:hover { filter: brightness(1.22); }
   gid("pcRt").addEventListener("input", function () { PCS.rate = +this.value; pcCalc(); });
   gid("pcTerm").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { PCS.term = +b.getAttribute("data-t"); pcCalc(); } });
   gid("pcChips").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { PCS.cash = b.getAttribute("data-c"); pcCalc(); } });
-  gid("pcTog").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { PCS.mode = "mort"; PCS.eq = +b.getAttribute("data-e"); gid("pcEq").value = PCS.eq; pcCalc(); } });
+  gid("pcTog").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { PCS.mode = b.getAttribute("data-m"); pcCalc(); } });
+  gid("pcEqTog").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { PCS.eq = +b.getAttribute("data-e"); gid("pcEq").value = PCS.eq; pcCalc(); } });
   function pccFit() { pcc.style.setProperty("--cs", Math.min(innerWidth / 1600, innerHeight / 900).toFixed(4)); }
   window.addEventListener("resize", pccFit); pccFit();
   function pccOpen() { if (curScr !== "plan") return; pcFill(planLv); pccFit(); pcc.scrollTop = 0; pcc.classList.add("on"); pcc.setAttribute("aria-hidden", "false"); }

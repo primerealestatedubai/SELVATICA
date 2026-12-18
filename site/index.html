@@ -3444,7 +3444,7 @@ button.rl:hover { filter: brightness(1.22); }
 .lg-media { position: relative; overflow: hidden; background: #16241b; }
 .lg-media video, .lg-media iframe { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 0; pointer-events: none; }
 .lg-media video { min-width: 100%; min-height: 100%; width: auto; height: auto; object-fit: cover; }
-.lg-media iframe { width: max(100%, 177.78vh); height: max(100%, 56.25vw); opacity: 0; transition: opacity .9s ease; }   /* hidden until YouTube is really playing; until then (or if it is blocked) the local clip shows */
+.lg-media iframe { width: max(100%, 177.78vh); height: max(100%, 56.25vw); opacity: 0; transition: opacity .9s ease; }   /* hidden until YouTube is really playing */
 .lg-media iframe.live { opacity: 1; }   /* a 16:9 frame that always covers the area */
 .lg-media::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(10, 22, 14, .55) 0%, rgba(10, 22, 14, .12) 38%, rgba(10, 22, 14, 0) 60%), linear-gradient(0deg, rgba(10, 22, 14, .42) 0%, rgba(10, 22, 14, 0) 26%), linear-gradient(180deg, rgba(10, 22, 14, .30) 0%, rgba(10, 22, 14, 0) 26%); }
@@ -3483,7 +3483,7 @@ button.rl:hover { filter: brightness(1.22); }
 @media (prefers-reduced-motion: reduce) { #login { transition-duration: .01s; } }
 </style>
 <div id="login" role="dialog" aria-modal="true" aria-label="Sign in">
-  <div class="lg-media" id="lgMedia"><video id="lgVid" src="pool_flight.mp4" muted loop autoplay playsinline preload="auto" aria-hidden="true"></video><img class="lg-brand" src="logo_selvatica.png" alt="Selv&aacute;tica Residences" draggable="false"></div>
+  <div class="lg-media" id="lgMedia"><img class="lg-brand" src="logo_selvatica.png" alt="Selv&aacute;tica Residences" draggable="false"></div>
   <div class="lg-panel">
     <img class="lg-prime" src="logo_prime_white.png" alt="Prim&eacute; Proptech AI" draggable="false">
     <i class="lg-rule" aria-hidden="true"></i>
@@ -3500,8 +3500,8 @@ button.rl:hover { filter: brightness(1.22); }
 </div>
 <script id="lgJs">
 (function () {
-  var LOGIN_YT = "WNP9bvKgiaM";   // the YouTube video id: that video plays muted in a loop on the left. The local clip (pool_flight.mp4) shows until YouTube is playing, and stays if YouTube is blocked or the video cannot be embedded. "" = local clip only
-  var login = document.getElementById("login"), vid = document.getElementById("lgVid"), media = document.getElementById("lgMedia");
+  var LOGIN_YT = "WNP9bvKgiaM";   // the YouTube video id: that video plays muted in a loop on the left. Until YouTube is playing the panel stays plain (no stand-in clip)
+  var login = document.getElementById("login"), media = document.getElementById("lgMedia");
   if (!login) return;
   if (/[?&]nologin\b/.test(location.search)) { login.parentNode.removeChild(login); return; }   // ?nologin skips the screen (for testing)
   document.documentElement.style.overflow = "hidden";
@@ -3511,15 +3511,14 @@ button.rl:hover { filter: brightness(1.22); }
     yt.setAttribute("allow", "autoplay; encrypted-media"); yt.setAttribute("tabindex", "-1"); yt.setAttribute("aria-hidden", "true"); yt.setAttribute("title", ""); yt.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     yt.src = "https://www.youtube-nocookie.com/embed/" + LOGIN_YT + "?autoplay=1&mute=1&loop=1&playlist=" + LOGIN_YT + "&controls=0&disablekb=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&fs=0&enablejsapi=1";
     yt.addEventListener("load", function () { try { yt.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (x) {} });
-    media.insertBefore(yt, vid.nextSibling);
-    window.addEventListener("message", function onYt(e) {   // YouTube reports its state: 1 = playing, then the local clip gives way
+    media.insertBefore(yt, media.firstChild);
+    window.addEventListener("message", function onYt(e) {   // YouTube reports its state: 1 = playing, then it fades in
       if (!yt || e.source !== yt.contentWindow || typeof e.data !== "string") return;
       var d; try { d = JSON.parse(e.data); } catch (x) { return; }
       var st = d && (d.event === "onStateChange" ? d.info : d.info && d.info.playerState);
-      if (st === 1) { yt.classList.add("live"); window.removeEventListener("message", onYt); setTimeout(function () { try { vid.pause(); } catch (x) {} }, 1000); }
+      if (st === 1) { yt.classList.add("live"); window.removeEventListener("message", onYt); }
     });
   }
-  var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
   ["wheel", "touchstart", "touchmove", "pointerdown", "pointermove", "click", "keydown", "keyup"].forEach(function (ev) { login.addEventListener(ev, function (e) { e.stopPropagation(); }); });   // nothing reaches the page underneath
   var eye = document.getElementById("lgEye"), pass = document.getElementById("lgPass");
   eye.addEventListener("click", function () { var on = pass.type === "password"; pass.type = on ? "text" : "password"; eye.classList.toggle("on", on); eye.setAttribute("aria-label", on ? "Hide password" : "Show password"); });
@@ -3535,7 +3534,7 @@ button.rl:hover { filter: brightness(1.22); }
     var okU = checkUser(), okP = checkPass();
     if (!okU || !okP) { (okU ? pass : user).focus(); return; }
     window.dispatchEvent(new Event("selvLogin")); login.classList.add("out"); document.documentElement.style.overflow = "";
-    setTimeout(function () { try { vid.pause(); vid.removeAttribute("src"); vid.load(); } catch (x) {} if (login.parentNode) login.parentNode.removeChild(login); }, 800);
+    setTimeout(function () { if (login.parentNode) login.parentNode.removeChild(login); }, 800);
   });
   setTimeout(function () { try { document.getElementById("lgUser").focus({ preventScroll: true }); } catch (x) {} }, 400);
 })();

@@ -1,6 +1,10 @@
 """Trailer tile: a silent loop of the new trailer plays in the tile (site/px_trailer.mp4, still
 site/px_trailer.webp under it), and a click plays the full trailer with sound in a pop-up
-(site/trailer.mp4). Replaces the YouTube link of apply_trailer_yt.py. Idempotent."""
+(site/trailer.mp4). Replaces the YouTube link of apply_trailer_yt.py. Idempotent.
+
+The dev artifact is at its 256 MB file limit, so its copy of the page plays the trailer from the
+artifact's asset store instead: src="/_blob/c5784483d9a8aab416e21197b120ba0d" (assets capability).
+Keep that src in the artifact copy when re-running scripts on it."""
 import sys
 
 YT_OLD = ('    gid("lnTrailer").addEventListener("click", function () { var w = window.open("https://youtu.be/wFxiVZf_yQ4", "_blank"); if (w) w.opener = null; else { t.textContent = "Watch the trailer: youtu.be/wFxiVZf_yQ4"; t.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { t.classList.remove("on"); }, 5000); } });   // the trailer on YouTube (apply_trailer_yt.py)')

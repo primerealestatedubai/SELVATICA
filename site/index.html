@@ -98,6 +98,7 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 #brandD { opacity: 0; }
 #ui.white #brand { opacity: 0; }   /* the white logo would vanish on the white plan: the black one takes over */
 #ui.white #brandD { opacity: 1; }
+#ui.tour #brand, #ui.tour #brandD { opacity: 0 !important; pointer-events: none; }   /* no logo inside the virtual tour (apply_tour_nologo.py) */
 @media (max-aspect-ratio: 1/1) { #brand, #brandD { height: calc(72px * .413); width: auto; left: max(18px, env(safe-area-inset-left, 0px)); } }
 
 /* The two glass panels: laid out on a 1600 x 900 canvas like the design, then scaled with --ps so they fit any window. Grey tones for now; the status colours are variables so they can be set later. */
@@ -2336,7 +2337,7 @@ button.rl:hover { filter: brightness(1.22); }
   var planLv = 30;
   function showPlanScreen() { planGate = true; planCalc(); stage.classList.add("ps"); pscr.classList.add("on"); }
   function enterPlan(lv) {
-    planLv = lv; tour = false; planLeaving = false; curRoom = ""; fillPlan(lv); tourBuild(lv); tbar.classList.remove("on"); tbHint.classList.remove("on");
+    planLv = lv; tour = false; planLeaving = false; curRoom = ""; fillPlan(lv); tourBuild(lv); tbar.classList.remove("on"); gid("ui").classList.remove("tour"); tbHint.classList.remove("on");
     showPlanScreen();
   }
   function leavePlan() {                             // Back to Building: the plan grows back to the full picture, then the flight runs backwards
@@ -2345,7 +2346,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function enterTour() {                             // the first clip (the plan zooms in to the front door) plays by itself, then the scroll takes over
     if (!planGate || mode !== "floor" || !wLive || !wItems.length) return;
-    planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on"); tbHint.classList.add("on");
+    planGate = false; tour = true; stage.classList.remove("ps"); pscr.classList.remove("on"); tbar.classList.add("on"); gid("ui").classList.add("tour"); tbHint.classList.add("on");
     wFast = false;
     if (wLvl === 20) {                               // level 20: no front-door clips; the plan flies into the living room (its own clip), and the footage waits there on the same picture
       var lp = wE("E02");
@@ -2393,7 +2394,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function backOverview() {                          // Back to Residence overview: fade to the first picture of the apartment (the front door), then the flight back to the plan; nothing in between plays
     if (!tour || mode !== "floor" || wTele) return;
-    tour = false; tbar.classList.remove("on"); tbHint.classList.remove("on"); wFast = false; wGoal = ""; wPath = null;
+    tour = false; tbar.classList.remove("on"); gid("ui").classList.remove("tour"); tbHint.classList.remove("on"); wFast = false; wGoal = ""; wPath = null;
     function done() { wBack = false; wTau = 0; wT = 0; wHome(); mode = "floor"; showPlanScreen(); }
     if (wT > 0.996 && wTau / wTotal > 0.996) { wT = wTau = 0; done(); return; }
     mode = "wback"; backBtn.classList.remove("on");

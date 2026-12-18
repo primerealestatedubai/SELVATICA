@@ -696,7 +696,12 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #lnav:not(.px-meas) .px-b:hover .px-ar { transform: translateX(2px); }
 #lnAvail .px-im { background-image: url(px_inventory.webp); }
 #lnBro .px-im { background-image: url(px_living.webp); }
-#lnTrailer .px-im { background-image: url(px_trailer.webp?v=yt1); }
+#lnTrailer .px-im { background-image: url(px_trailer.webp?v=tv1); }
+#lnTrailer .px-vid { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }   /* the trailer loop (apply_trailer_video.py) */
+#trlPop { background: rgba(6, 12, 24, .72); }
+#trlPop .card { width: min(92vw, calc(86vh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+#trlPop video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+#trlPop .x { top: 14px; right: 14px; }
 #lnav:not(.px-meas) #lnTrailer .px-im { background-position: center; }
 #lnRoof .px-im { background-image: url(px_rooftop.webp); }
 #lnSocial .px-im { background-image: url(px_amenities.webp); }
@@ -1106,7 +1111,7 @@ button.rl:hover { filter: brightness(1.22); }
   <div id="ui" class="nocard">
     <img id="brand" src="logo_prime_white.png" alt="Prime Proptech AI" draggable="false"><img id="brandD" src="logo_prime_black.png" alt="" aria-hidden="true" draggable="false">
     <button id="fToggle" type="button" aria-expanded="false">Filters</button>
-    <nav id="lnav" class="panel" aria-label="Project Explorer"><h3 class="px-h">Project Explorer</h3><div class="px-grid"><button type="button" class="px-b" id="lnAvail"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><span>Inventory</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnBro" aria-haspopup="dialog"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.6 4.6 6.4 4.3 3 5.3v13.4c3.4-1 6.6-.7 9 .9 2.4-1.6 5.6-1.9 9-.9V5.3c-3.4-1-6.6-.7-9 .9Z"/><path d="M12 6.2v13.4"/></svg><span>Brochure</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnTrailer"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4Z"/></svg><span>Trailer</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnRoof"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Rooftop</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnSocial"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 11A1.5 1.5 0 0 1 5 12.5V14h14v-1.5a1.5 1.5 0 0 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11Z"/><path d="M5 18v2M19 18v2"/></svg><span>Amenities</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnLobby"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V3.5h14V21"/><path d="M9 21v-9.5a3 3 0 0 1 6 0V21"/><path d="M12 8.5V8"/></svg><span>Lobby</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button></div></nav>
+    <nav id="lnav" class="panel" aria-label="Project Explorer"><h3 class="px-h">Project Explorer</h3><div class="px-grid"><button type="button" class="px-b" id="lnAvail"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><span>Inventory</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnBro" aria-haspopup="dialog"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.6 4.6 6.4 4.3 3 5.3v13.4c3.4-1 6.6-.7 9 .9 2.4-1.6 5.6-1.9 9-.9V5.3c-3.4-1-6.6-.7-9 .9Z"/><path d="M12 6.2v13.4"/></svg><span>Brochure</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnTrailer"><i class="px-im" aria-hidden="true"><video class="px-vid" src="px_trailer.mp4" muted loop autoplay playsinline preload="auto" disablepictureinpicture></video></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4Z"/></svg><span>Trailer</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnRoof"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Rooftop</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnSocial"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 11A1.5 1.5 0 0 1 5 12.5V14h14v-1.5a1.5 1.5 0 0 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11Z"/><path d="M5 18v2M19 18v2"/></svg><span>Amenities</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnLobby"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V3.5h14V21"/><path d="M9 21v-9.5a3 3 0 0 1 6 0V21"/><path d="M12 8.5V8"/></svg><span>Lobby</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button></div></nav>
     <aside id="filters" class="panel" aria-label="Residence Finder">
       <h3 class="px-h">Residence Finder</h3>
       <div class="f-g"><h4>Starting Price (USD)</h4><div class="f-chips" data-g="price">
@@ -1291,6 +1296,10 @@ button.rl:hover { filter: brightness(1.22); }
       <p class="pd-ok" id="pdOk" role="status"></p>
     </form>
   </div>
+</div>
+
+<div id="trlPop" class="ov" aria-hidden="true" role="dialog" aria-label="Selv&aacute;tica trailer">
+  <div class="card"><video id="trlVid" src="trailer.mp4" poster="trailer_poster.webp" controls playsinline preload="none"></video><button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 </div>
 
 <div id="pcc" aria-hidden="true" role="dialog" aria-label="Purchase Command Center">
@@ -2822,7 +2831,14 @@ button.rl:hover { filter: brightness(1.22); }
   (function () {                                   // Trailer: no clip on this page yet (Lobby: apply_lobby.py)
     var t = document.createElement("div"), tm = 0; t.id = "pxToast"; t.setAttribute("role", "status"); stage.appendChild(t);
     function soon(w) { t.textContent = w + ": coming soon"; t.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { t.classList.remove("on"); }, 2200); }
-    gid("lnTrailer").addEventListener("click", function () { var w = window.open("https://youtu.be/wFxiVZf_yQ4", "_blank"); if (w) w.opener = null; else { t.textContent = "Watch the trailer: youtu.be/wFxiVZf_yQ4"; t.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { t.classList.remove("on"); }, 5000); } });   // the trailer on YouTube (apply_trailer_yt.py)
+    (function () {   // the trailer pop-up (apply_trailer_video.py)
+      var tp = gid("trlPop"), tv = gid("trlVid");
+      function tClose() { tp.classList.remove("on"); tp.setAttribute("aria-hidden", "true"); tv.pause(); }
+      gid("lnTrailer").addEventListener("click", function () { tp.classList.add("on"); tp.setAttribute("aria-hidden", "false"); try { tv.currentTime = 0; } catch (e) {} var pr = tv.play(); if (pr && pr.catch) pr.catch(function () {}); });
+      tp.querySelector(".x").addEventListener("click", tClose);
+      tp.addEventListener("click", function (e) { if (e.target === tp) tClose(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tp.classList.contains("on")) { e.stopImmediatePropagation(); tClose(); } }, true);
+    })();
   })();
   gid("lnAvail").addEventListener("click", function () { if (window.openInventory) window.openInventory(); });   // Inventory: the inventory matrix pop-up (apply_inventory.py)
   // Social Area (menu box): the camera zooms in to the podium above the left of the tower, then flies over the podium garden onto the social terrace (social.mp4, one clip; Back fades to the building)

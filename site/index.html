@@ -719,6 +719,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #lnav:not(.px-meas) .px-ar { width: 17px; height: 17px; }
 #lnav:not(.px-meas) #lnBro .px-im { background-position: center; }
 #ui:not(.hide) ~ #req { opacity: 0 !important; pointer-events: none !important; }   /* the front screen (whole building) has no Request Information button */
+#req { display: none !important; }   /* Request Information removed from every screen (apply_no_req.py) */
 #stage[data-scr="tour"] #back { left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 62px); }
 @media (max-aspect-ratio: 1/1) { #stage[data-scr="tour"] #back { left: var(--m); right: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); } }
 
@@ -3718,7 +3719,7 @@ button.rl:hover { filter: brightness(1.22); }
     slides = u.unc ? [{ src: "brochure/p33.webp", cap: "Penthouse level", ph: true }] : [{ src: md.plan, cap: md.name + " floor plan" }, { src: md.img, cap: "Interior reference", ph: true }];
     slide = 0; showSlide();
     $("ivFpP").style.display = $("ivFpN").style.display = slides.length > 1 ? "" : "none";
-    $("ivGoT").textContent = u.n >= 33 ? "Request Information" : "Explore Residence";
+    $("ivGoT").textContent = "Explore Residence"; $("ivGo").style.display = u.n >= 33 ? "none" : "";
   }
   function step(d) { if (slides.length < 2) return; slide = (slide + d + slides.length) % slides.length; showSlide(); }
   $("ivFpP").addEventListener("click", function () { step(-1); }); $("ivFpN").addEventListener("click", function () { step(1); });

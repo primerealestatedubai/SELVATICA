@@ -2863,7 +2863,7 @@ button.rl:hover { filter: brightness(1.22); }
     }
     var t0 = c.offsetTop + ((centerFilters.ref || 742) - ((f.offsetHeight + n.offsetHeight) * k + G)) * ps / 2;   // the pair is 16 % shorter than the level card (the card is the main box) and centred on it, same gap above and below
     var oh = n.offsetHeight; n.classList.remove("px-meas"); var nh = n.offsetHeight;   // image tiles (apply_px_tiles.py): the layout above used the old button box (px-meas); the taller explorer grows upward, the finder stays put
-    t0 += 30 * k * ps;                               // both boxes sit 30 px (panel scale) lower than centred on the card (apply_left_lower.py)
+    t0 += 42 * k * ps;                               // both boxes sit 42 px (panel scale) lower than centred on the card (apply_left_lower.py, apply_left_lower2.py)
     n.style.top = (t0 - (nh - oh) * k * ps).toFixed(1) + "px"; f.style.top = (t0 + (oh * k + G) * ps).toFixed(1) + "px";   // the explorer on top, the finder under it
   }
   window.addEventListener("resize", centerFilters); centerFilters(); setTimeout(centerFilters, 400);
